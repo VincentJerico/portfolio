@@ -27,9 +27,10 @@ export default function ContactPage() {
         <h2 id="email-heading" className="label-mono text-ink-muted">
           Email
         </h2>
-        <p className="mt-4">
+        <p className="contact-line mt-4">
           <a href={`mailto:${profile.email}`} className="contact-email">
-            {profile.email}
+            {profile.email.split('@')[0]}@<wbr />
+            {profile.email.split('@')[1]}
           </a>
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
