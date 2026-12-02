@@ -108,9 +108,10 @@ export default function HomePage() {
           </div>
           <CvRing href={profile.cvPdf} parts={[profile.role, profile.location]} />
         </div>
-        <p className="mt-6">
+        <p className="contact-line mt-6">
           <a href={`mailto:${profile.email}`} className="contact-email">
-            {profile.email}
+            {profile.email.split('@')[0]}@<wbr />
+            {profile.email.split('@')[1]}
           </a>
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-3">

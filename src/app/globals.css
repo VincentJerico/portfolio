@@ -310,7 +310,11 @@
     }
   }
 
-  /* The email, set large at the foot of the home page. */
+  /* The email, set large at the foot of the home page. The poster line is not running text, so it
+     escapes the 68ch measure; when it must wrap (narrow phones) it breaks only at the @. */
+  .contact-line {
+    max-inline-size: none;
+  }
   .contact-email {
     font-family: var(--font-display);
     font-weight: 800;
@@ -322,6 +326,7 @@
     letter-spacing: -0.02em;
     color: var(--text);
     text-decoration: none;
+    /* Safety net below the @ break opportunity: never widen the page on absurdly narrow screens. */
     overflow-wrap: anywhere;
   }
   /* C55 D16: the email's underline draws in on hover or focus, so it reads as a link. */
