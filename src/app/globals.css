@@ -1716,3 +1716,20 @@
   animation: none;
   mix-blend-mode: normal;
 }
+
+/* C58: while a transition runs, the document's scrollable overflow grows to the snapshot containing
+   block — the whole window, scrollbar included — so a classic scrollbar leaves a scrollbar-wide strip
+   of horizontal scroll for the duration, and clipping or hiding the pseudo-tree does not remove it.
+   Hiding the scrollbar for the transition makes the two widths agree instead. The body keeps its
+   pre-transition width (--vt-inline, set by the transition callers) so neither the new snapshot nor
+   the live page rewraps while the gutter is gone. */
+html:active-view-transition {
+  scrollbar-width: none;
+}
+html:active-view-transition::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+html:active-view-transition body {
+  inline-size: var(--vt-inline, 100%);
+}
