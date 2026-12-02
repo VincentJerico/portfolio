@@ -1,4 +1,4 @@
-import base64, math, os, random
+import base64, math, os, random, shutil
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "docs", "assets")
@@ -113,6 +113,20 @@ def band_svg(ink):
     return '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="140" viewBox="0 0 900 140">%s</svg>' % body
 
 
+def site_band_svg(ink):
+    sun = sun_svg(ink).replace('<svg xmlns', '<svg x="40" y="-10" xmlns', 1)
+    spots = [(430, 80, -30, 0.6, 0.55), (620, 170, 24, 0.75, 0.8), (830, 60, -42, 0.6, 0.6),
+             (1020, 150, 30, 0.8, 0.85), (1150, 70, -18, 0.55, 0.5)]
+    body = "".join('<g transform="translate(%d,%d) rotate(%d) scale(%.2f)" opacity="%.2f">%s</g>'
+                   % (x, y, r, s, op, feather(ink, 6, 7, "-%d" % (i + 1)))
+                   for i, (x, y, r, s, op) in enumerate(spots))
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260">'
+        '<defs>%s</defs>%s%s%s%s</svg>'
+    ) % (FILTERS, streaks(ink, [380, 560, 740, 920, 1100], 4, 220, 5), sun, body,
+         particles(ink, [(500, 120, 1.4), (760, 200, 1.2), (980, 90, 1.5), (1160, 190, 1.1)], 100))
+
+
 def figure_svg(ink, tag):
     with open(os.path.join(OUT, "icarus-%s.png" % tag), "rb") as f:
         b64 = base64.b64encode(f.read()).decode()
@@ -161,3 +175,14 @@ for ink, tag in ((LIGHT, "light"), (DARK, "dark")):
         with open(os.path.join(OUT, "%s-%s.svg" % (name, tag)), "w") as f:
             f.write(fn(ink))
 print("done", sorted(n for n in os.listdir(OUT) if n.startswith("readme-")))
+
+# Site art (C57): the same scene vocabulary served from public/images for the live pages.
+SITE = os.path.join(REPO, "public", "images")
+os.makedirs(SITE, exist_ok=True)
+for ink, tag in ((LIGHT, "light"), (DARK, "dark")):
+    random.seed(101)
+    with open(os.path.join(SITE, "site-band-%s.svg" % tag), "w") as f:
+        f.write(site_band_svg(ink))
+    shutil.copyfile(os.path.join(OUT, "readme-icarus-%s.svg" % tag),
+                    os.path.join(SITE, "site-icarus-%s.svg" % tag))
+print("done site", sorted(n for n in os.listdir(SITE) if n.startswith("site-")))

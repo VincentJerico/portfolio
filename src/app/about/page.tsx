@@ -20,6 +20,7 @@ import { formatCertDate, formatDay, formatMonth, formatPeriod } from '@/lib/form
 import { pageMetadata } from '@/lib/seo';
 import { projectItem } from '@/lib/work-items';
 import { InkText } from '@/components/motion/InkText';
+import { ArtPair } from '@/components/motion/ArtPair';
 import { LetterTitle } from '@/components/motion/Letters';
 import { Odometer } from '@/components/motion/Odometer';
 import { RollOnView } from '@/components/motion/RollOnView';
@@ -149,11 +150,16 @@ export default function AboutPage() {
         )}
       </Section>
 
-      {profile.languages.length > 0 && (
-        <Section id="languages" title="Languages">
-          <p className="text-xl text-ink">{profile.languages.join(' · ')}</p>
-        </Section>
-      )}
+      <div className="icarus-fall">
+        <ArtPair
+          art="icarus-fall"
+          light="/images/site-icarus-light.svg"
+          dark="/images/site-icarus-dark.svg"
+          width={900}
+          height={1420}
+          className="icarus-figure"
+        />
+      </div>
 
       {capstone && (
         <Section

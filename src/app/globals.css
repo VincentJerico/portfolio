@@ -329,6 +329,38 @@
     /* Safety net below the @ break opportunity: never widen the page on absurdly narrow screens. */
     overflow-wrap: anywhere;
   }
+  /* C57: theme-paired art. The hidden twin is display:none and lazy, so only the visible theme fetches. */
+  .art-pair {
+    display: block;
+  }
+  .art-pair img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  html.dark .art-light,
+  html:not(.dark) .art-dark {
+    display: none;
+  }
+  .icarus-fall {
+    display: flex;
+    justify-content: center;
+  }
+  .icarus-figure {
+    /* Definite width: the lazy img's percentage width needs it to reserve the aspect-ratio box
+       before load, so the page never jumps 656px when the art arrives. */
+    inline-size: 100%;
+    max-inline-size: 26rem;
+    animation: icarus-bob 9s ease-in-out infinite alternate;
+  }
+  @keyframes icarus-bob {
+    from {
+      transform: translateY(-6px);
+    }
+    to {
+      transform: translateY(6px);
+    }
+  }
   /* C55 D16: the email's underline draws in on hover or focus, so it reads as a link. */
   .contact-email {
     background: linear-gradient(in oklch, currentColor, currentColor) 0 100% / 0 0.08em no-repeat;
