@@ -1,8 +1,8 @@
 {
   "sample": false,
-  "generatedAt": "2026-12-02T20:09:01.320Z",
-  "commit": "189dc45",
-  "runUrl": "https://github.com/VincentJerico/portfolio/actions/runs/46957760618",
+  "generatedAt": "2026-12-04T02:12:02.101Z",
+  "commit": "543b602",
+  "runUrl": "https://github.com/VincentJerico/portfolio/actions/runs/47248082016",
   "overall": "pass",
   "gates": [
     {
@@ -33,7 +33,7 @@
       "gate": "End-to-end, accessibility and security headers",
       "tool": "Playwright, axe-core",
       "result": "pass",
-      "details": "1267 passed, 0 failed, 0 flaky across chromium, mobile-chrome, webkit"
+      "details": "1270 passed, 0 failed, 0 flaky across chromium, mobile-chrome, webkit"
     },
     {
       "gate": "Lighthouse",
@@ -51,132 +51,132 @@
   "routes": {
     "/": {
       "status": "pass",
-      "durationMs": 7666
+      "durationMs": 4497
     },
     "/projects": {
       "status": "pass",
-      "durationMs": 5915
+      "durationMs": 3630
     },
     "/work": {
       "status": "pass",
-      "durationMs": 5098
+      "durationMs": 3132
     },
     "/about": {
       "status": "pass",
-      "durationMs": 7177
+      "durationMs": 4431
     },
     "/resume": {
       "status": "pass",
-      "durationMs": 5835
+      "durationMs": 3699
     },
     "/contact": {
       "status": "pass",
-      "durationMs": 5692
+      "durationMs": 3599
     },
     "/skills": {
       "status": "pass",
-      "durationMs": 6861
+      "durationMs": 4068
     },
     "/notes": {
       "status": "pass",
-      "durationMs": 8969
+      "durationMs": 5574
     },
     "/quality": {
       "status": "pass",
-      "durationMs": 5658
+      "durationMs": 4077
     },
     "/projects/accessibility-testing": {
       "status": "pass",
-      "durationMs": 7138
+      "durationMs": 4492
     },
     "/projects/security-testing": {
       "status": "pass",
-      "durationMs": 6982
+      "durationMs": 4621
     },
     "/projects/performance-testing": {
       "status": "pass",
-      "durationMs": 6539
+      "durationMs": 4554
     },
     "/projects/api-testing-framework": {
       "status": "pass",
-      "durationMs": 5432
+      "durationMs": 3639
     },
     "/projects/playwright-framework-template": {
       "status": "pass",
-      "durationMs": 5486
+      "durationMs": 3524
     },
     "/projects/taskflow-under-test": {
       "status": "pass",
-      "durationMs": 6381
+      "durationMs": 3748
     },
     "/projects/qa-engineering-journey": {
       "status": "pass",
-      "durationMs": 6126
+      "durationMs": 3477
     },
     "/projects/legatalink": {
       "status": "pass",
-      "durationMs": 5807
+      "durationMs": 3631
     },
     "/work/warehouse-operations-platform": {
       "status": "pass",
-      "durationMs": 5331
+      "durationMs": 3057
     },
     "/work/project-accounting-platform": {
       "status": "pass",
-      "durationMs": 5445
+      "durationMs": 3116
     },
     "/work/retail-operations-platform": {
       "status": "pass",
-      "durationMs": 5405
+      "durationMs": 3217
     },
     "/this-page-does-not-exist": {
       "status": "pass",
-      "durationMs": 5032
+      "durationMs": 2982
     },
     "/notes/selftest-pipeline": {
       "status": "pass",
-      "durationMs": 4290
+      "durationMs": 2386
     }
   },
   "lighthouse": [
     {
       "route": "/",
-      "performance": 100,
-      "accessibility": 100,
-      "bestPractices": 100,
-      "seo": 100
-    },
-    {
-      "route": "/projects",
       "performance": 99,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
     },
     {
+      "route": "/projects",
+      "performance": 97,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
       "route": "/projects/accessibility-testing",
-      "performance": 100,
+      "performance": 97,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
     },
     {
       "route": "/about",
-      "performance": 100,
+      "performance": 98,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
     },
     {
       "route": "/resume",
-      "performance": 100,
+      "performance": 99,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
     }
   ],
   "e2e": {
-    "passed": 1267,
+    "passed": 1270,
     "failed": 0,
     "flaky": 0,
     "skipped": 0
