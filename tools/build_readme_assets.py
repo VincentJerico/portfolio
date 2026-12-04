@@ -51,7 +51,7 @@ def streaks(ink, xs, y0, span, n=6):
     return "".join(out)
 
 
-def sun_svg(ink):
+def sun_svg(ink, fall=90, fy=-52):
     rays = []
     for i in range(44):
         a = i * 2 * math.pi / 44 + random.uniform(-0.02, 0.02)
@@ -73,7 +73,7 @@ def sun_svg(ink):
     back = (placed(-70, -30, -40, 0.5, feather(ink, 7, 8, "-2", 0.4, "bF"))
             + placed(62, 34, 30, 0.42, feather(ink, 6, 7, "-4", 0.35, "bF")))
     front = (placed(-46, 22, -28, 0.55, feather(ink, 6, 7, "-1", 0.9))
-             + placed(38, -52, 150, 0.46, feather(ink, 7, 8, "-3", 0.75, "bN")))
+             + placed(38, fy, 150, 0.46, feather(ink, 7, 8, "-3", 0.75, "bN")))
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="300" viewBox="-120 -120 240 300">'
         '<defs>%s%s</defs>%s%s'
@@ -85,7 +85,7 @@ def sun_svg(ink):
         "</g>%s%s</svg>"
     ) % (glow_defs("gs", ink, 0.16), FILTERS, glow_body("gs", 0, 0, 105, 105), back,
          ink, "".join(rays), "".join(ticks), front,
-         particles(ink, [(-18, 60, 1.6), (8, 74, 1.2), (26, 58, 1.4), (-4, 92, 1.0), (16, 104, 1.3)], 90))
+         particles(ink, [(-18, 60, 1.6), (8, 74, 1.2), (26, 58, 1.4), (-4, 92, 1.0), (16, 104, 1.3)], fall))
 
 
 def hero_svg(ink):
@@ -101,12 +101,12 @@ def hero_svg(ink):
         '<defs>%s</defs>%s%s%s%s%s%s</svg>'
     ) % (FILTERS, glow_body("gh", 450, 150, 320, 150),
          streaks(ink, [180, 300, 420, 540, 660, 780], 6, 300, 6), behind, sun, front,
-         particles(ink, [(200, 120, 1.4), (700, 100, 1.2), (360, 300, 1.5), (560, 320, 1.1)], 110))
+         particles(ink, [(200, 120, 1.4), (700, 100, 1.2), (360, 300, 1.5), (560, 320, 1.1)], 56))
 
 
 def band_svg(ink):
-    spots = [(60, 40, -25, 0.55, 0.5), (250, 70, 20, 0.7, 0.75), (450, 30, -40, 0.6, 0.6),
-             (650, 75, 30, 0.8, 0.9), (830, 45, -15, 0.65, 0.7)]
+    spots = [(60, 40, -25, 0.45, 0.5), (250, 56, 20, 0.5, 0.75), (450, 30, -40, 0.45, 0.6),
+             (650, 50, 30, 0.55, 0.9), (830, 45, -15, 0.5, 0.7)]
     body = "".join('<g transform="translate(%d,%d) rotate(%d) scale(%.2f)" opacity="%.2f">%s</g>'
                    % (x, y, r, s, op, feather(ink, 6, 7, "-%d" % (i + 1)))
                    for i, (x, y, r, s, op) in enumerate(spots))
@@ -114,17 +114,21 @@ def band_svg(ink):
 
 
 def site_band_svg(ink):
-    sun = sun_svg(ink).replace('<svg xmlns', '<svg x="40" y="-10" xmlns', 1)
-    spots = [(430, 80, -30, 0.6, 0.55), (620, 170, 24, 0.75, 0.8), (830, 60, -42, 0.6, 0.6),
-             (1020, 150, 30, 0.8, 0.85), (1150, 70, -18, 0.55, 0.5)]
+    # The sun scene is 300 units tall: scale it into the 260-unit strip so rays, glow and the
+    # feather over the disc stay uncut, and keep every fall inside the canvas.
+    sun = (sun_svg(ink, 60, -48)
+           .replace('<svg xmlns', '<svg x="40" y="0" xmlns', 1)
+           .replace('width="240" height="300"', 'width="208" height="260"', 1))
+    spots = [(430, 80, -30, 0.6, 0.55), (620, 140, 24, 0.75, 0.8), (830, 60, -42, 0.6, 0.6),
+             (1020, 138, 30, 0.8, 0.85), (1150, 70, -18, 0.55, 0.5)]
     body = "".join('<g transform="translate(%d,%d) rotate(%d) scale(%.2f)" opacity="%.2f">%s</g>'
                    % (x, y, r, s, op, feather(ink, 6, 7, "-%d" % (i + 1)))
                    for i, (x, y, r, s, op) in enumerate(spots))
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260">'
         '<defs>%s</defs>%s%s%s%s</svg>'
-    ) % (FILTERS, streaks(ink, [380, 560, 740, 920, 1100], 4, 220, 5), sun, body,
-         particles(ink, [(500, 120, 1.4), (760, 200, 1.2), (980, 90, 1.5), (1160, 190, 1.1)], 100))
+    ) % (FILTERS, streaks(ink, [380, 560, 740, 920, 1100], 62, 106, 5), sun, body,
+         particles(ink, [(500, 120, 1.4), (760, 200, 1.2), (980, 90, 1.5), (1160, 190, 1.1)], 56))
 
 
 def figure_svg(ink, tag):
@@ -146,7 +150,7 @@ def figure_svg(ink, tag):
         '<image href="data:image/png;base64,%s" x="43" y="134" width="814" height="1286"/>'
         "%s%s</svg>"
     ) % (glow_defs("gf", ink, 0.10), FILTERS, glow_body("gf", 450, 800, 430, 620),
-         streaks(ink, [210, 280, 350, 430, 500, 570, 640, 700], 10, 220, 8), behind, b64, over,
+         streaks(ink, [210, 280, 350, 430, 500, 570, 640, 700], 62, 220, 8), behind, b64, over,
          particles(ink, [(300, 300, 1.6), (560, 520, 1.3), (420, 760, 1.5), (660, 980, 1.2), (240, 1100, 1.4)], 120))
 
 

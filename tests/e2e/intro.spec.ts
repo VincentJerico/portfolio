@@ -32,6 +32,27 @@ test('a page change does not replay the intro', async ({ page }) => {
   await expect(page.locator('main header h1 .letter').first()).toHaveCSS('animation-delay', '0s');
 });
 
+test('returning to the entry page never revives the intro', async ({ page }) => {
+  await page.goto('/');
+  await waitForHydration(page);
+  await expect(page.locator('[data-intro]')).toBeHidden({ timeout: 4000 });
+  const nav = page.locator('[data-site-header] nav[aria-label="Site"]');
+  const about = nav.getByRole('link', { name: 'About' });
+  const box = (await about.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.locator('[data-intro]')).toHaveCount(0);
+  // The route sheet owns the pointer until it settles; click only once it is gone.
+  await page.waitForFunction(() => !document.activeViewTransition);
+  const brand = page.locator('[data-site-header] a[href="/"]').first();
+  const home = (await brand.boundingBox())!;
+  await page.mouse.click(home.x + home.width / 2, home.y + home.height / 2);
+  await expect(page).toHaveURL(/\/$/);
+  // The latch holds through the route sheet and after it: no overlay, no re-delayed arrivals.
+  await expect(page.locator('[data-intro]')).toHaveCount(0);
+  await expect(page.locator('.poster > span').first()).toHaveCSS('animation-delay', '0s');
+});
+
 test('the title waits for the intro to lift before it rises', async ({ page }) => {
   await page.goto('/about');
   const delay = await page

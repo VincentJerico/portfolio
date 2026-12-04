@@ -7,13 +7,16 @@ import { useState } from 'react';
  * The first-visit intro (C56): "VJ" on the paper, a line filling to a count of 100, then the paper
  * lifts away like the page sheet. Pure CSS (globals.css), so it plays and ends without JavaScript;
  * the page renders and paints underneath the whole time, and the intro never takes a click or focus.
- * It stays (hidden) until the first page change, then leaves in that same render, so the new page's
- * title rises at once and a page change never replays it. None under reduced motion or in print.
+ * A one-way latch: once the pathname leaves the entry path the intro unmounts for good, so coming
+ * back to the entry path never revives the overlay or re-delays the page's arrivals.
+ * None under reduced motion or in print.
  */
 export function Intro() {
   const pathname = usePathname();
   const [first] = useState(pathname);
-  if (pathname !== first) return null;
+  const [left, setLeft] = useState(false);
+  if (!left && pathname !== first) setLeft(true);
+  if (left) return null;
   return (
     <div data-intro data-print-hide aria-hidden="true" className="intro">
       <span className="intro-mark">VJ</span>
