@@ -342,18 +342,18 @@
   html:not(.dark) .art-dark {
     display: none;
   }
-  .icarus-fall {
+  .trace-well {
     display: flex;
     justify-content: center;
   }
-  .icarus-figure {
+  .trace-column {
     /* Definite width: the lazy img's percentage width needs it to reserve the aspect-ratio box
        before load, so the page never jumps 656px when the art arrives. */
     inline-size: 100%;
     max-inline-size: 26rem;
-    animation: icarus-bob 9s ease-in-out infinite alternate;
+    animation: trace-bob 9s ease-in-out infinite alternate;
   }
-  @keyframes icarus-bob {
+  @keyframes trace-bob {
     from {
       transform: translateY(-6px);
     }
