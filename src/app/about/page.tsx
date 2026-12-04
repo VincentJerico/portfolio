@@ -150,14 +150,14 @@ export default function AboutPage() {
         )}
       </Section>
 
-      <div className="icarus-fall">
+      <div className="trace-well">
         <ArtPair
-          art="icarus-fall"
-          light="/images/site-icarus-light.svg"
-          dark="/images/site-icarus-dark.svg"
+          art="trace-column"
+          light="/images/site-trace-light.svg"
+          dark="/images/site-trace-dark.svg"
           width={900}
           height={1420}
-          className="icarus-figure"
+          className="trace-column"
         />
       </div>
 

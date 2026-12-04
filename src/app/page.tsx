@@ -76,12 +76,12 @@ export default function HomePage() {
       </header>
 
       <ArtPair
-        art="sky-band"
+        art="signal-band"
         light="/images/site-band-light.svg"
         dark="/images/site-band-dark.svg"
         width={1200}
         height={260}
-        className="sky-band"
+        className="signal-band"
       />
 
       <section aria-labelledby="projects-heading">

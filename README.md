@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-hero-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-hero-light.svg" />
-    <img alt="The sun above, feathers drifting down both sides of the page." width="900" src="docs/assets/readme-hero-light.svg" />
+    <img alt="An ink trace line with pulse events between tick rulers, the portfolio's signal motif." width="900" src="docs/assets/readme-hero-light.svg" />
   </picture>
 </p>
 
@@ -25,7 +25,7 @@
   </picture>
 </p>
 
-<p align="center"><sub>Icarus flew too close to the sun. I fly too close to the edge case.</sub></p>
+<p align="center"><sub>Every build leaves a trace. I read it end to end.</sub></p>
 
 The working rules are in `AGENTS.md`, and the spec is `docs/03-MASTER-PROMPT.md` as amended by
 `docs/04-DECISIONS.md`.
@@ -113,7 +113,7 @@ src/lib         helpers (content queries, formatting, SEO, motion text, theme sw
 src/styles      design tokens (paper and slate themes)
 tests           unit, e2e, a11y, security, smoke and self-test suites
 scripts         CV, quality report, content and contrast reports, Vercel deploy
-tools           README artwork generator (the Icarus fall, in both theme inks)
+tools           README artwork generator (the trace motif, in both theme inks)
 docs            the data, the spec, the decisions and the implementation plans
 ```
 
@@ -134,14 +134,6 @@ credentials from `.env.cli`. Never run `vercel login`.
 ## Never committed
 
 `docs/*.pdf`, `assets-inbox/`, `.env.cli`, `.env*.local` and `tests/fixtures/client-denylist.txt`.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-icarus-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-icarus-light.svg" />
-    <img alt="Icarus falling, wings spread, feathers loose around him." width="460" src="docs/assets/readme-icarus-light.svg" />
-  </picture>
-</p>
 
 <p align="center">
   <a href="mailto:vincentjericoalcuran@gmail.com">vincentjericoalcuran@gmail.com</a> ·
