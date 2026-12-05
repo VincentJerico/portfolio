@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-hero-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-hero-light.svg" />
-    <img alt="An ink trace line with pulse events between tick rulers, the portfolio's signal motif." width="900" src="docs/assets/readme-hero-light.svg" />
+    <img alt="An ink trace line with accent pulse events on a faint graph field between tick rulers, the portfolio's signal motif." width="900" src="docs/assets/readme-hero-light.svg" />
   </picture>
 </p>
 
