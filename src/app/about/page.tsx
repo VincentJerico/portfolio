@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
-import Image from 'next/image';
 import { CareerPath } from '@/components/content/CareerPath';
+import { PortraitCard } from '@/components/content/PortraitCard';
 import { Section } from '@/components/content/Section';
 import { Timeline } from '@/components/content/Timeline';
 import { WorkList } from '@/components/content/WorkList';
@@ -20,7 +20,6 @@ import { formatCertDate, formatDay, formatMonth, formatPeriod } from '@/lib/form
 import { pageMetadata } from '@/lib/seo';
 import { projectItem } from '@/lib/work-items';
 import { InkText } from '@/components/motion/InkText';
-import { ArtPair } from '@/components/motion/ArtPair';
 import { LetterTitle } from '@/components/motion/Letters';
 import { Odometer } from '@/components/motion/Odometer';
 import { RollOnView } from '@/components/motion/RollOnView';
@@ -51,16 +50,7 @@ export default function AboutPage() {
           <InkText text={profile.intro} className="text-xl text-ink lg:text-2xl" />
           {profile.background && <p className="text-ink-muted">{profile.background}</p>}
         </div>
-        {profile.photo && (
-          <Image
-            src={profile.photo}
-            alt={`Portrait of ${profile.fullName}`}
-            width={510}
-            height={680}
-            sizes="(min-width: 1024px) 18rem, (min-width: 768px) 14rem, 100vw"
-            className="w-full max-w-72 rounded-card"
-          />
-        )}
+        {profile.photo && <PortraitCard />}
       </div>
 
       {metrics.length > 0 && (
@@ -149,17 +139,6 @@ export default function AboutPage() {
           </Disclosure>
         )}
       </Section>
-
-      <div className="trace-well">
-        <ArtPair
-          art="trace-column"
-          light="/images/site-trace-light.svg"
-          dark="/images/site-trace-dark.svg"
-          width={900}
-          height={1420}
-          className="trace-column"
-        />
-      </div>
 
       {capstone && (
         <Section

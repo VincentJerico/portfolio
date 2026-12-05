@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { WorkList } from '@/components/content/WorkList';
-import { ArtPair } from '@/components/motion/ArtPair';
 import { CvRing } from '@/components/motion/CvRing';
 import { Marquee } from '@/components/motion/Marquee';
 import { LocalTime } from '@/components/layout/LocalTime';
@@ -74,15 +73,6 @@ export default function HomePage() {
           </div>
         </div>
       </header>
-
-      <ArtPair
-        art="signal-band"
-        light="/images/site-band-light.svg"
-        dark="/images/site-band-dark.svg"
-        width={1200}
-        height={260}
-        className="signal-band"
-      />
 
       <section aria-labelledby="projects-heading">
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6">

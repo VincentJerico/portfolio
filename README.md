@@ -1,11 +1,3 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-hero-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-hero-light.svg" />
-    <img alt="An ink trace line with accent pulse events on a faint graph field between tick rulers, the portfolio's signal motif." width="900" src="docs/assets/readme-hero-light.svg" />
-  </picture>
-</p>
-
 <h1 align="center">Portfolio</h1>
 
 <p align="center">
@@ -25,18 +17,10 @@
   </picture>
 </p>
 
-<p align="center"><sub>Every build leaves a trace. I read it end to end.</sub></p>
+<p align="center"><sub>Every build leaves evidence. I read it end to end.</sub></p>
 
 The working rules are in `AGENTS.md`, and the spec is `docs/03-MASTER-PROMPT.md` as amended by
 `docs/04-DECISIONS.md`.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-band-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-band-light.svg" />
-    <img alt="" width="900" src="docs/assets/readme-band-light.svg" />
-  </picture>
-</p>
 
 ## Run it
 
@@ -73,14 +57,6 @@ Other scripts:
 - `pnpm content:report` lists what the site hides and why, and spot-checks content against the data file.
 - `pnpm cv` builds the CV PDF.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-band-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-band-light.svg" />
-    <img alt="" width="900" src="docs/assets/readme-band-light.svg" />
-  </picture>
-</p>
-
 ## Content
 
 Every fact on the site comes from `docs/01-PORTFOLIO-DATA.md`. The data lives in `src/content/*.ts`, is
@@ -113,7 +89,7 @@ src/lib         helpers (content queries, formatting, SEO, motion text, theme sw
 src/styles      design tokens (paper and slate themes)
 tests           unit, e2e, a11y, security, smoke and self-test suites
 scripts         CV, quality report, content and contrast reports, Vercel deploy
-tools           README artwork generator (the trace motif, in both theme inks)
+tools           README badge generator (GitHub's light and dark inks)
 docs            the data, the spec, the decisions and the implementation plans
 ```
 

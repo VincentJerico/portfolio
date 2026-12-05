@@ -43,7 +43,11 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
         <IconSwap
           show={state === 'copied' ? 'second' : 'first'}
           first={<Copy aria-hidden="true" className="size-4" />}
-          second={<Check aria-hidden="true" className="size-4 text-pass" />}
+          second={
+            <span key={attempt} className="success-pulse inline-flex">
+              <Check aria-hidden="true" className="size-4 text-pass" />
+            </span>
+          }
         />
         {label}
       </Button>
