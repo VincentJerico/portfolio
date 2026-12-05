@@ -113,6 +113,9 @@
     --inset: 0.5rem;
     --dur-fast: 180ms;
     --dur-base: 400ms;
+    /* C62: a dropdown answers at once (200 ms); an exit runs ~20% shorter than its entrance. */
+    --dur-drop: 200ms;
+    --dur-exit: 320ms;
     /* C53: arrivals rise 40 px over 700 ms; a row answers the pointer over 320 ms; a page change's
        sheet slides up over 550 ms (C54). */
     --dur-arrive: 700ms;
@@ -209,8 +212,10 @@
   a:hover {
     text-decoration-color: currentColor;
   }
+  /* C62: the press lands instantly and holds at 0.97; the release eases back. */
   button:not(:disabled, [data-no-press]):active {
-    scale: 0.96;
+    scale: 0.97;
+    transition-duration: 0s;
   }
 }
 
@@ -329,36 +334,62 @@
     /* Safety net below the @ break opportunity: never widen the page on absurdly narrow screens. */
     overflow-wrap: anywhere;
   }
-  /* C57: theme-paired art. The hidden twin is display:none and lazy, so only the visible theme fetches. */
-  .art-pair {
+  /* C62: the portrait flips as a card. The box keeps the photo's 510/680 ratio, so the turn never
+     moves the page; both faces stay in flow-free 3D and the inactive one is aria-hidden. */
+  .portrait-card {
+    perspective: 1200px;
+  }
+  .portrait-card-inner {
+    position: relative;
     display: block;
+    aspect-ratio: 510 / 680;
+    transform-style: preserve-3d;
+    transition: transform var(--dur-base) var(--ease-sheet);
   }
-  .art-pair img {
+  .portrait-card-inner[data-flipped] {
+    transform: rotateY(180deg);
+  }
+  .portrait-face {
+    position: absolute;
+    inset: 0;
     display: block;
-    inline-size: 100%;
-    block-size: auto;
+    backface-visibility: hidden;
+    border-radius: var(--radius-card);
   }
-  html.dark .art-light,
-  html:not(.dark) .art-dark {
-    display: none;
+  .portrait-back {
+    transform: rotateY(180deg);
+    background: var(--layer-1);
+    border: 1px solid var(--border);
+    box-shadow: var(--layer-highlight);
+    overflow: clip;
   }
-  .trace-well {
-    display: flex;
-    justify-content: center;
+  .portrait-hint {
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    inset-block-end: 0.625rem;
+    color: var(--text-muted);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-snap);
   }
-  .trace-column {
-    /* Definite width: the lazy img's percentage width needs it to reserve the aspect-ratio box
-       before load, so the page never jumps 656px when the art arrives. */
-    inline-size: 100%;
-    max-inline-size: 26rem;
-    animation: trace-bob 9s ease-in-out infinite alternate;
+  .portrait-front .portrait-hint {
+    color: var(--bg);
+    mix-blend-mode: difference;
   }
-  @keyframes trace-bob {
-    from {
-      transform: translateY(-6px);
+  .portrait-card:is(:hover, :focus-visible) .portrait-hint {
+    opacity: 1;
+  }
+  @media (pointer: coarse) {
+    .portrait-hint {
+      opacity: 1;
     }
-    to {
-      transform: translateY(6px);
+  }
+  @media print {
+    .portrait-card-inner {
+      transform: none;
+    }
+    .portrait-back,
+    .portrait-hint {
+      display: none;
     }
   }
   /* C55 D16: the email's underline draws in on hover or focus, so it reads as a link. */
@@ -853,6 +884,31 @@
     scale: 0.6;
   }
 
+  /* C62: the copy check lands with one ring that widens and fades; keyed per attempt, so a second
+     copy pulses again. */
+  .success-pulse {
+    position: relative;
+  }
+  .success-pulse::after {
+    content: '';
+    position: absolute;
+    inset: -0.25rem;
+    border-radius: 9999px;
+    border: 1.5px solid var(--pass);
+    pointer-events: none;
+    animation: success-ring 600ms var(--ease-glide) forwards;
+  }
+  @keyframes success-ring {
+    from {
+      scale: 0.6;
+      opacity: 0.9;
+    }
+    to {
+      scale: 1.6;
+      opacity: 0;
+    }
+  }
+
   /* C54: a thumbnail blends into the paper (white screenshot backgrounds take its tone); the full-size
      view is never blended, so the evidence stays exactly as captured. */
   .evidence-thumb {
@@ -1084,20 +1140,24 @@
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* Dialogs (the phone menu, evidence images) rise in; the backdrop fades. */
+  /* Dialogs (the phone menu, evidence images) rise in from 0.95; the backdrop fades. C62: the exit
+     runs ~20% shorter than the entrance. */
   dialog {
     transition:
       translate var(--dur-base) var(--ease-snap),
+      scale var(--dur-base) var(--ease-snap),
       overlay var(--dur-base) allow-discrete,
       display var(--dur-base) allow-discrete;
   }
   dialog:not([open]) {
     translate: 0 16px;
-    transition-duration: var(--dur-fast);
+    scale: 0.95;
+    transition-duration: var(--dur-exit);
   }
   @starting-style {
     dialog[open] {
       translate: 0 16px;
+      scale: 0.95;
     }
   }
   dialog::backdrop {
@@ -1120,6 +1180,7 @@
   dialog.site-menu,
   dialog.site-menu:not([open]) {
     translate: none;
+    scale: none;
   }
   dialog.site-menu {
     clip-path: circle(var(--menu-r, 150vmax) at var(--menu-x, 100%) var(--menu-y, 0px));
@@ -1130,11 +1191,12 @@
   }
   dialog.site-menu:not([open]) {
     clip-path: circle(0px at var(--menu-x, 100%) var(--menu-y, 0px));
-    transition-duration: 320ms;
+    transition-duration: 380ms;
   }
   @starting-style {
     dialog.site-menu[open] {
       translate: none;
+      scale: none;
       clip-path: circle(0px at var(--menu-x, 100%) var(--menu-y, 0px));
     }
   }
@@ -1151,16 +1213,16 @@
     }
   }
   dialog.site-menu nav > ul > li:nth-child(2) {
-    --d: 40ms;
+    --d: 30ms;
   }
   dialog.site-menu nav > ul > li:nth-child(3) {
-    --d: 80ms;
+    --d: 60ms;
   }
   dialog.site-menu nav > ul > li:nth-child(4) {
-    --d: 120ms;
+    --d: 90ms;
   }
   dialog.site-menu nav > ul > li:nth-child(n + 5) {
-    --d: 160ms;
+    --d: 120ms;
   }
 
   /* Findings and other disclosures open and close smoothly where details content can animate. */
@@ -1171,11 +1233,34 @@
     block-size: 0;
     overflow: clip;
     transition:
-      block-size var(--dur-base) var(--ease-snap),
-      content-visibility var(--dur-base) allow-discrete;
+      block-size var(--dur-drop) var(--ease-snap),
+      content-visibility var(--dur-drop) allow-discrete;
   }
   details[open]::details-content {
     block-size: auto;
+  }
+  /* C62: the opened rows settle in turn, 30 ms apart and translate only; past the sixth they move
+     together. Transitions, so a close mid-way reverses from where it is (D18). */
+  .disclosure li {
+    transition: translate var(--dur-drop) var(--ease-snap) var(--d, 0ms);
+  }
+  .disclosure:not([open]) li {
+    translate: 0 8px;
+  }
+  .disclosure li:nth-child(2) {
+    --d: 30ms;
+  }
+  .disclosure li:nth-child(3) {
+    --d: 60ms;
+  }
+  .disclosure li:nth-child(4) {
+    --d: 90ms;
+  }
+  .disclosure li:nth-child(5) {
+    --d: 120ms;
+  }
+  .disclosure li:nth-child(n + 6) {
+    --d: 150ms;
   }
 
   /* Page headers rise in once, line by line, on load. No opacity: the title paints at once, so LCP
@@ -1610,7 +1695,7 @@
 @keyframes cord-tug {
   30% {
     translate: 0 2.25rem;
-    scale: 1 1.04;
+    scale: 1 1.12;
   }
   60% {
     translate: 0 -0.25rem;

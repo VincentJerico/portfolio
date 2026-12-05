@@ -11,7 +11,7 @@ const LINK =
 export function SiteFooter() {
   return (
     <footer data-site-footer data-print-hide className="mt-section border-t border-line">
-      <div className="shell grid gap-8 py-10 font-mono text-[0.8125rem] sm:grid-cols-2 lg:grid-cols-4">
+      <div className="shell grid gap-8 pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] font-mono text-[0.8125rem] sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="text-ink">{profile.fullName}</p>
           <p className="mt-1 text-ink-muted">{profile.headline}</p>

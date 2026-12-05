@@ -138,7 +138,7 @@ test.describe('answers', () => {
     const button = page.getByRole('button', { name: 'Copy email' });
     await button.hover();
     await page.mouse.down();
-    await expect.poll(() => button.evaluate((el) => getComputedStyle(el).scale)).toBe('0.96');
+    await expect.poll(() => button.evaluate((el) => getComputedStyle(el).scale)).toBe('0.97');
     await page.mouse.up();
   });
 
@@ -173,9 +173,10 @@ test.describe('changes of shape', () => {
       await button.click();
       await expect(page.getByRole('status').filter({ hasText: 'Copied' })).toBeVisible();
       // C54 T7: the copy icon swaps to a check through blur and scale; the copy icon blurs away.
+      // C62: the check rides in a keyed pulse wrapper, so assert on the swap's two children.
       const swap = button.locator('.icon-swap');
       await expect(swap).toHaveAttribute('data-show', 'second');
-      const icons = swap.locator('svg');
+      const icons = swap.locator(':scope > *');
       await expect
         .poll(() => icons.nth(1).evaluate((el) => getComputedStyle(el).opacity))
         .toBe('1');
@@ -208,9 +209,9 @@ test.describe('changes of shape', () => {
       .getByRole('button', { name: 'Menu', exact: true })
       .click();
     const item = page.getByRole('dialog', { name: 'Site menu' }).locator('nav > ul > li').nth(1);
-    // C55 D18: transitions, the second link 40 ms after the first.
+    // C55 D18: transitions; C62: the second link 30 ms after the first.
     await expect(item).toHaveCSS('transition-property', 'translate');
-    await expect(item).toHaveCSS('transition-delay', '0.04s');
+    await expect(item).toHaveCSS('transition-delay', '0.03s');
   });
 });
 

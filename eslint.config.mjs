@@ -12,13 +12,6 @@ export default defineConfig([
     files: ['tests/e2e/**', 'tests/a11y/**', 'tests/security/**', 'tests/selftest/**'],
   },
   {
-    files: ['src/components/motion/ArtPair.tsx'],
-    rules: {
-      // SMIL art must reach the browser unproxied; next/image would route it through the optimizer.
-      '@next/next/no-img-element': 'off',
-    },
-  },
-  {
     files: ['tests/e2e/**', 'tests/a11y/**', 'tests/security/**', 'tests/selftest/**'],
     rules: {
       // Shared assertion helpers are named expect*.
