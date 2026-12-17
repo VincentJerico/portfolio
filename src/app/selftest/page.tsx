@@ -13,13 +13,26 @@ export default function SelfTestPage() {
   return (
     <div>
       <h1>Gate self-test</h1>
-      <ul className="mt-6 flex flex-col gap-2">
-        {['First', 'Second', 'Third', 'Fourth'].map((label) => (
-          <li key={label}>
-            <a href="#planted">{label} link under the overlay</a>
-          </li>
-        ))}
-      </ul>
+      {/* Planted defect: text far below 4.5:1 contrast. It sits in normal flow: axe reports text inside
+          a full-viewport fixed overlay as incomplete (background unknown), not as a violation. */}
+      <p className="mt-6" style={{ color: '#d0d0d0', background: '#ffffff' }}>
+        Planted low-contrast text
+      </p>
+      {/* Planted defect: an overlay that covers these links without trapping focus, so Tab moves onto
+          controls nobody can see (SC 2.4.11). */}
+      <div className="relative mt-6">
+        <ul className="flex flex-col gap-2">
+          {['First', 'Second', 'Third', 'Fourth'].map((label) => (
+            <li key={label}>
+              <a href="#planted">{label} link under the overlay</a>
+            </li>
+          ))}
+        </ul>
+        <div
+          id="planted"
+          style={{ position: 'absolute', inset: 0, zIndex: 20, background: '#ffffff' }}
+        />
+      </div>
       {/* Planted defect: a link moved off screen by a transform, which the browser can't scroll to, so
           keyboard focus lands somewhere nobody can see (C54). */}
       <a
@@ -29,14 +42,6 @@ export default function SelfTestPage() {
       >
         Off-screen link
       </a>
-      {/* Planted defects: text far below 4.5:1 contrast, and an overlay that covers the links above
-          without trapping focus, so Tab moves onto controls nobody can see (SC 2.4.11). */}
-      <div
-        id="planted"
-        style={{ position: 'fixed', inset: 0, zIndex: 20, background: '#ffffff', padding: '2rem' }}
-      >
-        <p style={{ color: '#d0d0d0', background: '#ffffff' }}>Planted low-contrast text</p>
-      </div>
     </div>
   );
 }
