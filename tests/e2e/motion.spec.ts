@@ -267,10 +267,11 @@ test.describe('scroll-linked', () => {
       });
     const x1 = await settledLeft();
     await page.evaluate(() => window.scrollBy(0, 200));
-    const x2 = await settledLeft();
-    // C53: more travel, still a drift: over a pixel per pixel scrolled, at most 1.5.
-    expect(Math.abs(x2 - x1)).toBeGreaterThan(200);
-    expect(Math.abs(x2 - x1)).toBeLessThanOrEqual(300);
+    // C53: more travel, still a drift: over a pixel per pixel scrolled, at most 1.5. Linux WebKit can
+    // hold a part-way position for a few frames before the drift catches up (one CI attempt read
+    // 168 px, its retry passed), so wait for the full drift, then check it stays a drift.
+    await expect.poll(async () => Math.abs((await settledLeft()) - x1)).toBeGreaterThan(200);
+    expect(Math.abs((await settledLeft()) - x1)).toBeLessThanOrEqual(300);
   });
 
   test('the skills strip moves with the scroll', async ({ page }) => {
