@@ -1,9 +1,9 @@
 {
   "sample": false,
-  "generatedAt": "2026-12-23T04:03:50.333Z",
+  "generatedAt": "2026-12-23T04:27:18.041Z",
   "commit": "a60705e",
   "runUrl": "https://github.com/VincentJerico/portfolio/actions/runs/51241957615",
-  "overall": "fail",
+  "overall": "pass",
   "gates": [
     {
       "gate": "Lint and format",
@@ -32,8 +32,8 @@
     {
       "gate": "End-to-end, accessibility and security headers",
       "tool": "Playwright, axe-core",
-      "result": "fail",
-      "details": "1254 passed, 0 failed, 1 flaky across chromium, mobile-chrome, webkit"
+      "result": "pass",
+      "details": "1255 passed, 0 failed, 0 flaky across chromium, mobile-chrome, webkit"
     },
     {
       "gate": "Lighthouse",
@@ -176,9 +176,9 @@
     }
   ],
   "e2e": {
-    "passed": 1254,
+    "passed": 1255,
     "failed": 0,
-    "flaky": 1,
+    "flaky": 0,
     "skipped": 0
   }
 }
