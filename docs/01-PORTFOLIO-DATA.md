@@ -161,14 +161,14 @@ Display order: 1 accessibility, 2 security, 3 performance, 4 api, 5 framework te
 | S-5 | Unknown API route returns a 500 page with a stack trace | A05 Security Misconfiguration | Low | `tests/juice-shop.headers.spec.ts` |
 | S-6 | The login `token` cookie is set without `HttpOnly` | A07 Identification and Auth Failures | Medium | `tests/juice-shop.session.spec.ts` |
 | S-7 | Order history without a login returns a 500 with a stack trace | A05 Security Misconfiguration | Low | `tests/juice-shop.session.spec.ts` |
-| D-1 | 130 unique high or critical CVEs in the app's dependencies | A06 Vulnerable and Outdated Components | High | `scripts/dependency-scan.sh` (report only) |
+| D-1 | 155 unique high or critical CVEs in the app's dependencies | A06 Vulnerable and Outdated Components | High | `scripts/dependency-scan.sh` (report only) |
 
 - Engineering decisions:
   - ZAP baseline: every rule passing today is set to FAIL, so a new issue breaks CI; the 8 known issues are WARN
   - Every check has a self-test that proves it can fail
   - Trivy first scans a fixture lockfile with a known lodash CVE and fails unless Trivy reports it
   - Own dependencies gated with `npm audit --audit-level=high`
-- Note: D-1 (130) is "at the time of writing" (2026-10-20); Trivy's database changes daily. Always show the date.
+- Note: D-1 (155) is from the scan on 2026-12-23; Trivy's database changes daily. Always show the date.
 
 ### 3.3 performance-testing
 
