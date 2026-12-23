@@ -1,8 +1,8 @@
 {
   "sample": false,
-  "generatedAt": "2026-12-23T02:12:00.612Z",
-  "commit": "a8bd936",
-  "runUrl": "https://github.com/VincentJerico/portfolio/actions/runs/51223622773",
+  "generatedAt": "2026-12-23T02:40:46.477Z",
+  "commit": "d0815c6",
+  "runUrl": "https://github.com/VincentJerico/portfolio/actions/runs/51228924101",
   "overall": "pass",
   "gates": [
     {
@@ -51,91 +51,91 @@
   "routes": {
     "/": {
       "status": "pass",
-      "durationMs": 6032
+      "durationMs": 6623
     },
     "/projects": {
       "status": "pass",
-      "durationMs": 5345
+      "durationMs": 5071
     },
     "/work": {
       "status": "pass",
-      "durationMs": 4495
+      "durationMs": 4758
     },
     "/about": {
       "status": "pass",
-      "durationMs": 6487
+      "durationMs": 7123
     },
     "/resume": {
       "status": "pass",
-      "durationMs": 4995
+      "durationMs": 5226
     },
     "/contact": {
       "status": "pass",
-      "durationMs": 4540
+      "durationMs": 4878
     },
     "/skills": {
       "status": "pass",
-      "durationMs": 5277
+      "durationMs": 5901
     },
     "/notes": {
       "status": "pass",
-      "durationMs": 7391
+      "durationMs": 8210
     },
     "/quality": {
       "status": "pass",
-      "durationMs": 4631
+      "durationMs": 5395
     },
     "/projects/accessibility-testing": {
       "status": "pass",
-      "durationMs": 5567
+      "durationMs": 6290
     },
     "/projects/security-testing": {
       "status": "pass",
-      "durationMs": 5463
+      "durationMs": 6681
     },
     "/projects/performance-testing": {
       "status": "pass",
-      "durationMs": 5191
+      "durationMs": 6392
     },
     "/projects/api-testing-framework": {
       "status": "pass",
-      "durationMs": 4847
+      "durationMs": 5544
     },
     "/projects/playwright-framework-template": {
       "status": "pass",
-      "durationMs": 4721
+      "durationMs": 5171
     },
     "/projects/taskflow-under-test": {
       "status": "pass",
-      "durationMs": 4817
+      "durationMs": 5203
     },
     "/projects/qa-engineering-journey": {
       "status": "pass",
-      "durationMs": 4847
+      "durationMs": 5276
     },
     "/projects/legatalink": {
       "status": "pass",
-      "durationMs": 5019
+      "durationMs": 5843
     },
     "/work/warehouse-operations-platform": {
       "status": "pass",
-      "durationMs": 4513
+      "durationMs": 5200
     },
     "/work/project-accounting-platform": {
       "status": "pass",
-      "durationMs": 4271
+      "durationMs": 5372
     },
     "/work/retail-operations-platform": {
       "status": "pass",
-      "durationMs": 4443
+      "durationMs": 5099
     },
     "/this-page-does-not-exist": {
       "status": "pass",
-      "durationMs": 4353
+      "durationMs": 4733
     },
     "/notes/selftest-pipeline": {
       "status": "pass",
-      "durationMs": 3616
+      "durationMs": 3860
     }
   },
   "lighthouse": [
