@@ -469,7 +469,8 @@
   @media (min-width: 768px) {
     .work-row {
       grid-template-columns: minmax(0, 1fr) minmax(0, 23rem);
-      align-items: baseline;
+      /* "last": with plain baseline, WebKit sizes the row for one line and a two-line name spills. */
+      align-items: last baseline;
       padding-right: 2.5rem;
     }
   }
