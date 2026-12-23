@@ -40,6 +40,10 @@ export default defineConfig({
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 800 } },
+      // CI's Linux WebKit draws view transitions in software: the theme flood and the evidence dialog can
+      // freeze the page for over 5 s there (the same switch takes about 15 ms on a Mac). Checks wait
+      // longer for it; what they check, and failing on a flaky pass, stay the same.
+      ...(process.env.CI ? { timeout: 60_000, expect: { timeout: 15_000 } } : {}),
       // Chrome DevTools throttling and clipboard permissions have no WebKit equivalent.
       grepInvert: /@chromium-only/,
     },
