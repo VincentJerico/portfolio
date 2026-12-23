@@ -1,4 +1,5 @@
 import { expect, test } from '../helpers/test';
+import { waitForHydration } from '../helpers/hydration';
 import { qualityReport as report } from '../../src/lib/quality-report';
 
 // The committed report is a sample until CI on main writes a real one; both must render honestly.
@@ -13,6 +14,7 @@ test('/quality explains every gate and its self-test, and never fakes a result',
   page,
 }) => {
   await page.goto('/quality');
+  await waitForHydration(page);
   const main = page.locator('main');
   await expect(main.locator('h1')).toHaveText('Quality');
   const latest = main.locator('#latest-run');
