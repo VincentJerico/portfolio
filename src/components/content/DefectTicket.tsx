@@ -74,7 +74,7 @@ export function DefectTicket({
             {rows.map(([term, value]) => (
               <div key={term} className="contents">
                 <dt className="label pt-0.5 text-ink-muted">{term}</dt>
-                <dd className="text-[0.9375rem] text-ink">{value}</dd>
+                <dd className="min-w-0 text-[0.9375rem] wrap-anywhere text-ink">{value}</dd>
               </div>
             ))}
           </dl>

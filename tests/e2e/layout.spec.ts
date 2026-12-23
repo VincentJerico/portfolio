@@ -1,5 +1,6 @@
 import { expect, test } from '../helpers/test';
 import { waitForHydration } from '../helpers/hydration';
+import { projectsInOrder } from '../../src/lib/content';
 
 const ROUTES = ['/', '/projects', '/about', '/projects/accessibility-testing'];
 const WIDTHS = [320, 768, 1024, 1280];
@@ -53,6 +54,11 @@ test.describe('layout', () => {
     test(`content stays inside its box on ${route}`, async ({ page }) => {
       await page.goto(route);
       await waitForHydration(page);
+      // The portrait's back is hidden until the card is flipped, so flip it to measure it.
+      for (const card of await page.locator('[data-portrait-card]').all()) {
+        await card.click();
+        await expect(card.locator('.portrait-back')).toBeVisible();
+      }
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 });
         // Polled: the flip and any resize reflow must finish before the card is measured.
@@ -82,6 +88,38 @@ test.describe('layout', () => {
         expect(overflow).toBeLessThanOrEqual(0);
       });
     }
+  }
+
+  // Closed findings and folds hide their width, so each one is opened on a phone. A long file path in
+  // a finding once widened the whole page to 482 px. Wide tables scroll inside their own region.
+  for (const route of [
+    ...projectsInOrder().map((p) => `/projects/${p.slug}`),
+    '/about',
+    '/quality',
+  ]) {
+    test(`opening any fold on ${route} never scrolls the page sideways`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(route);
+      await waitForHydration(page);
+      expect(await page.locator('main details').count()).toBeGreaterThan(0);
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        const wide = await page.evaluate(() => {
+          const root = document.documentElement;
+          return [...document.querySelectorAll<HTMLDetailsElement>('main details')].flatMap(
+            (fold) => {
+              const wasOpen = fold.open;
+              fold.open = true;
+              const over = root.scrollWidth - root.clientWidth;
+              fold.open = wasOpen;
+              const name = fold.querySelector('summary')?.textContent?.trim().slice(0, 60);
+              return over > 0 ? [`"${name}" by ${over} px`] : [];
+            },
+          );
+        });
+        expect(wide, `at ${width} px`).toEqual([]);
+      }
+    });
   }
 
   // Final review (C53) #1: a hovered or focused row's nudge stays inside the page's side gutter.
