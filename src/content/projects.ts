@@ -151,7 +151,7 @@ export const projects: z.input<typeof Project>[] = [
     decisions: [
       {
         title: 'Scanner self-test',
-        body: "the gate must reject planted defects by rule name, so a green run can't be a vacuous pass",
+        body: "The gate must reject planted defects by rule name, so a green run can't be a vacuous pass",
       },
       { title: "Scanner validation against W3C's deliberately broken demo site" },
       { title: 'Custom `isFocusEntirelyObscured()` check for SC 2.4.11, which has no axe rule' },
@@ -172,14 +172,14 @@ export const projects: z.input<typeof Project>[] = [
       {
         src: '/images/projects/accessibility-testing/login-button-unfocused.png',
         alt: 'SauceDemo Login button before keyboard focus: a green button with a dark Login label.',
-        caption: 'F-2: login-button-unfocused.png',
+        caption: 'F-2: the Login button before keyboard focus.',
         width: 292,
         height: 49,
       },
       {
         src: '/images/projects/accessibility-testing/login-button-focused.png',
         alt: 'The same Login button after keyboard focus, identical to the unfocused screenshot.',
-        caption: 'F-2: login-button-focused.png. Same bytes, same pixels.',
+        caption: 'F-2: the Login button after keyboard focus. Same bytes, same pixels.',
         width: 292,
         height: 49,
       },
@@ -332,7 +332,7 @@ export const projects: z.input<typeof Project>[] = [
     decisions: [
       {
         title: 'ZAP baseline',
-        body: 'every rule passing today is set to FAIL, so a new issue breaks CI; the 8 known issues are WARN',
+        body: 'Every rule passing today is set to FAIL, so a new issue breaks CI; the 8 known issues are WARN',
       },
       { title: 'Every check has a self-test that proves it can fail' },
       {
@@ -462,7 +462,7 @@ export const projects: z.input<typeof Project>[] = [
       { title: 'Tags', body: '`@smoke` `@contract` `@negative`' },
       {
         title: 'CI',
-        body: 'lint · format · typecheck gate before the live API is touched; weekly scheduled run to catch contract drift',
+        body: 'Lint · format · typecheck gate before the live API is touched; weekly scheduled run to catch contract drift',
       },
       {
         title:

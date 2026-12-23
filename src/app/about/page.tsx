@@ -40,8 +40,7 @@ export default function AboutPage() {
 
   return (
     <div className="flex flex-col gap-rhythm">
-      <header className="flex flex-col gap-6">
-        <p className="label-mono text-ink-muted">About</p>
+      <header>
         <LetterTitle text="About" />
       </header>
 
@@ -57,7 +56,7 @@ export default function AboutPage() {
         <Section
           id="numbers"
           title="In numbers"
-          kicker={asOf ? `As of ${formatDay(asOf)}` : undefined}
+          note={asOf ? `As of ${formatDay(asOf)}` : undefined}
         >
           <RollOnView className="odo-list grid border-t border-line sm:grid-cols-2 lg:grid-cols-5">
             {metrics.map((metric) => (
@@ -84,7 +83,7 @@ export default function AboutPage() {
 
       {degree && (
         <Section id="education" title="Education">
-          <div className="measure border-t border-line pt-4">
+          <div className="border-t border-line pt-4">
             <h3>{degree.degree}</h3>
             <p className="mt-1 text-ink-muted">{degree.school}</p>
             <p className="label-mono mt-3 text-ink-muted">
@@ -144,13 +143,13 @@ export default function AboutPage() {
         <Section
           id="capstone"
           title="Capstone"
-          kicker={`${capstone.team ? 'Team project' : 'Project'}${capstone.year ? ` · ${capstone.year}` : ''}`}
+          note={`${capstone.team ? 'Team project' : 'Project'}${capstone.year ? ` · ${capstone.year}` : ''}`}
         >
           <WorkList items={[{ ...projectItem(capstone), hook: capstone.summary }]} />
         </Section>
       )}
 
-      <Section id="method" title="How I test" kicker="Checklist for every client build">
+      <Section id="method" title="How I test" note="Checklist for every client build">
         <ol className="deck border-t border-line">
           {qaAreas.map((area, i) => (
             <li
@@ -167,7 +166,7 @@ export default function AboutPage() {
         </ol>
       </Section>
 
-      <Section id="timeline" title="Timeline" kicker="Oldest first">
+      <Section id="timeline" title="Timeline" note="Oldest first">
         <Timeline events={visible(timeline)} />
       </Section>
     </div>

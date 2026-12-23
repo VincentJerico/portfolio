@@ -90,12 +90,17 @@ export function EvidenceGallery({ images }: { images: readonly EvidenceImage[] }
     <>
       <ul className="stagger grid gap-4 md:grid-cols-2">
         {images.map((image, i) => (
-          <li key={image.src} id={`evidence-${i}`} className="scroll-mt-20">
+          <li
+            key={image.src}
+            id={`evidence-${i}`}
+            // Of three, the first stands beside the other two, so no cell is left empty.
+            className={`scroll-mt-20 ${images.length === 3 && i === 0 ? 'md:row-span-2' : ''}`}
+          >
             <figure className="flex h-full flex-col border-t border-line pt-3">
               <button
                 type="button"
                 onClick={(event) => grow(event.currentTarget, i)}
-                className={`group relative flex min-h-24 items-center justify-center overflow-hidden rounded-outer bg-surface-2 ${
+                className={`group relative flex min-h-24 flex-1 items-center justify-center overflow-hidden rounded-outer bg-surface-2 ${
                   loaded.has(image.src) ? '' : 'skeleton'
                 }`}
               >
@@ -107,14 +112,14 @@ export function EvidenceGallery({ images }: { images: readonly EvidenceImage[] }
                   height={image.height}
                   sizes="(min-width: 768px) 45vw, 100vw"
                   onLoad={() => setLoaded((previous) => new Set(previous).add(image.src))}
-                  className="evidence-thumb h-auto max-h-80 w-auto max-w-full object-contain"
+                  className="evidence-thumb h-auto max-h-96 w-auto max-w-full object-contain"
                 />
                 <Maximize2
                   aria-hidden="true"
                   className="icon-strong absolute top-(--inset) right-(--inset) size-7 rounded-inner bg-bg/80 p-1.5 text-ink opacity-80 group-hover:opacity-100"
                 />
               </button>
-              <figcaption className="px-1 pt-2 text-sm text-ink-muted">
+              <figcaption className="pt-2 text-sm text-ink-muted">
                 {image.caption ?? image.alt}
               </figcaption>
             </figure>

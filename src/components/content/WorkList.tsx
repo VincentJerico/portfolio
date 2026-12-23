@@ -10,7 +10,7 @@ export interface WorkItem {
   /** A short mono label after the name: the category, or the period. */
   meta?: string;
   year?: string;
-  /** One line on what it found or did, shown under the name on hover, focus or touch. */
+  /** One line on what it found or did, shown under the name. */
   hook: string;
   /** The view-transition name the row's name shares with the page title it opens. */
   morph?: string;
@@ -20,7 +20,7 @@ type HeadingLevel = 'h2' | 'h3';
 
 /**
  * The inside of one row: number, name (the link), meta and hook. Its overlay makes the whole row
- * clickable; hover or focus nudges it, takes the accent and opens the hook (globals.css, .work-row).
+ * clickable; hover or focus nudges it and takes the accent (globals.css, .work-row).
  * With `morph`, the name flies into the title of the page it opens.
  */
 export function WorkRowBody({

@@ -19,8 +19,8 @@ export default function ContactPage() {
   return (
     <div className="flex flex-col gap-rhythm">
       <header className="flex flex-col gap-6">
-        <p className="label-mono text-ink-muted">{profile.location}</p>
         <LetterTitle text="Contact" />
+        <p className="text-lg text-ink-muted">{profile.location}</p>
       </header>
 
       <section aria-labelledby="email-heading" className="border-t border-line pt-4">

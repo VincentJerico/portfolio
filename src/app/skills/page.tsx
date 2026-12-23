@@ -13,11 +13,17 @@ export const metadata: Metadata = pageMetadata({
 
 const LINK = 'hit-area text-sm';
 
-/** One skill group as a ruled row (C51): the group, its tools, then the work that proves them. */
-function GroupRow({ group }: { group: SkillGroup }) {
+/**
+ * One skill group as a ruled row (C51): the group, its tools, then the work that proves them. A group
+ * named like the section it stands in does not repeat the name.
+ */
+function GroupRow({ group, section }: { group: SkillGroup; section?: string }) {
+  const named = group.group !== section;
   return (
-    <li className="skill-group grid gap-x-8 gap-y-3 border-b border-line py-5 md:grid-cols-[14rem_minmax(0,1fr)]">
-      <h3>{group.group}</h3>
+    <li
+      className={`skill-group grid gap-x-8 gap-y-3 border-b border-line py-5 ${named ? 'md:grid-cols-[14rem_minmax(0,1fr)]' : ''}`}
+    >
+      {named && <h3>{group.group}</h3>}
       <div className="flex flex-col gap-3">
         <ul
           className={`flex flex-wrap gap-x-4 gap-y-1 ${group.learning ? 'text-ink-muted' : 'text-ink'}`}
@@ -56,7 +62,6 @@ export default function SkillsPage() {
   return (
     <div className="flex flex-col gap-rhythm">
       <header className="flex flex-col gap-6">
-        <p className="label-mono text-ink-muted">Skills</p>
         <LetterTitle text="Skills" />
         <p className="measure text-lg text-ink-muted">
           Only tools actually used in the repos, client work or listed on the CV.
@@ -79,7 +84,7 @@ export default function SkillsPage() {
           </h2>
           <ul className="border-t border-line">
             {learning.map((group) => (
-              <GroupRow key={group.group} group={group} />
+              <GroupRow key={group.group} group={group} section="Learning" />
             ))}
           </ul>
         </section>

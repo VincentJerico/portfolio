@@ -43,6 +43,20 @@ test.describe('without scroll-driven animations', () => {
     ).toBe('wrap');
   });
 
+  // C63: the longest skill once ran past a phone's edge, where the strip clips it.
+  test('home: every skill in the wrapped strip fits a 320 px phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/');
+    const cut = await page
+      .locator('.marquee-row > ul:first-child > li')
+      .evaluateAll((els) =>
+        els
+          .filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth)
+          .map((el) => el.textContent),
+      );
+    expect(cut).toEqual([]);
+  });
+
   test('about: the numbers read their values and the career path is a list', async ({ page }) => {
     await page.goto('/about');
     const values = page.locator('#numbers .metric-value');

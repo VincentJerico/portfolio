@@ -3,12 +3,13 @@ import { CiBadge } from '@/components/ui/CiBadge';
 import { SeverityChip } from '@/components/ui/SeverityChip';
 import { formatDay, formatProjectPeriod } from '@/lib/format';
 import type { RepoMeta } from '@/lib/github';
-import { severityCounts } from '@/lib/labels';
+import { categoryLabel, severityCounts } from '@/lib/labels';
 import { InlineCode } from '@/components/ui/InlineCode';
 
 /**
- * A report's facts (spec 7.3.3, restyled for C51): a ruled list of target, period, commits, tools and
- * findings, with the CI badge and the repo and live links. Finding counts open their tickets.
+ * A report's facts (spec 7.3.3, restyled for C51): a ruled list of category, target, period, commits,
+ * findings and tools, then what GitHub reports, with the CI badge and the repo and live links. Finding
+ * counts open their tickets.
  */
 export function RunSummaryPanel({
   project,
@@ -19,10 +20,28 @@ export function RunSummaryPanel({
 }) {
   const period = formatProjectPeriod(project);
   const counts = severityCounts(project.findings);
-  const rows: [string, React.ReactNode][] = [];
+  const rows: [string, React.ReactNode][] = [['Category', categoryLabel(project.category)]];
   if (project.target) rows.push(['Target', <InlineCode key="t" text={project.target} />]);
   if (period) rows.push(['Period', period]);
   if (project.commits !== undefined) rows.push(['Commits', String(project.commits)]);
+  if (counts.length > 0) {
+    rows.push([
+      'Findings',
+      <ul key="f" className="flex flex-wrap gap-x-5">
+        {counts.map(({ severity, count }) => (
+          <li key={severity}>
+            <a
+              href={`#ticket-${project.findings.find((f) => f.severity === severity)!.id}`}
+              data-open-severity={severity}
+              className="inline-flex min-h-11 items-center no-underline hover:underline"
+            >
+              <SeverityChip severity={severity} count={count} />
+            </a>
+          </li>
+        ))}
+      </ul>,
+    ]);
+  }
   rows.push([
     'Tools',
     <ul
@@ -57,24 +76,6 @@ export function RunSummaryPanel({
       ]);
     }
   }
-  if (counts.length > 0) {
-    rows.push([
-      'Findings',
-      <ul key="f" className="flex flex-wrap gap-x-5">
-        {counts.map(({ severity, count }) => (
-          <li key={severity}>
-            <a
-              href={`#ticket-${project.findings.find((f) => f.severity === severity)!.id}`}
-              data-open-severity={severity}
-              className="inline-flex min-h-11 items-center no-underline hover:underline"
-            >
-              <SeverityChip severity={severity} count={count} />
-            </a>
-          </li>
-        ))}
-      </ul>,
-    ]);
-  }
 
   return (
     <section aria-labelledby="run-summary-heading" className="border-t border-line pt-4">
@@ -86,7 +87,7 @@ export function RunSummaryPanel({
           <CiBadge src={project.ciBadge} href={project.ciUrl} repo={project.name} />
         )}
       </div>
-      <dl className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
+      <dl className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-baseline">
         {rows.map(([term, value]) => (
           <div key={term} className="contents">
             <dt className="label-mono pt-0.5 text-ink-muted">{term}</dt>

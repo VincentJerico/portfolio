@@ -78,7 +78,6 @@ export default function QualityPage() {
   return (
     <div className="flex flex-col gap-rhythm">
       <header className="flex flex-col gap-6">
-        <p className="label-mono text-ink-muted">How this site is tested</p>
         <LetterTitle text="Quality" />
         <p className="measure text-lg text-ink-muted">
           This site is tested like the software I test for clients. Every push runs the gates below,
@@ -89,7 +88,7 @@ export default function QualityPage() {
       <Section id="latest-run" title="Latest run">
         {real ? (
           <div className="flex flex-col gap-6">
-            <dl className="grid gap-x-8 gap-y-3 border-t border-line pt-4 sm:grid-cols-[8rem_1fr]">
+            <dl className="grid gap-x-8 gap-y-3 border-t border-line pt-4 sm:grid-cols-[8rem_1fr] sm:items-baseline">
               <dt className="label-mono pt-0.5 text-ink-muted">Result</dt>
               <dd>
                 <StatusChip status={report.overall} />

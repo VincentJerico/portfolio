@@ -24,14 +24,7 @@ test.describe('desktop', () => {
       // Centred and settled first, as a person points (C53): on CI WebKit a row still sliding
       // under a fixed pointer never took the hover.
       await pointAt(page, rows.nth(i).locator('.work-row-link'));
-      await expect
-        .poll(() =>
-          rows
-            .nth(i)
-            .locator('.work-row-hook')
-            .evaluate((el) => getComputedStyle(el).clipPath),
-        )
-        .toBe('inset(0px)');
+      await expect(rows.nth(i).locator('.work-row-hook')).not.toHaveCSS('translate', 'none');
     }
     expect(await page.evaluate(() => (window as unknown as { __shift: number }).__shift)).toBe(0);
   });

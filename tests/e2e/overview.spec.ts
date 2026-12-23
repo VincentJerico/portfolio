@@ -120,15 +120,22 @@ test.describe('projects', () => {
   test.describe('with a mouse', () => {
     test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
 
-    test('a row opens its hook and takes the accent on hover', async ({ page }) => {
+    // C63: what the work found reads without a pointer.
+    test('every row shows its result at rest', async ({ page }) => {
+      await page.goto('/');
+      const rows = projectsRegion(page).getByRole('listitem');
+      for (const [i, project] of projectsInOrder().entries()) {
+        const hook = rows.nth(i).locator('.work-row-hook');
+        await expect(hook).toHaveText(project.hook);
+        await expect(hook).toHaveCSS('clip-path', 'none');
+        await expect(hook).toHaveCSS('opacity', '1');
+      }
+    });
+
+    test('a row takes the accent on hover', async ({ page }) => {
       await page.goto('/');
       const row = projectsRegion(page).getByRole('listitem').first();
-      // C55 D4: the hook's room is kept, and the hook is clipped out of sight until the row opens.
-      const hook = row.locator('.work-row-hook');
-      const clip = () => hook.evaluate((el) => getComputedStyle(el).clipPath);
-      expect(await clip()).toBe('inset(0px 0px 100%)');
       await pointAt(page, row.getByRole('link'));
-      await expect.poll(clip).toBe('inset(0px)');
       const accent = await page.evaluate(() => {
         const el = document.createElement('span');
         el.style.color = 'var(--accent)';
@@ -140,8 +147,6 @@ test.describe('projects', () => {
       await expect
         .poll(() => row.getByRole('link').evaluate((el) => getComputedStyle(el).color))
         .toBe(accent);
-      await page.mouse.move(0, 0);
-      await expect.poll(clip).toBe('inset(0px 0px 100%)');
     });
 
     test('clicking anywhere on a hovered row opens its report', async ({ page }) => {
@@ -155,18 +160,14 @@ test.describe('projects', () => {
       await expect(page).toHaveURL(new RegExp(`${href}$`));
     });
 
-    test('keyboard focus opens a row the same way', async ({ page, browserName }) => {
+    test('keyboard focus nudges a row the same way', async ({ page, browserName }) => {
       await page.goto('/');
       const section = projectsRegion(page);
       await section.getByRole('link', { name: 'Browse by testing area' }).focus();
       await page.keyboard.press(tabKey(browserName));
       const first = section.getByRole('listitem').first();
       await expect(first.getByRole('link')).toBeFocused();
-      await expect
-        .poll(() =>
-          first.locator('.work-row-hook > p').evaluate((el) => el.getBoundingClientRect().height),
-        )
-        .toBeGreaterThan(10);
+      await expect(first.locator('.work-row-hook')).not.toHaveCSS('translate', 'none');
     });
   });
 
@@ -175,16 +176,12 @@ test.describe('projects', () => {
   test.describe('with a mouse, reduced motion', () => {
     test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
 
-    test("a plain hover opens a row's hook", async ({ page }) => {
+    test('a plain hover nudges a row', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/');
       const row = projectsRegion(page).getByRole('listitem').first();
       await row.getByRole('link').hover();
-      await expect
-        .poll(() =>
-          row.locator('.work-row-hook > p').evaluate((el) => el.getBoundingClientRect().height),
-        )
-        .toBeGreaterThan(10);
+      await expect(row.locator('.work-row-hook')).not.toHaveCSS('translate', 'none');
     });
   });
 
@@ -212,6 +209,17 @@ test.describe('client work and contact', () => {
         `/work/${study.slug}`,
       );
     }
+  });
+
+  test('the footer follows the Contact band with no gap', async ({ page }) => {
+    await page.goto('/');
+    const gap = await page.evaluate(() => {
+      const band = document.querySelector('.contact-sheet')!.getBoundingClientRect();
+      return (
+        document.querySelector('[data-site-footer]')!.getBoundingClientRect().top - band.bottom
+      );
+    });
+    expect(Math.abs(gap)).toBeLessThanOrEqual(1);
   });
 
   test('contact gives the email, a copy button, the CV and GitHub', async ({ page }) => {

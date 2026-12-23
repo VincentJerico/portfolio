@@ -15,6 +15,9 @@ export const metadata: Metadata = pageMetadata({
   path: '/resume',
 });
 
+/** A dot that stays at the end of its line: the space before it never breaks. */
+const DOT = '\u00a0· ';
+
 function ResumeSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t border-line pt-6 print:pt-3">
@@ -32,9 +35,32 @@ export default function ResumePage() {
 
   return (
     <article className="resume mx-auto flex max-w-3xl flex-col gap-8 print:max-w-none print:gap-4">
-      <header className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <LetterTitle text={profile.fullName} />
+      <header className="flex flex-col gap-6 print:gap-3">
+        <LetterTitle text={profile.fullName} />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col gap-3">
+            <p className="text-lg font-semibold text-ink">
+              {profile.role} at {profile.company}
+            </p>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
+              <li>{profile.location}</li>
+              <li>
+                <a href={`mailto:${profile.email}`} className="hit-area font-mono">
+                  {profile.email}
+                </a>
+              </li>
+              <li>
+                <a href={profile.github} className="hit-area">
+                  GitHub
+                </a>
+              </li>
+              {profile.linkedin && (
+                <li>
+                  <a href={profile.linkedin}>LinkedIn</a>
+                </li>
+              )}
+            </ul>
+          </div>
           <span data-print-hide>
             <ButtonLink href={profile.cvPdf} variant="primary" download>
               <Download aria-hidden="true" className="size-4" />
@@ -42,27 +68,6 @@ export default function ResumePage() {
             </ButtonLink>
           </span>
         </div>
-        <p className="text-lg font-semibold text-ink">
-          {profile.role} at {profile.company}
-        </p>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
-          <li>{profile.location}</li>
-          <li>
-            <a href={`mailto:${profile.email}`} className="hit-area font-mono">
-              {profile.email}
-            </a>
-          </li>
-          <li>
-            <a href={profile.github} className="hit-area">
-              GitHub
-            </a>
-          </li>
-          {profile.linkedin && (
-            <li>
-              <a href={profile.linkedin}>LinkedIn</a>
-            </li>
-          )}
-        </ul>
       </header>
 
       <ResumeSection title="Summary">
@@ -74,9 +79,9 @@ export default function ResumePage() {
         <ol className="resume-list flex flex-col gap-5 print:gap-3">
           {jobs.map((job) => (
             <li key={job.slug} className="break-inside-avoid">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 sm:flex-nowrap">
                 <h3>{job.title}</h3>
-                <span className="label-mono text-ink-muted">
+                <span className="label-mono shrink-0 text-ink-muted">
                   {formatPeriod(job.start, job.end)}
                 </span>
               </div>
@@ -116,7 +121,7 @@ export default function ResumePage() {
           {proven.map((group) => (
             <div key={group.group} className="contents">
               <dt className="font-semibold text-ink">{group.group}</dt>
-              <dd className="text-ink-muted">{group.skills.join(' · ')}</dd>
+              <dd className="text-ink-muted">{group.skills.join(DOT)}</dd>
             </div>
           ))}
         </dl>

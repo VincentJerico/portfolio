@@ -408,8 +408,10 @@
   .nav-link {
     display: inline-flex;
     min-height: 2.75rem;
-    /* C55 D8: a 44 px target even for a short name like "Work". */
+    /* C55 D8: a 44 px target even for a short name like "Work". The gap between names is the links'
+       own padding, so it is even whatever their length (C63). */
     min-width: 2.75rem;
+    padding-inline: 0.625rem;
     justify-content: center;
     align-items: center;
     font-family: var(--font-mono);
@@ -448,9 +450,9 @@
   }
 
   /* A list of work (components/content/WorkList.tsx): big names between thin rules. The name is the
-     link and its overlay covers the row. Hovering the row or focusing its link nudges it right, takes
-     the accent and opens its hook; touch screens always show the hook. The hook is always in the page (it only
-     clips), so screen readers read it either way. */
+     link and its overlay covers the row. The hook, one line on what the work found, always shows
+     (C63), so a list reads without a pointer; hovering the row or focusing its link nudges it right
+     and takes the accent, and shifts nothing. */
   .work-row {
     position: relative;
     display: grid;
@@ -516,36 +518,17 @@
   }
   .work-row-hook {
     grid-column: 2 / -1;
-    display: grid;
-    grid-template-rows: 1fr;
-    transition:
-      grid-template-rows var(--dur-hover) var(--ease-glide),
-      translate var(--dur-hover) var(--ease-glide);
+    margin-top: 0.5rem;
+    transition: translate var(--dur-hover) var(--ease-glide);
   }
   .work-row-hook > p {
-    min-height: 0;
-    overflow: hidden;
     max-width: 62ch;
+    text-wrap: balance;
     color: var(--text-muted);
+    transition: color var(--dur-hover) var(--ease-glide);
   }
-  /* The gap above the hook lives inside it, so a closed hook takes no space at all. */
-  .work-row-hook > p::before {
-    content: '';
-    display: block;
-    height: 0.5rem;
-  }
-  /* C55 D4: the hook's room is kept, so opening it never pushes the rows below; it rises into
-     view from under its top edge (clipped, not faded). */
-  @media (hover: hover) and (pointer: fine) {
-    .work-row-hook {
-      clip-path: inset(0 0 100% 0);
-      transition:
-        clip-path var(--dur-hover) var(--ease-glide),
-        translate var(--dur-hover) var(--ease-glide);
-    }
-    .work-row:is(:hover, :focus-within) .work-row-hook {
-      clip-path: inset(0);
-    }
+  .work-row:is(:hover, :focus-within) .work-row-hook > p {
+    color: var(--text);
   }
   /* C55 D16: the whole row is a link, so an arrow slides in at its end on hover or focus. */
   .work-row-arrow {
@@ -599,13 +582,12 @@
       'opsz' 96,
       'wdth' 75;
     line-height: 1.1;
-    white-space: nowrap;
   }
   .marquee li:nth-child(even) {
     color: var(--text-muted);
   }
-  .marquee li + li::before,
-  .marquee-row > ul + ul > li:first-child::before {
+  /* After the skill, so a wrapped line never starts with a slash (C63). */
+  .marquee li:not(:last-child)::after {
     content: '/' / '';
     margin-inline: 0.35em;
     color: var(--accent);
@@ -642,6 +624,14 @@
       --sheet-x: 1rem;
       --sheet-r: 1.5rem;
     }
+  }
+  /* The footer keeps a section's distance, except under the band: it ends the page, so no strip of
+     paper is left between them (C63). */
+  .site-footer {
+    margin-top: calc(var(--spacing-section) + 1rem);
+  }
+  body:has(.contact-sheet) .site-footer {
+    margin-top: 0;
   }
   .contact-arrow {
     flex: none;
@@ -1012,11 +1002,6 @@
 
   [data-print-hide] {
     display: none !important;
-  }
-
-  /* A work row's hook prints in full, never as the clipped room it keeps on screen (C55 D4). */
-  .work-row-hook {
-    clip-path: none !important;
   }
 
   /* C55 D19: on paper every disclosure is open, and its toggle is gone. */
@@ -1529,6 +1514,14 @@
     .marquee li {
       font-size: clamp(2rem, 1rem + 4vw, 4.5rem);
       line-height: 1;
+      white-space: nowrap;
+    }
+    /* The seam between a row and its copy. */
+    .marquee-row > ul:first-child > li:last-child::after {
+      content: '/' / '';
+      margin-inline: 0.35em;
+      color: var(--accent);
+      font-weight: 400;
     }
     /* C52 moves 5 and 11: the ending grows from a rounded card to full bleed as it scrolls in, its
        arrow draws itself, and the CV ring turns with the page's scroll. */

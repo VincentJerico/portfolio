@@ -28,7 +28,7 @@ export function SiteHeader() {
             items={items}
             label="Site"
             className="hidden md:block"
-            listClassName="flex items-center gap-5"
+            listClassName="-mr-2.5 flex items-center"
             linkClassName="nav-link"
           />
           <ThemeSwitch />

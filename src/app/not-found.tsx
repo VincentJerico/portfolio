@@ -9,9 +9,10 @@ export default function NotFound() {
     <div className="flex flex-col gap-rhythm">
       {/* A header, so the page arrives like every other page (globals.css header rise). */}
       <header className="flex flex-col gap-6">
-        <p className="label-mono text-ink-muted">404 · Not found</p>
         <LetterTitle text="Page not found" />
-        <p className="measure text-lg text-ink-muted">There is nothing at this address.</p>
+        <p className="measure text-lg text-ink-muted">
+          Error 404: there is nothing at this address.
+        </p>
       </header>
       <ul className="flex flex-wrap gap-3">
         <li>

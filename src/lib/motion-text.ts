@@ -21,11 +21,13 @@ export function splitLetters(text: string, start = 0): LetterWord[] {
     }));
 }
 
-/** The skills strip's two rows: every skill of the proven groups, in data order, split in half. */
+/** The skills strip's two rows: every skill of the proven groups once, in data order, split in half. */
 export function skillRows(
   groups: readonly { skills: string[]; learning: boolean }[],
 ): [string[], string[]] {
-  const all = groups.filter((group) => !group.learning).flatMap((group) => group.skills);
+  const all = [
+    ...new Set(groups.filter((group) => !group.learning).flatMap((group) => group.skills)),
+  ];
   const half = Math.ceil(all.length / 2);
   return [all.slice(0, half), all.slice(half)];
 }

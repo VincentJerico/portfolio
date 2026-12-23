@@ -10,7 +10,7 @@ const LINK =
 /** The footer on every page (C51): who this is, the pages that left the top bar, and how to reach Vincent. */
 export function SiteFooter() {
   return (
-    <footer data-site-footer data-print-hide className="mt-section border-t border-line">
+    <footer data-site-footer data-print-hide className="site-footer border-t border-line">
       <div className="shell grid gap-8 pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] font-mono text-[0.8125rem] sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="text-ink">{profile.fullName}</p>

@@ -38,10 +38,7 @@ export default async function CaseStudyPage({ params }: PageProps<'/work/[slug]'
   const study = findStudy((await params).slug);
   if (!study) notFound();
 
-  const facts: [string, string][] = [
-    ['Industry', study.industry],
-    ['System', study.system],
-  ];
+  const facts: [string, string][] = [['Industry', study.industry]];
   if (study.period) facts.push(['Period', study.period]);
 
   return (
@@ -62,11 +59,11 @@ export default async function CaseStudyPage({ params }: PageProps<'/work/[slug]'
             </li>
           </ol>
         </nav>
-        <p className="label-mono text-ink-muted">Case study · anonymised</p>
         {/* The title morphs in from the case study row the visitor came from. */}
         <ViewTransition name={`case-title-${study.slug}`} share="morph" default="none">
           <h1 data-morph-title>{study.title}</h1>
         </ViewTransition>
+        <p className="measure text-lg text-ink-muted lg:text-xl">{study.system}</p>
         {study.currentlyTesting && (
           <p>
             <StatusChip status="running" label="Currently testing" />
@@ -74,7 +71,7 @@ export default async function CaseStudyPage({ params }: PageProps<'/work/[slug]'
         )}
       </header>
 
-      <dl className="grid gap-x-8 gap-y-3 border-t border-line pt-4 sm:grid-cols-[8rem_1fr]">
+      <dl className="grid gap-x-8 gap-y-3 border-t border-line pt-4 sm:grid-cols-[8rem_1fr] sm:items-baseline">
         {facts.map(([term, value]) => (
           <div key={term} className="contents">
             <dt className="label-mono pt-0.5 text-ink-muted">{term}</dt>

@@ -24,8 +24,7 @@ export default function ProjectsPage() {
   return (
     <div className="flex flex-col gap-rhythm">
       <header>
-        <p className="label-mono text-ink-muted">{projects.length} projects</p>
-        <LetterTitle text="Projects" className="mt-4" />
+        <LetterTitle text="Projects" />
         <p className="measure mt-6 text-lg text-ink-muted">{profile.tagline}</p>
       </header>
       <section aria-labelledby="all-projects-heading">

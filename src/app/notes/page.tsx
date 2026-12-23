@@ -20,7 +20,6 @@ export default function NotesPage() {
   return (
     <div className="flex flex-col gap-rhythm">
       <header className="flex flex-col gap-6">
-        <p className="label-mono text-ink-muted">Notes</p>
         <LetterTitle text="Notes" />
       </header>
       <WorkList

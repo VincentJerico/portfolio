@@ -24,7 +24,8 @@ describe('splitLetters', () => {
 
 describe('skillRows', () => {
   it('holds every proven skill once, in data order, and no skill still being learned', () => {
-    const proven = skills.filter((group) => !group.learning).flatMap((group) => group.skills);
+    const listed = skills.filter((group) => !group.learning).flatMap((group) => group.skills);
+    const proven = listed.filter((skill, i) => listed.indexOf(skill) === i);
     const learning = skills.filter((group) => group.learning).flatMap((group) => group.skills);
     const [a, b] = skillRows(skills);
     expect([...a, ...b]).toEqual(proven);

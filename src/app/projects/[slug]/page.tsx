@@ -15,7 +15,6 @@ import { Section } from '@/components/content/Section';
 import { InlineCode } from '@/components/ui/InlineCode';
 import { repoMeta } from '@/lib/github';
 import { projectBySlug, projectsInOrder } from '@/lib/content';
-import { categoryLabel } from '@/lib/labels';
 import { pageMetadata } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { profile } from '@/content';
@@ -103,9 +102,6 @@ export default async function ProjectReportPage({ params }: PageProps<'/projects
             </li>
           </ol>
         </nav>
-        <p className="label-mono text-ink-muted">
-          Project {String(project.order).padStart(2, '0')} · {categoryLabel(project.category)}
-        </p>
         <ViewTransition name={`project-title-${project.slug}`} share="morph" default="none">
           {/* The morph target: it skips the entrance rises, so the view transition captures it in
               place rather than clipped and offset. */}
@@ -137,7 +133,7 @@ export default async function ProjectReportPage({ params }: PageProps<'/projects
       )}
 
       {project.findings.length > 0 && (
-        <Section id="findings" title="Findings" kicker={`${project.findings.length} findings`}>
+        <Section id="findings" title="Findings">
           <TicketOpener />
           <div className="flex flex-col gap-6">
             {/* Each finding also has its own ticket below; the table is the overview, on demand. */}

@@ -522,7 +522,8 @@ test.describe('one rhythm', () => {
   test.use({ viewport: { width: 1280, height: 860 }, isMobile: false, hasTouch: false });
 
   test('arrivals share one rise and one timing; rows share one hover', async ({ page }) => {
-    await page.goto('/about');
+    // A page whose header has a line under its title.
+    await page.goto('/skills');
     const header = await page
       .locator('main header > :not(h1)')
       .evaluateAll((els) =>
@@ -561,6 +562,7 @@ test.describe('one rhythm', () => {
     expect(
       await label.evaluate((el) => getComputedStyle(el).getPropertyValue('--arrive-rise').trim()),
     ).toBe('40px');
+    await page.goto('/about');
     const letters = await page
       .locator('main header > h1 .letter')
       .evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));

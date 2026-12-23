@@ -270,14 +270,14 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
               By name, tool or result, like Playwright or OWASP.
             </p>
           </div>
-          <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-x-5">
+          <div role="group" aria-label="Filter by category" className="-ml-2.5 flex flex-wrap">
             {options.map(({ value, label }) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={active === value}
                 onClick={() => choose(value)}
-                className="min-h-11 min-w-11 font-mono text-[0.8125rem] text-ink-muted underline-offset-4 hover:text-ink aria-pressed:text-accent aria-pressed:underline"
+                className="min-h-11 min-w-11 px-2.5 font-mono text-[0.8125rem] text-ink-muted underline-offset-4 hover:text-ink aria-pressed:text-accent aria-pressed:underline"
               >
                 {label}
               </button>
