@@ -5,70 +5,58 @@ import { ViewTransition } from 'react';
 export interface WorkItem {
   href: string;
   name: string;
-  /** The row's number; defaults to its place in the list. Projects use their display order. */
-  num?: number;
-  /** A short mono label after the name: the category, or the period. */
-  meta?: string;
-  year?: string;
-  /** One line on what it found or did, shown under the name on hover, focus or touch. */
-  hook: string;
+  /** A few words beside the name: what the work found, or when it ran. */
+  line?: string;
   /** The view-transition name the row's name shares with the page title it opens. */
   morph?: string;
 }
 
 type HeadingLevel = 'h2' | 'h3';
 
+/** The item's name as its link. The link's overlay covers the nearest positioned ancestor. */
+export function WorkLink({ item }: { item: WorkItem }) {
+  const name = <span>{item.name}</span>;
+  return (
+    <Link
+      href={item.href}
+      className="work-row-link"
+      {...(item.morph ? { transitionTypes: ['morph'], 'data-morph': '' } : {})}
+    >
+      {item.morph ? (
+        <ViewTransition name={item.morph} share="morph" default="none">
+          {name}
+        </ViewTransition>
+      ) : (
+        name
+      )}
+    </Link>
+  );
+}
+
 /**
- * The inside of one row: number, name (the link), meta and hook. Its overlay makes the whole row
- * clickable; hover or focus nudges it, takes the accent and opens the hook (globals.css, .work-row).
- * With `morph`, the name flies into the title of the page it opens.
+ * The inside of one row (C64): the name and one short line, nothing else. Hover or focus nudges it and
+ * takes the accent (globals.css, .work-row).
  */
 export function WorkRowBody({
   item,
-  index,
   headingLevel = 'h3',
 }: {
   item: WorkItem;
-  index: number;
   headingLevel?: HeadingLevel;
 }) {
   const Heading = headingLevel;
-  const name = <span>{item.name}</span>;
   return (
     <>
-      <span aria-hidden="true" className="work-row-num">
-        {String(item.num ?? index + 1).padStart(2, '0')}
-      </span>
       <Heading className="work-row-name">
-        <Link
-          href={item.href}
-          className="work-row-link"
-          {...(item.morph ? { transitionTypes: ['morph'], 'data-morph': '' } : {})}
-        >
-          {item.morph ? (
-            <ViewTransition name={item.morph} share="morph" default="none">
-              {name}
-            </ViewTransition>
-          ) : (
-            name
-          )}
-        </Link>
+        <WorkLink item={item} />
       </Heading>
-      {(item.meta || item.year) && (
-        <p className="work-row-meta">
-          {item.meta && <span>{item.meta}</span>}
-          {item.year && <span className="md:text-right">{item.year}</span>}
-        </p>
-      )}
-      <div className="work-row-hook">
-        <p>{item.hook}</p>
-      </div>
+      {item.line && <p className="work-row-line">{item.line}</p>}
       <ArrowRight aria-hidden="true" className="work-row-arrow icon-strong size-5" />
     </>
   );
 }
 
-/** Work as a list of big names between thin rules (C51), numbered in order. */
+/** Work as a list of big names between thin rules (C51). */
 export function WorkList({
   items,
   headingLevel = 'h3',
@@ -77,12 +65,12 @@ export function WorkList({
   headingLevel?: HeadingLevel;
 }) {
   return (
-    <ol className="work-list">
-      {items.map((item, i) => (
+    <ul className="work-list">
+      {items.map((item) => (
         <li key={item.href} className="work-row">
-          <WorkRowBody item={item} index={i} headingLevel={headingLevel} />
+          <WorkRowBody item={item} headingLevel={headingLevel} />
         </li>
       ))}
-    </ol>
+    </ul>
   );
 }

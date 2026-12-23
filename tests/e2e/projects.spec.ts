@@ -28,11 +28,12 @@ test.describe('projects index', () => {
     await expect(page).toHaveURL(/\/projects$/);
   });
 
-  test('the header counts the projects without calling them all public repos', async ({ page }) => {
+  test('the page counts the projects without calling them all public repos', async ({ page }) => {
     await page.goto('/projects');
-    const header = page.locator('main header');
-    await expect(header).toContainText(`${all.length} projects`);
-    await expect(header).not.toContainText('Public repos');
+    await expect(page.getByRole('status').filter({ hasText: 'Showing' })).toHaveText(
+      `Showing ${all.length} of ${all.length} projects`,
+    );
+    await expect(page.locator('main')).not.toContainText('Public repos');
   });
 
   test('the search field has a boundary that stands out from the page', async ({ page }) => {
@@ -170,22 +171,17 @@ test.describe('test report pages', () => {
 });
 
 test.describe('GitHub data (test builds use the fixture)', () => {
-  test('a project with a repo shows last commit and topics', async ({ page }) => {
+  test('a project with a repo shows its last commit', async ({ page }) => {
     await page.goto('/projects/accessibility-testing');
     const summary = page.getByRole('region', { name: /^Summary/ });
     await expect(summary.getByText('Last commit', { exact: true })).toBeVisible();
     await expect(summary.locator('time')).toHaveText('1 Jan 2000');
     await expect(summary.locator('time')).toHaveAttribute('datetime', '2000-01-01');
-    await expect(
-      page.getByRole('list', { name: 'GitHub topics' }).getByText('fixture-topic'),
-    ).toBeVisible();
-    await expect(summary.getByText('From GitHub, refreshed daily.')).toBeVisible();
   });
 
-  test('a project without a repo shows neither', async ({ page }) => {
+  test('a project without a repo shows none', async ({ page }) => {
     await page.goto('/projects/legatalink');
     await expect(page.getByText('Last commit', { exact: true })).toHaveCount(0);
-    await expect(page.getByRole('list', { name: 'GitHub topics' })).toHaveCount(0);
   });
 });
 

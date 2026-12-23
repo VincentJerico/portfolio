@@ -18,7 +18,7 @@ export function SiteHeader() {
       <div className="shell flex h-14 items-center justify-between gap-4">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center font-mono text-[0.8125rem] text-ink no-underline hover:text-accent"
+          className="inline-flex min-h-11 items-center text-[0.9375rem] text-ink no-underline hover:text-accent"
         >
           <span className="sm:hidden">{profile.displayName}</span>
           <span className="hidden sm:inline">{profile.fullName}</span>
@@ -28,7 +28,7 @@ export function SiteHeader() {
             items={items}
             label="Site"
             className="hidden md:block"
-            listClassName="flex items-center gap-5"
+            listClassName="-mr-2.5 flex items-center"
             linkClassName="nav-link"
           />
           <ThemeSwitch />

@@ -96,6 +96,8 @@ export const Project = z.object({
   order: z.number().int(),
   summary: z.string(),
   hook: z.string(),
+  /** The hook in a few words, for lists and headlines (C64). It may only use the hook's numbers. */
+  line: z.string(),
   repo: z.url().optional(),
   liveUrl: z.url().optional(),
   team: z.boolean().default(false),

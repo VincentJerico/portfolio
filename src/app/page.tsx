@@ -1,34 +1,29 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { WorkList } from '@/components/content/WorkList';
-import { CvRing } from '@/components/motion/CvRing';
-import { Marquee } from '@/components/motion/Marquee';
-import { LocalTime } from '@/components/layout/LocalTime';
+import { WorkShots } from '@/components/content/WorkShots';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { ButtonLink } from '@/components/ui/Button';
 import { CopyButton } from '@/components/ui/CopyButton';
-import { education, experience, profile, skills } from '@/content';
-import { MANILA_UTC_OFFSET_MINUTES } from '@/lib/clock';
+import { education, profile } from '@/content';
 import { approvedCaseStudies, projectsInOrder, visible } from '@/lib/content';
 import { getEnv } from '@/lib/env';
-import { skillRows } from '@/lib/motion-text';
 import { pageMetadata } from '@/lib/seo';
 import { caseStudyItem, projectItem } from '@/lib/work-items';
 
 export const metadata: Metadata = pageMetadata({ description: profile.oneLiner, path: '/' });
 
-const MORE_LINK =
-  'label-mono inline-flex min-h-11 items-center text-ink no-underline hover:text-accent';
+const MORE_LINK = 'label inline-flex min-h-11 items-center text-ink no-underline hover:text-accent';
 
 /**
- * Home (C51): your name as the poster. "VINCENT / JERICO" fills the page, the headline sits in the
- * gap, and small mono details sit underneath; then the projects and the client work as lists of big
- * names, and the email set large.
+ * Home (C51, cut back in C64): your name as the poster, the projects that have a real screenshot as
+ * pictures and the rest as names, the client work, and the email set large.
  */
 export default function HomePage() {
   const projects = projectsInOrder();
+  const shown = projects.filter((project) => project.evidence.length > 0);
+  const rest = projects.filter((project) => project.evidence.length === 0);
   const caseStudies = approvedCaseStudies();
-  const role = visible(experience).find((item) => item.hasCaseStudies);
   const school = visible(education)[0]?.school;
   const [first, second] = profile.displayName.split(' ');
   const surname = profile.fullName.slice(profile.displayName.length).trim();
@@ -60,17 +55,9 @@ export default function HomePage() {
           {surname && <span className="sr-only"> {surname}</span>}
         </h1>
         <p className="poster-line">{profile.headline}</p>
-        <div className="poster-details label-mono">
-          <p>
-            {profile.role}
-            <br />
-            at {profile.company}
-          </p>
-          {practice && <p className="text-ink-muted">{practice}</p>}
-          <div className="md:text-right">
-            <p>{profile.location}</p>
-            <LocalTime utcOffsetMinutes={MANILA_UTC_OFFSET_MINUTES} />
-          </div>
+        <div className="poster-details label">
+          {practice && <p>{practice}</p>}
+          <p className="md:text-right">{profile.location}</p>
         </div>
       </header>
 
@@ -78,20 +65,19 @@ export default function HomePage() {
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6">
           <h2 id="projects-heading">Projects</h2>
           <Link href="/projects" className={MORE_LINK}>
-            Browse by testing area
+            All projects
           </Link>
         </div>
-        <WorkList items={projects.map(projectItem)} />
+        <WorkShots projects={shown} />
+        <WorkList items={rest.map(projectItem)} />
       </section>
 
-      <Marquee rows={skillRows(skills)} />
-
-      {caseStudies.length > 0 && role && (
+      {caseStudies.length > 0 && (
         <section aria-labelledby="client-work-heading">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6">
             <h2 id="client-work-heading">Client work</h2>
             <Link href="/work" className={MORE_LINK}>
-              {role.title} at {role.company}
+              At {profile.company}
             </Link>
           </div>
           <WorkList items={caseStudies.map(caseStudyItem)} />
@@ -99,14 +85,11 @@ export default function HomePage() {
       )}
 
       <section aria-labelledby="contact-heading" className="theme-flip contact-sheet">
-        <div className="flex flex-wrap items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <h2 id="contact-heading">Contact</h2>
-            <svg className="contact-arrow" aria-hidden="true" focusable="false" viewBox="0 0 48 48">
-              <path pathLength={1} d="M8 40 L40 8 M14 8 H40 V34" />
-            </svg>
-          </div>
-          <CvRing href={profile.cvPdf} parts={[profile.role, profile.location]} />
+        <div className="flex items-center gap-4">
+          <h2 id="contact-heading">Contact</h2>
+          <svg className="contact-arrow" aria-hidden="true" focusable="false" viewBox="0 0 48 48">
+            <path pathLength={1} d="M8 40 L40 8 M14 8 H40 V34" />
+          </svg>
         </div>
         <p className="contact-line mt-6">
           <a href={`mailto:${profile.email}`} className="contact-email">
@@ -114,9 +97,12 @@ export default function HomePage() {
             {profile.email.split('@')[1]}
           </a>
         </p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
           <CopyButton value={profile.email} label="Copy email" />
-          <ButtonLink href={profile.github} variant="ghost">
+          <ButtonLink href={profile.cvPdf} variant="ghost" className="px-0!" download>
+            Download CV
+          </ButtonLink>
+          <ButtonLink href={profile.github} variant="ghost" className="px-0!">
             GitHub
           </ButtonLink>
         </div>

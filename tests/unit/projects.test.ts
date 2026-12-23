@@ -46,6 +46,16 @@ describe('projects', () => {
     },
   );
 
+  // C64: the short line is written for the site, so it may not bring a number of its own.
+  it.each(projects.map((p) => [p.slug, p] as const))(
+    '%s short line is at most ten words and only uses numbers of its hook',
+    (_slug, project) => {
+      expect(project.line.split(' ').length).toBeLessThanOrEqual(10);
+      const recorded: string[] = project.hook.match(/\d+/g) ?? [];
+      for (const number of project.line.match(/\d+/g) ?? []) expect(recorded).toContain(number);
+    },
+  );
+
   it('has the data-file finding counts', () => {
     const counts = Object.fromEntries(projects.map((p) => [p.slug, p.findings.length]));
     expect(counts).toMatchObject({

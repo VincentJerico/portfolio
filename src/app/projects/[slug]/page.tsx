@@ -15,7 +15,6 @@ import { Section } from '@/components/content/Section';
 import { InlineCode } from '@/components/ui/InlineCode';
 import { repoMeta } from '@/lib/github';
 import { projectBySlug, projectsInOrder } from '@/lib/content';
-import { categoryLabel } from '@/lib/labels';
 import { pageMetadata } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { profile } from '@/content';
@@ -67,6 +66,9 @@ export default async function ProjectReportPage({ params }: PageProps<'/projects
 
   // The run summary already shows the target; don't repeat it under Context.
   const context = project.context.filter((line) => line !== `Target: ${project.target}`);
+  const hasNotes =
+    [context, project.approach, project.decisions, project.extraTables, project.limits].flat()
+      .length > 0;
   const ordered = projectsInOrder();
   const index = ordered.findIndex((p) => p.slug === slug);
   const prev = ordered[index - 1];
@@ -89,7 +91,7 @@ export default async function ProjectReportPage({ params }: PageProps<'/projects
       />
       <header className="flex flex-col gap-6">
         <nav aria-label="Breadcrumb">
-          <ol className="label-mono flex flex-wrap items-center gap-2 text-ink-muted">
+          <ol className="label flex flex-wrap items-center gap-2 text-ink-muted">
             <li>
               <Link href="/projects" className="inline-flex min-h-11 items-center">
                 Projects
@@ -103,9 +105,6 @@ export default async function ProjectReportPage({ params }: PageProps<'/projects
             </li>
           </ol>
         </nav>
-        <p className="label-mono text-ink-muted">
-          Project {String(project.order).padStart(2, '0')} · {categoryLabel(project.category)}
-        </p>
         <ViewTransition name={`project-title-${project.slug}`} share="morph" default="none">
           {/* The morph target: it skips the entrance rises, so the view transition captures it in
               place rather than clipped and offset. */}
@@ -114,9 +113,15 @@ export default async function ProjectReportPage({ params }: PageProps<'/projects
         <p className="measure text-lg text-ink-muted lg:text-xl">{project.summary}</p>
       </header>
 
-      <RunSummaryPanel project={project} github={github} />
+      <ResultCallout text={project.line} />
 
-      <ResultCallout text={project.hook} />
+      {project.evidence.length > 0 && (
+        <section id="evidence" aria-label="Evidence" className="scroll-mt-20">
+          <EvidenceGallery images={project.evidence} />
+        </section>
+      )}
+
+      <RunSummaryPanel project={project} github={github} />
 
       {project.team && project.role.length > 0 && (
         <Section id="my-part" title="My part">
@@ -124,24 +129,12 @@ export default async function ProjectReportPage({ params }: PageProps<'/projects
         </Section>
       )}
 
-      {context.length > 0 && (
-        <Section id="context" title="Context">
-          <Paragraphs items={context} />
-        </Section>
-      )}
-
-      {project.approach.length > 0 && (
-        <Section id="approach" title="Approach">
-          <Paragraphs items={project.approach} />
-        </Section>
-      )}
-
       {project.findings.length > 0 && (
-        <Section id="findings" title="Findings" kicker={`${project.findings.length} findings`}>
+        <Section id="findings" title="Findings">
           <TicketOpener />
           <div className="flex flex-col gap-6">
             {/* Each finding also has its own ticket below; the table is the overview, on demand. */}
-            <Disclosure summary={`All findings as a table · ${project.findings.length} rows`}>
+            <Disclosure summary="All findings as a table">
               <FindingsTable findings={project.findings} />
             </Disclosure>
             <div className="stagger border-t border-line">
@@ -161,33 +154,36 @@ export default async function ProjectReportPage({ params }: PageProps<'/projects
         </Section>
       )}
 
-      {project.decisions.length > 0 && (
-        <Section id="decisions" title="Engineering decisions">
-          <DecisionList decisions={project.decisions} />
-        </Section>
-      )}
-
-      {project.extraTables.length > 0 && (
-        <Section id="data" title="Results and data">
-          <div className="flex flex-col gap-6">
+      {hasNotes && (
+        <Section id="notes" title="Notes">
+          {/* The working detail, folded: nothing is removed, and print opens it all (C64). */}
+          <div className="flex flex-col gap-2">
+            {context.length > 0 && (
+              <Disclosure summary="Context">
+                <Paragraphs items={context} />
+              </Disclosure>
+            )}
+            {project.approach.length > 0 && (
+              <Disclosure summary="Approach">
+                <Paragraphs items={project.approach} />
+              </Disclosure>
+            )}
+            {project.decisions.length > 0 && (
+              <Disclosure summary="Engineering decisions">
+                <DecisionList decisions={project.decisions} />
+              </Disclosure>
+            )}
             {project.extraTables.map((table) => (
-              <Disclosure key={table.title} summary={`${table.title} · ${table.rows.length} rows`}>
+              <Disclosure key={table.title} summary={table.title}>
                 <DataTable caption={table.title} columns={table.columns} rows={table.rows} />
               </Disclosure>
             ))}
+            {project.limits.length > 0 && (
+              <Disclosure summary="Limits and next steps">
+                <Paragraphs items={project.limits} />
+              </Disclosure>
+            )}
           </div>
-        </Section>
-      )}
-
-      {project.evidence.length > 0 && (
-        <Section id="evidence" title="Evidence">
-          <EvidenceGallery images={project.evidence} />
-        </Section>
-      )}
-
-      {project.limits.length > 0 && (
-        <Section id="limits" title="Limits and next steps">
-          <Paragraphs items={project.limits} />
         </Section>
       )}
 
@@ -201,7 +197,7 @@ export default async function ProjectReportPage({ params }: PageProps<'/projects
             transitionTypes={['morph']}
             className="group flex flex-col gap-1 no-underline"
           >
-            <span className="label-mono text-ink-muted">Previous</span>
+            <span className="label text-ink-muted">Previous</span>
             {/* The name flies into the report's title, like a project row's (C55 D20). */}
             <ViewTransition name={`project-title-${prev.slug}`} share="morph" default="none">
               <span className="work-row-name text-ink group-hover:text-accent">{prev.name}</span>
@@ -216,7 +212,7 @@ export default async function ProjectReportPage({ params }: PageProps<'/projects
             transitionTypes={['morph']}
             className="group flex flex-col items-end gap-1 text-right no-underline"
           >
-            <span className="label-mono text-ink-muted">Next</span>
+            <span className="label text-ink-muted">Next</span>
             <ViewTransition name={`project-title-${next.slug}`} share="morph" default="none">
               <span className="work-row-name text-ink group-hover:text-accent">{next.name}</span>
             </ViewTransition>

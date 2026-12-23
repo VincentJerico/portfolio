@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 type Variant = 'primary' | 'secondary' | 'ghost';
 
-// C51: pills in the mono voice. Primary is solid ink on paper, secondary an outline, ghost a link.
+// C51: pills. Primary is solid ink on paper, secondary an outline, ghost a link.
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-ink text-bg hover:bg-accent',
   secondary: 'border border-line text-ink hover:border-ink',
@@ -11,7 +11,7 @@ const VARIANTS: Record<Variant, string> = {
 };
 
 const BASE =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-mono text-[0.8125rem] no-underline [text-box:trim-both_cap_alphabetic]';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[0.9375rem] font-medium no-underline [text-box:trim-both_cap_alphabetic]';
 
 interface ButtonLinkProps extends Omit<ComponentProps<'a'>, 'href'> {
   href: string;

@@ -43,32 +43,13 @@ test.describe('about', () => {
   });
 
   test('has the anchored sections', async ({ page }) => {
-    for (const id of ['certifications', 'method', 'timeline']) {
+    for (const id of ['background', 'certifications', 'method']) {
       await expect(page.locator(`#${id}`)).toBeVisible();
     }
   });
 
-  test('career path marks the internship done, the present role current, the rest next', async ({
-    page,
-  }) => {
-    // docs/01-PORTFOLIO-DATA.md: "Current role | Software QA/QC Engineer at BossLabs.AI".
-    const steps = page.getByRole('list', { name: 'Career path' }).getByRole('listitem');
-    await expect(steps).toHaveCount(4);
-    await expect(steps.nth(0)).toContainText('done');
-    await expect(steps.nth(1)).toContainText('current');
-    await expect(steps.nth(2)).toContainText('next');
-    await expect(steps.nth(3)).toContainText('next');
-  });
-
   test('never shows the GPA', async ({ page }) => {
     await expect(page.locator('main')).not.toContainText('1.80');
-  });
-
-  test('links the capstone report', async ({ page }) => {
-    await expect(page.getByRole('link', { name: /LegataLink/ }).first()).toHaveAttribute(
-      'href',
-      '/projects/legatalink',
-    );
   });
 });
 

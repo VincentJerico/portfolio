@@ -3,22 +3,22 @@ import type { ReactNode } from 'react';
 interface SectionProps {
   id: string;
   title: string;
-  /** A small mono label above the heading. */
-  kicker?: string;
+  /** A small line under the heading: a date, a count, a condition. */
+  note?: string;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
 }
 
 /** A labelled region: its h2 names the landmark, so screen-reader users can jump between sections. */
-export function Section({ id, title, kicker, action, children, className = '' }: SectionProps) {
+export function Section({ id, title, note, action, children, className = '' }: SectionProps) {
   const headingId = `${id}-heading`;
   return (
     <section id={id} aria-labelledby={headingId} className={`scroll-mt-20 ${className}`}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div>
-          {kicker && <p className="label-mono mb-2 text-ink-muted">{kicker}</p>}
           <h2 id={headingId}>{title}</h2>
+          {note && <p className="label mt-2 text-ink-muted">{note}</p>}
         </div>
         {action}
       </div>

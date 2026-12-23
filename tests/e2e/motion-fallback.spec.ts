@@ -1,4 +1,3 @@
-import { metrics } from '../../src/content';
 import { expect, test } from '../helpers/test';
 
 // Review focus 2 (C52): in a browser without scroll-driven animations (Firefox today), every scroll
@@ -29,30 +28,6 @@ test.describe('without scroll-driven animations', () => {
         .first()
         .evaluate((el) => getComputedStyle(el).animationName),
     ).toBe('none');
-  });
-
-  test('home: the skills strip wraps', async ({ page }) => {
-    await page.goto('/');
-    const copy = page.locator('.marquee-row ul[aria-hidden="true"]').first();
-    expect(await copy.evaluate((el) => getComputedStyle(el).display)).toBe('none');
-    expect(
-      await page
-        .locator('.marquee-row')
-        .first()
-        .evaluate((el) => getComputedStyle(el).flexWrap),
-    ).toBe('wrap');
-  });
-
-  test('about: the numbers read their values and the career path is a list', async ({ page }) => {
-    await page.goto('/about');
-    const values = page.locator('#numbers .metric-value');
-    for (const [i, metric] of metrics.entries()) {
-      expect(await values.nth(i).evaluate((el) => el.textContent)).toBe(metric.value);
-    }
-    const tops = await page
-      .locator('.career-track ol > li')
-      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
-    expect(new Set(tops).size).toBe(tops.length);
   });
 
   test('home: Contact is full bleed', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { expect, test } from '../helpers/test';
+import { waitForHydration } from '../helpers/hydration';
 import { qualityReport as report } from '../../src/lib/quality-report';
 
 // The committed report is a sample until CI on main writes a real one; both must render honestly.
@@ -13,6 +14,7 @@ test('/quality explains every gate and its self-test, and never fakes a result',
   page,
 }) => {
   await page.goto('/quality');
+  await waitForHydration(page);
   const main = page.locator('main');
   await expect(main.locator('h1')).toHaveText('Quality');
   const latest = main.locator('#latest-run');
@@ -26,8 +28,11 @@ test('/quality explains every gate and its self-test, and never fakes a result',
     'Lighthouse',
     'Link check',
   ]) {
-    await expect(main.getByRole('heading', { level: 3, name: new RegExp(gate) })).toBeVisible();
+    // Folded (C64): the gate's name shows, and its detail opens under it.
+    const row = main.locator('#gates details').filter({ hasText: gate }).first();
+    await expect(row.locator('summary')).toBeVisible();
+    await row.locator('summary').click();
+    await expect(row.getByText(/^Self-test: /)).toBeVisible();
   }
-  await expect(main).toContainText("a gate that can't fail isn't a gate");
   await expect(main).toContainText('legatalink.free.nf');
 });

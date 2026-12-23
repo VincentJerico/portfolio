@@ -109,7 +109,7 @@ export function SiteMenu({ items, more }: { items: readonly NavItem[]; more: rea
         }}
         aria-controls={MENU_ID}
         aria-expanded={open}
-        className="inline-flex min-h-11 items-center px-2 font-mono text-[0.8125rem] text-ink hover:text-accent md:hidden"
+        className="inline-flex min-h-11 items-center px-2 text-[0.9375rem] text-ink hover:text-accent md:hidden"
       >
         Menu
       </button>
@@ -128,7 +128,7 @@ export function SiteMenu({ items, more }: { items: readonly NavItem[]; more: rea
               commandfor={MENU_ID}
               command="close"
               onClick={() => supportsInvokers() || dialogRef.current?.close()}
-              className="inline-flex min-h-11 items-center px-2 font-mono text-[0.8125rem] text-ink hover:text-accent"
+              className="inline-flex min-h-11 items-center px-2 text-[0.9375rem] text-ink hover:text-accent"
             >
               Close<span className="sr-only"> menu</span>
             </button>
@@ -144,7 +144,7 @@ export function SiteMenu({ items, more }: { items: readonly NavItem[]; more: rea
             items={more}
             label="More pages"
             className="mt-auto pt-10"
-            listClassName="flex flex-wrap gap-x-6 font-mono text-[0.8125rem]"
+            listClassName="flex flex-wrap gap-x-6 text-[0.9375rem]"
             linkClassName="inline-flex min-h-11 items-center text-ink-muted no-underline hover:text-accent"
           />
         </div>

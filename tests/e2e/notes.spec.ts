@@ -1,5 +1,5 @@
 import { expect, test } from '../helpers/test';
-import { pointAt } from '../helpers/pointer';
+import { formatDay } from '../../src/lib/format';
 import { expectNoViolations } from '../helpers/a11y';
 import { waitForHydration } from '../helpers/hydration';
 import { visibleNotes } from '../../src/content/notes';
@@ -15,10 +15,8 @@ test('the notes index lists the selftest note and the footer links to Notes', as
     'href',
     `/notes/${note!.slug}`,
   );
-  // The summary is the row's hook: always in the page, opened on hover (C51).
-  await expect(page.getByText(note!.summary)).toBeAttached();
-  await pointAt(page, page.getByRole('link', { name: note!.title }));
-  await expect(page.getByText(note!.summary)).toBeVisible();
+  // A row is a name and one short line (C64): for a note, its date.
+  await expect(page.locator('.work-row-line').first()).toHaveText(formatDay(note!.date));
   await expect(
     page.locator('[data-site-footer]').getByRole('link', { name: 'Notes', exact: true }),
   ).toBeVisible();

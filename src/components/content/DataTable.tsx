@@ -17,14 +17,14 @@ export function DataTable({ caption, columns, rows }: DataTableProps) {
       className="overflow-x-auto border-t border-line"
     >
       <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
-        <caption className="label-mono py-3 text-left text-ink-muted">{caption}</caption>
+        <caption className="label py-3 text-left text-ink-muted">{caption}</caption>
         <thead className="border-y border-line">
           <tr>
             {columns.map((column) => (
               <th
                 key={column}
                 scope="col"
-                className="py-2.5 pr-4 font-mono text-xs font-medium text-ink-muted"
+                className="py-2.5 pr-4 text-sm font-medium text-ink-muted"
               >
                 {column}
               </th>

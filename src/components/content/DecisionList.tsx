@@ -5,7 +5,7 @@ export function DecisionList({ decisions }: { decisions: Project['decisions'] })
   return (
     <ul className="border-t border-line">
       {decisions.map((decision) => (
-        <li key={decision.title} className="measure border-b border-line py-4">
+        <li key={decision.title} className="border-b border-line py-4">
           <p className="font-semibold text-ink">
             <InlineCode text={decision.title} />
           </p>

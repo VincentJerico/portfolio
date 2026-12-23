@@ -48,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <RouteTransition>
             <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col print:min-h-0">
               <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-                <div className="shell pt-6 pb-4 lg:pt-10">{children}</div>
+                <div className="shell pt-6 lg:pt-10">{children}</div>
               </main>
               <SiteFooter />
             </div>

@@ -1,10 +1,8 @@
 import { expect, test, type Page } from '../helpers/test';
 import { sameColour, srgb } from '../helpers/colour';
-import { pointAt } from '../helpers/pointer';
+import { bringToCentre, pointAt } from '../helpers/pointer';
 import { approvedCaseStudies, projectsInOrder } from '../../src/lib/content';
-import { profile, skills } from '../../src/content';
-import { skillRows } from '../../src/lib/motion-text';
-import { categoryLabel } from '../../src/lib/labels';
+import { profile } from '../../src/content';
 import { waitForHydration } from '../helpers/hydration';
 import { tabKey } from '../helpers/keys';
 
@@ -64,49 +62,54 @@ test.describe('poster', () => {
     });
   }
 
-  test('the details give the role, the practice, the place and the local time', async ({
-    page,
-  }) => {
+  test('the details give the practice and the place, and nothing twice', async ({ page }) => {
     await page.goto('/');
-    await waitForHydration(page);
-    const details = page.locator('[data-poster] .poster-details');
-    await expect(details).toContainText(profile.role);
-    await expect(details).toContainText(`at ${profile.company}`);
-    await expect(details).toContainText(profile.location);
-    await expect(details.locator('[data-local-time]')).toHaveText(
-      /^Local time \d{1,2}:\d{2} (am|pm)$/,
-    );
-  });
-});
-
-test.describe('skills strip', () => {
-  test('the skills strip lists every proven skill once to assistive tech', async ({ page }) => {
-    await page.goto('/');
-    const strip = page.getByRole('region', { name: 'Skills', exact: true });
-    const items = await strip.getByRole('listitem').allTextContents();
-    expect(items.map((item) => item.trim())).toEqual(skillRows(skills).flat());
-    const copies = strip.locator('ul[aria-hidden="true"]');
-    await expect(copies).toHaveCount(2);
+    const poster = page.locator('[data-poster]');
+    await expect(poster.locator('.poster-details')).toContainText(profile.location);
+    expect((await poster.innerText()).split(profile.role)).toHaveLength(2);
   });
 });
 
 test.describe('projects', () => {
-  test('lists every project in display order, each linking to its report', async ({ page }) => {
+  // C64: the ones with a screenshot are shown by it, the rest by name.
+  const shown = projectsInOrder().filter((project) => project.evidence.length > 0);
+  const listed = [...shown, ...projectsInOrder().filter((p) => p.evidence.length === 0)];
+
+  test('lists every project once with one short line, each linking to its report', async ({
+    page,
+  }) => {
     await page.goto('/');
     const section = projectsRegion(page);
     const headings = section.getByRole('heading', { level: 3 });
-    const projects = projectsInOrder();
-    await expect(headings).toHaveCount(projects.length);
-    for (const [i, project] of projects.entries()) {
+    await expect(headings).toHaveCount(listed.length);
+    for (const [i, project] of listed.entries()) {
       await expect(headings.nth(i)).toHaveAccessibleName(project.name);
       await expect(headings.nth(i).getByRole('link')).toHaveAttribute(
         'href',
         `/projects/${project.slug}`,
       );
-      await expect(section.getByRole('listitem').nth(i)).toContainText(
-        categoryLabel(project.category),
-      );
+      await expect(section.locator('.work-row-line').nth(i)).toHaveText(project.line);
     }
+  });
+
+  test('a project with a screenshot shows it whole', async ({ page }) => {
+    await page.goto('/');
+    const images = projectsRegion(page).locator('.work-shot img');
+    await expect(images).toHaveCount(shown.length);
+    for (const [i, project] of shown.entries()) {
+      const image = images.nth(i);
+      const shot = project.evidence[0]!;
+      await image.scrollIntoViewIfNeeded();
+      await expect(image).toHaveAttribute('alt', shot.alt);
+      const ratio = await image.evaluate((el) => el.clientWidth / el.clientHeight);
+      expect(ratio).toBeCloseTo(shot.width / shot.height, 1);
+    }
+  });
+
+  test('home stays short: under 160 words', async ({ page }) => {
+    await page.goto('/');
+    const words = (await page.locator('main').innerText()).match(/\S+/g) ?? [];
+    expect(words.length).toBeLessThan(160);
   });
 
   test('a row takes you to its report', async ({ page }) => {
@@ -120,15 +123,10 @@ test.describe('projects', () => {
   test.describe('with a mouse', () => {
     test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
 
-    test('a row opens its hook and takes the accent on hover', async ({ page }) => {
+    test('a row takes the accent on hover', async ({ page }) => {
       await page.goto('/');
-      const row = projectsRegion(page).getByRole('listitem').first();
-      // C55 D4: the hook's room is kept, and the hook is clipped out of sight until the row opens.
-      const hook = row.locator('.work-row-hook');
-      const clip = () => hook.evaluate((el) => getComputedStyle(el).clipPath);
-      expect(await clip()).toBe('inset(0px 0px 100%)');
+      const row = projectsRegion(page).locator('.work-row').first();
       await pointAt(page, row.getByRole('link'));
-      await expect.poll(clip).toBe('inset(0px)');
       const accent = await page.evaluate(() => {
         const el = document.createElement('span');
         el.style.color = 'var(--accent)';
@@ -140,33 +138,37 @@ test.describe('projects', () => {
       await expect
         .poll(() => row.getByRole('link').evaluate((el) => getComputedStyle(el).color))
         .toBe(accent);
-      await page.mouse.move(0, 0);
-      await expect.poll(clip).toBe('inset(0px 0px 100%)');
     });
 
     test('clicking anywhere on a hovered row opens its report', async ({ page }) => {
       await page.goto('/');
-      const row = projectsRegion(page).getByRole('listitem').first();
+      const row = projectsRegion(page).locator('.work-row').first();
       const href = (await row.getByRole('link').getAttribute('href'))!;
       await pointAt(page, row.getByRole('link'));
-      // The row number sits under the link's overlay; once hovered it must still be covered.
-      const box = (await row.locator('.work-row-num').boundingBox())!;
+      // The short line sits under the link's overlay; once hovered it must still be covered.
+      const box = (await row.locator('.work-row-line').boundingBox())!;
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       await expect(page).toHaveURL(new RegExp(`${href}$`));
     });
 
-    test('keyboard focus opens a row the same way', async ({ page, browserName }) => {
+    test('clicking a screenshot opens its report', async ({ page }) => {
+      await page.goto('/');
+      // The link's overlay covers the picture, so this clicks the spot, not the picture element.
+      const frame = projectsRegion(page).locator('.work-shot-frame').first();
+      await bringToCentre(frame);
+      const box = (await frame.boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page).toHaveURL(new RegExp(`/projects/${shown[0]!.slug}$`));
+    });
+
+    test('keyboard focus nudges a row the same way', async ({ page, browserName }) => {
       await page.goto('/');
       const section = projectsRegion(page);
-      await section.getByRole('link', { name: 'Browse by testing area' }).focus();
+      await section.locator('.work-shot').last().getByRole('link').focus();
       await page.keyboard.press(tabKey(browserName));
-      const first = section.getByRole('listitem').first();
+      const first = section.locator('.work-row').first();
       await expect(first.getByRole('link')).toBeFocused();
-      await expect
-        .poll(() =>
-          first.locator('.work-row-hook > p').evaluate((el) => el.getBoundingClientRect().height),
-        )
-        .toBeGreaterThan(10);
+      await expect(first.locator('.work-row-line')).not.toHaveCSS('translate', 'none');
     });
   });
 
@@ -175,29 +177,12 @@ test.describe('projects', () => {
   test.describe('with a mouse, reduced motion', () => {
     test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
 
-    test("a plain hover opens a row's hook", async ({ page }) => {
+    test('a plain hover nudges a row', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/');
-      const row = projectsRegion(page).getByRole('listitem').first();
+      const row = projectsRegion(page).locator('.work-row').first();
       await row.getByRole('link').hover();
-      await expect
-        .poll(() =>
-          row.locator('.work-row-hook > p').evaluate((el) => el.getBoundingClientRect().height),
-        )
-        .toBeGreaterThan(10);
-    });
-  });
-
-  test.describe('on a touch screen', () => {
-    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-
-    test('every row shows its hook without hover', async ({ page }) => {
-      await page.goto('/');
-      const hooks = projectsRegion(page).locator('.work-row-hook > p');
-      await expect(hooks.first()).toBeVisible();
-      expect(
-        await hooks.first().evaluate((el) => el.getBoundingClientRect().height),
-      ).toBeGreaterThan(10);
+      await expect(row.locator('.work-row-line')).not.toHaveCSS('translate', 'none');
     });
   });
 });
@@ -214,6 +199,17 @@ test.describe('client work and contact', () => {
     }
   });
 
+  test('the footer follows the Contact band with no gap', async ({ page }) => {
+    await page.goto('/');
+    const gap = await page.evaluate(() => {
+      const band = document.querySelector('.contact-sheet')!.getBoundingClientRect();
+      return (
+        document.querySelector('[data-site-footer]')!.getBoundingClientRect().top - band.bottom
+      );
+    });
+    expect(Math.abs(gap)).toBeLessThanOrEqual(1);
+  });
+
   test('contact gives the email, a copy button, the CV and GitHub', async ({ page }) => {
     await page.goto('/');
     const section = page.getByRole('region', { name: 'Contact' });
@@ -225,12 +221,6 @@ test.describe('client work and contact', () => {
     const cv = section.getByRole('link', { name: 'Download CV' });
     await expect(cv).toHaveAttribute('href', profile.cvPdf);
     await expect(cv).toHaveAttribute('download');
-    // The CV ring: its turning text is decoration, made of the role and the place.
-    const ring = cv.locator('svg');
-    await expect(ring).toHaveAttribute('aria-hidden', 'true');
-    const ringText = await ring.locator('textPath').textContent();
-    expect(ringText).toContain(profile.role);
-    expect(ringText).toContain(profile.location);
     await expect(section.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'href',
       profile.github,

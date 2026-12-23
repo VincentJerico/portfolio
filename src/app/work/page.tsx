@@ -20,8 +20,7 @@ export default function ClientWorkPage() {
 
   return (
     <div className="flex flex-col gap-rhythm">
-      <header className="flex flex-col gap-6">
-        <p className="label-mono text-ink-muted">Work</p>
+      <header>
         <LetterTitle text="Client work" />
       </header>
 
@@ -29,12 +28,9 @@ export default function ClientWorkPage() {
         <Section
           id="role"
           title={`${role.title} at ${role.company}`}
-          kicker={formatPeriod(role.start, role.end)}
+          note={formatPeriod(role.start, role.end)}
         >
           <div className="measure flex flex-col gap-3">
-            {role.companyDescription && (
-              <p className="text-lg text-ink">{role.companyDescription}</p>
-            )}
             <ul className="flex list-disc flex-col gap-2 pl-5 text-ink-muted marker:text-ink-muted">
               {role.bullets.map((bullet) => (
                 <li key={bullet}>{bullet}</li>
@@ -48,7 +44,7 @@ export default function ClientWorkPage() {
         <Section
           id="case-studies"
           title="Case studies"
-          kicker="Client names, data and screenshots are withheld."
+          note="Client names, data and screenshots are withheld."
         >
           <WorkList items={studies.map(caseStudyItem)} />
         </Section>

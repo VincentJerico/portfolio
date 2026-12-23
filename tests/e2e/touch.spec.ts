@@ -13,12 +13,11 @@ async function expectTouchSized(targets: Locator, what: string) {
   }
 }
 
-test('metric source links are touch sized', async ({ page }) => {
-  await page.goto('/about');
-  await expectTouchSized(
-    page.locator('#numbers').getByRole('link', { name: /^source/ }),
-    'source link',
-  );
+test('the folds that open more detail are touch sized', async ({ page }) => {
+  for (const path of ['/about', '/projects/accessibility-testing', '/quality']) {
+    await page.goto(path);
+    await expectTouchSized(page.locator('main summary:visible'), `${path} fold`);
+  }
 });
 
 test('severity links in a report summary are touch sized', async ({ page }) => {

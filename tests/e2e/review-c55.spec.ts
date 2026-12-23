@@ -33,12 +33,6 @@ test('a match in the list opens on a plain click (voice control, switch access)'
   await expect(page).toHaveURL(new RegExp(`/projects/${slug}$`));
 });
 
-test('work rows print their hook, not a blank gap', async ({ page }) => {
-  await page.emulateMedia({ media: 'print' });
-  await page.goto('/');
-  await expect(page.locator('.work-row-hook').first()).toHaveCSS('clip-path', 'none');
-});
-
 test('the cord names its pull on its own paper, never over the text beside it', async ({
   page,
 }) => {

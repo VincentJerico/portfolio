@@ -73,7 +73,7 @@ export function DefectTicket({
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[9rem_1fr]">
             {rows.map(([term, value]) => (
               <div key={term} className="contents">
-                <dt className="label-mono pt-0.5 text-ink-muted">{term}</dt>
+                <dt className="label pt-0.5 text-ink-muted">{term}</dt>
                 <dd className="text-[0.9375rem] text-ink">{value}</dd>
               </div>
             ))}

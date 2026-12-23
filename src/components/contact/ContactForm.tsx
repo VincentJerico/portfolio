@@ -154,7 +154,7 @@ export function ContactForm({ email }: { email: string }) {
           <p
             aria-hidden="true"
             data-testid="message-count"
-            className={`font-mono text-xs tabular-nums transition-colors duration-300 ${nearLimit ? 'text-warn' : 'text-ink-muted'}`}
+            className={`text-sm tabular-nums transition-colors duration-300 ${nearLimit ? 'text-warn' : 'text-ink-muted'}`}
           >
             {messageLength.toLocaleString('en-US')} / {MESSAGE_MAX.toLocaleString('en-US')}
           </p>
@@ -256,7 +256,7 @@ function Field(props: FieldProps) {
   return (
     <div className="grid gap-x-6 gap-y-2 sm:grid-cols-[10rem_minmax(0,1fr)]" data-field={name}>
       <div className="sm:pt-2.5">
-        <label htmlFor={id} className="label-mono block text-ink">
+        <label htmlFor={id} className="label block text-ink">
           {label}
         </label>
         <p id={hintId} className="mt-1 text-sm leading-snug text-ink-muted">

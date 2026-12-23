@@ -1,13 +1,11 @@
 import { z } from 'zod';
 import { githubFixture } from '@/lib/github-fixture';
 
-export type RepoMeta = { lastCommit: string; topics: string[] };
+export type RepoMeta = { lastCommit: string };
 
 const REVALIDATE = 86400;
-const TOPIC = /^[a-z0-9][a-z0-9-]{0,49}$/;
 
 const repoBody = z.object({
-  topics: z.array(z.string()).default([]),
   default_branch: z.string().min(1),
 });
 const commitsBody = z
@@ -21,7 +19,7 @@ export function parseRepo(url: string): { owner: string; name: string } | null {
 }
 
 /**
- * Last commit date and topics of a public repository. Any failure returns null, so a failed refresh
+ * Last commit date of a public repository. Any failure returns null, so a failed refresh
  * shows no GitHub fields instead of failing the page.
  */
 export async function fetchRepoMeta(
@@ -62,10 +60,7 @@ export async function fetchRepoMeta(
     const commits = commitsBody.parse(
       await get(`${base}/commits?sha=${encodeURIComponent(info.default_branch)}&per_page=1`),
     );
-    return {
-      lastCommit: commits[0]!.commit.committer.date.slice(0, 10),
-      topics: info.topics.filter((topic) => TOPIC.test(topic)),
-    };
+    return { lastCommit: commits[0]!.commit.committer.date.slice(0, 10) };
   } catch {
     return null;
   }
