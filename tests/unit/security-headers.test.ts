@@ -31,7 +31,7 @@ describe('securityHeaders', () => {
   it('sends the other spec headers verbatim', () => {
     expect(securityHeaders('https://vincentjerico.dev')).toMatchObject({
       'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
