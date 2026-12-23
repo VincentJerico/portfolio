@@ -39,7 +39,13 @@ export default defineConfig({
     },
     {
       name: 'webkit',
-      use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 800 } },
+      // Desktop Safari's preset is a 2x screen: four times the pixels, which CI's WebKit draws in software.
+      // A view transition could then freeze the page for over 5 s and time out the assertion after it.
+      use: {
+        ...devices['Desktop Safari'],
+        viewport: { width: 1280, height: 800 },
+        deviceScaleFactor: 1,
+      },
       // Chrome DevTools throttling and clipboard permissions have no WebKit equivalent.
       grepInvert: /@chromium-only/,
     },
