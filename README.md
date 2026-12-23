@@ -1,7 +1,7 @@
-<h1 align="center">Portfolio</h1>
+<h1 align="center">Vincent Jerico Alcuran: QA portfolio site</h1>
 
 <p align="center">
-  Vincent Jerico Alcuran's QA portfolio, live at <a href="https://vincentjerico.vercel.app">vincentjerico.vercel.app</a>.<br />
+  The source of my portfolio, live at <a href="https://vincentjerico.vercel.app">vincentjerico.vercel.app</a>.<br />
   Next.js 16 (App Router), React 19, Tailwind CSS v4 and MDX, tested with Vitest, Playwright, axe and Lighthouse CI, deployed on Vercel.
 </p>
 
@@ -19,7 +19,16 @@
 
 <p align="center"><sub>Every build leaves evidence. I read it end to end.</sub></p>
 
-The working rules are in `AGENTS.md`, and the spec is `docs/03-MASTER-PROMPT.md` as amended by
+This is the site I use to show my QA work, so I test it the way I'd test a product:
+
+- **Every pull request and push runs the gates:** lint, types, unit tests, a build, Playwright in three
+  browser profiles, axe on every route in both themes, security headers and Lighthouse.
+- **The gates are tested too.** Self-tests plant defects and check that the gates catch them.
+- **The results are public.** The [quality page](https://vincentjerico.vercel.app/quality) shows the
+  gates, how each one proves itself, and the latest CI run.
+
+The projects it describes are on [my GitHub profile](https://github.com/VincentJerico). The working
+rules for this repo are in `AGENTS.md`, and the spec is `docs/03-MASTER-PROMPT.md` as amended by
 `docs/04-DECISIONS.md`.
 
 ## Run it
