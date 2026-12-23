@@ -316,16 +316,16 @@ export const projects: z.input<typeof Project>[] = [
       },
       {
         id: 'D-1',
-        title: "130 unique high or critical CVEs in the app's dependencies",
+        title: "155 unique high or critical CVEs in the app's dependencies",
         reference: 'A06 Vulnerable and Outdated Components',
         severity: 'high',
-        note: 'D-1 (130) is "at the time of writing" (2026-10-20); Trivy\'s database changes daily.',
+        note: "D-1 (155) is from the scan on 2026-12-23; Trivy's database changes daily.",
         trackedBy: 'scripts/dependency-scan.sh',
         ticketStatus: 'Report only',
         actual:
-          'Trivy found 130 unique high or critical CVEs in the image (46 critical, 84 high). Most are in Node.js packages. The most affected are `vm2` (45), `multer` (10), `libssl3` (9), `tar` (9) and `handlebars` (7). `vm2` is a sandboxing library that is no longer maintained.',
+          'On 2026-12-23, Trivy found 155 unique high or critical CVEs in the image (47 critical, 108 high). Most are in Node.js packages. The most affected are `vm2` (45), `tar` (23), `multer` (10), `libssl3` (9) and `handlebars` (7). `vm2` is a sandboxing library, and the app ships version 3.9.17.',
         recommendation:
-          'For a real app, replace `vm2` (it has no fixed versions), then upgrade the remaining packages and the base image.',
+          "For a real app, deal with `vm2` first. Upgrading it to 3.12.2 covers the 44 CVEs that have a fixed version in Trivy's data. CVE-2023-37903, a critical sandbox escape, has none listed, so replacing `vm2` is the safer choice. Then upgrade the remaining packages and the base image.",
         sourceHref: sec('d-1--vulnerable-dependencies'),
       },
     ],
