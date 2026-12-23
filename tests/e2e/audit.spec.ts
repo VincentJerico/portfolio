@@ -4,19 +4,6 @@ import { projectsInOrder } from '../../src/lib/content';
 
 // Fixes from the 2026-11-10 AI-slop audit of the live site.
 test.describe('audit fixes', () => {
-  test('the career path marks the present role as current, apart from done and next', async ({
-    page,
-  }) => {
-    await page.goto('/about');
-    const path = page.getByRole('list', { name: 'Career path' });
-    const step = (label: string) => path.getByRole('listitem').filter({ hasText: label });
-    await expect(step('IT Support Intern')).toHaveAttribute('data-state', 'done');
-    await expect(step(profile.role)).toHaveAttribute('data-state', 'current');
-    await expect(step(profile.role)).toContainText('current');
-    await expect(step(profile.role)).not.toContainText('done');
-    await expect(step('SDET')).toHaveAttribute('data-state', 'next');
-  });
-
   test('a report lists each tool once, as a static wrapping list', async ({ page }) => {
     const project = projectsInOrder().find((p) => p.slug === 'security-testing')!;
     await page.goto(`/projects/${project.slug}`);
@@ -29,9 +16,7 @@ test.describe('audit fixes', () => {
   });
 
   // C51: the home page is the poster, so the intro moved to /about; nothing says it twice.
-  test('the intro is on /about only, and the projects tagline on /projects only', async ({
-    page,
-  }) => {
+  test('the intro is on /about only, and no index page carries a tagline', async ({ page }) => {
     await page.goto('/about');
     const main = page.locator('main');
     await expect(main).toContainText(profile.intro);
@@ -39,7 +24,7 @@ test.describe('audit fixes', () => {
     await page.goto('/');
     await expect(page.locator('main')).not.toContainText(profile.intro);
     await page.goto('/projects');
-    await expect(page.locator('main')).toContainText(profile.tagline);
+    await expect(page.locator('main')).not.toContainText(profile.tagline);
   });
 
   test('the homepage has no fake terminal window', async ({ page }) => {

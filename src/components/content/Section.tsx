@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 interface SectionProps {
   id: string;
   title: string;
-  /** A small mono line under the heading: a date, a count, a condition. */
+  /** A small line under the heading: a date, a count, a condition. */
   note?: string;
   action?: ReactNode;
   children: ReactNode;
@@ -18,7 +18,7 @@ export function Section({ id, title, note, action, children, className = '' }: S
       <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div>
           <h2 id={headingId}>{title}</h2>
-          {note && <p className="label-mono mt-2 text-ink-muted">{note}</p>}
+          {note && <p className="label mt-2 text-ink-muted">{note}</p>}
         </div>
         {action}
       </div>

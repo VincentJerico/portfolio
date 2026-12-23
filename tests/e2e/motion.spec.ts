@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '../helpers/test';
 import { sameColour, srgb } from '../helpers/colour';
 import { pointAt } from '../helpers/pointer';
-import { metrics, profile } from '../../src/content';
+import { profile } from '../../src/content';
 import { waitForHydration } from '../helpers/hydration';
 
 // C50's one rhythm, kept by the minimal reset (C51): everything that arrives rises 16 px over 400 ms,
@@ -114,7 +114,7 @@ test.describe('arrivals', () => {
   test('quality scores show with a bar filled to the score', async ({ page }) => {
     await page.goto('/quality');
     // The tables are folded until asked for (C55 D19).
-    await page.getByText(/^Lighthouse · /).click();
+    await page.getByText('Lighthouse scores').click();
     const table = page.getByRole('region', { name: /Lighthouse/ });
     const bar = table.locator('.score-bar').first();
     const fill = await bar.evaluate((el) => Number(el.style.getPropertyValue('--v')));
@@ -220,15 +220,10 @@ test.describe('changes of shape', () => {
 test.describe('scroll-linked', () => {
   test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
 
-  test('the ending grows into a sheet, the CV ring turns and the arrow draws', async ({ page }) => {
+  test('the ending grows into a sheet and the arrow draws', async ({ page }) => {
     await page.goto('/');
     const contact = page.getByRole('region', { name: 'Contact' });
     expect(await animationName(contact)).toBe('sheet');
-    const ring = contact.locator('.cv-ring svg');
-    expect(await animationName(ring)).toBe('ring-turn');
-    expect(await ring.evaluate((el) => getComputedStyle(el).animationTimeline)).toMatch(
-      /^scroll\(root/,
-    );
     expect(await animationName(contact.locator('.contact-arrow path'))).toBe('draw');
   });
 
@@ -241,53 +236,9 @@ test.describe('scroll-linked', () => {
     expect(rule.name).toBe('header-rule');
     expect(rule.timeline).toMatch(/^scroll\(root/);
   });
-
-  // Final review #3: the strip drifts, at most a pixel of travel per pixel scrolled.
-  test('the skills strip drifts gently with the scroll', async ({ page }) => {
-    await page.goto('/');
-    const strip = page.locator('.marquee');
-    const row = strip.locator('.marquee-row').first();
-    await strip.evaluate((el) =>
-      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight / 2),
-    );
-    // Scroll-driven styles land a frame or more after the scroll (later on Linux WebKit): read a
-    // position only once it holds still across frames.
-    const settledLeft = () =>
-      row.evaluate(async (el) => {
-        const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-        let last = NaN;
-        for (let i = 0; i < 30; i++) {
-          await frame();
-          await frame();
-          const left = el.getBoundingClientRect().left;
-          if (left === last) return left;
-          last = left;
-        }
-        return last;
-      });
-    const x1 = await settledLeft();
-    await page.evaluate(() => window.scrollBy(0, 200));
-    // C53: more travel, still a drift: over a pixel per pixel scrolled, at most 1.5. Linux WebKit can
-    // hold a part-way position for a few frames before the drift catches up (one CI attempt read
-    // 168 px, its retry passed), so wait for the full drift, then check it stays a drift.
-    await expect.poll(async () => Math.abs((await settledLeft()) - x1)).toBeGreaterThan(200);
-    expect(Math.abs((await settledLeft()) - x1)).toBeLessThanOrEqual(300);
-  });
-
-  test('the skills strip moves with the scroll', async ({ page }) => {
-    await page.goto('/');
-    const rows = page.locator('.marquee-row');
-    expect(await animationName(rows.first())).toBe('marquee');
-    expect(await animationName(rows.nth(1))).toBe('marquee-back');
-    expect(await rows.first().evaluate((el) => getComputedStyle(el).animationTimeline)).toBe(
-      '--strip',
-    );
-  });
 });
 
 test.describe('about', () => {
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
   test('the intro reads in full and inks in word by word', async ({ page }) => {
     await page.goto('/about');
     const intro = page.locator('.ink-text');
@@ -302,125 +253,6 @@ test.describe('about', () => {
     );
     expect(delays[1]).toBeGreaterThan(delays[0]!);
     expect(delays[2]).toBeGreaterThan(delays[1]!);
-  });
-
-  test('each number lands on its recorded value', async ({ page }) => {
-    await page.goto('/about');
-    const values = page.locator('#numbers .metric-value');
-    await expect(values).toHaveCount(metrics.length);
-    for (const [i, metric] of metrics.entries()) {
-      const value = values.nth(i);
-      expect(await value.evaluate((el) => el.textContent)).toBe(metric.value);
-      // The rolling digits above each real digit are never read out.
-      expect(await value.ariaSnapshot()).toMatch(
-        new RegExp(`^- paragraph: "?${escape(metric.value)}"?$`),
-      );
-    }
-  });
-
-  // Final review #1: a scrubbed odometer rests on wrong digits wherever the list is on screen at
-  // load, so the digits roll once as each number comes into view and then rest on the data.
-  test('the digits roll for 1.2 s, left to right', async ({ page }) => {
-    await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto('/about');
-    await waitForHydration(page);
-    const value = page.locator('#numbers .metric-value').filter({ hasText: /^108$/ });
-    await expect(value.locator('xpath=ancestor::li[1]')).toHaveAttribute('data-roll', '');
-    const reels = value.locator('.odo-reel');
-    const timing = await reels.evaluateAll((els) =>
-      els.map(
-        (el) => `${getComputedStyle(el).animationDuration} ${getComputedStyle(el).animationDelay}`,
-      ),
-    );
-    expect(timing).toEqual(['1.2s 0s', '1.2s 0.08s', '1.2s 0.16s']);
-  });
-
-  test('the numbers roll once as they come into view, then rest on their values', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/about');
-    await waitForHydration(page);
-    const items = page.locator('#numbers li');
-    const last = items.last();
-    expect(await last.getAttribute('data-roll')).toBeNull();
-    await last.scrollIntoViewIfNeeded();
-    await expect(last).toHaveAttribute('data-roll', '');
-    expect(await animationName(last.locator('.odo-reel').first())).toBe('odo');
-  });
-
-  test.describe('on a big screen', () => {
-    test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false });
-
-    test('numbers on screen at load rest on their values without scrolling', async ({ page }) => {
-      await page.goto('/about');
-      await waitForHydration(page);
-      const rolls = () =>
-        page
-          .locator('#numbers .odo-reel')
-          .evaluateAll((els) => els.map((el) => getComputedStyle(el).getPropertyValue('--roll')));
-      await expect
-        .poll(async () => (await rolls()).every((roll) => Number(roll) === 0), { timeout: 5000 })
-        .toBe(true);
-    });
-  });
-
-  test.describe('on a wide screen', () => {
-    test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
-
-    test('the career path slides sideways', async ({ page }) => {
-      await page.goto('/about');
-      const track = page.locator('.career-track');
-      const steps = track.locator('ol > li');
-      expect(await animationName(track.locator('ol'))).toBe('career');
-      await track.evaluate((el) =>
-        window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY),
-      );
-      await expect.poll(async () => (await steps.first().boundingBox())!.x).toBeLessThan(1280);
-      await track.evaluate((el) =>
-        window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight),
-      );
-      await expect
-        .poll(async () => {
-          const box = (await steps.last().boundingBox())!;
-          return box.x + box.width;
-        })
-        .toBeLessThanOrEqual(1280);
-    });
-
-    test('the checklist piles up as you read', async ({ page }) => {
-      await page.goto('/about');
-      const list = page.locator('#method ol');
-      const items = list.locator('> li');
-      await list.evaluate((el) => {
-        const first = el.children[0] as HTMLElement;
-        const top = el.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo(0, top - 56 + first.offsetHeight * 5);
-      });
-      await expect
-        .poll(async () => {
-          const a = (await items.nth(0).boundingBox())!;
-          const b = (await items.nth(1).boundingBox())!;
-          return Math.round(b.y - a.y);
-        })
-        .toBe(8);
-      expect((await items.nth(1).boundingBox())!.y).toBeLessThan(200);
-    });
-  });
-
-  test.describe('on a phone', () => {
-    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-
-    test('the career path is a plain list', async ({ page }) => {
-      await page.goto('/about');
-      const list = page.locator('.career-track ol');
-      expect(await animationName(list)).toBe('none');
-      const tops = await list
-        .locator('> li')
-        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
-      expect(tops).toEqual([...tops].sort((a, b) => a - b));
-      expect(new Set(tops).size).toBe(tops.length);
-    });
   });
 });
 
@@ -451,34 +283,14 @@ test.describe('reduced motion', () => {
         .evaluate((el) => getComputedStyle(el).color),
     ).toBe(ink);
     await page.goto('/');
-    const copy = page.locator('.marquee-row ul[aria-hidden="true"]').first();
-    expect(await copy.evaluate((el) => getComputedStyle(el).display)).toBe('none');
-    expect(
-      await page
-        .locator('.marquee-row')
-        .first()
-        .evaluate((el) => getComputedStyle(el).flexWrap),
-    ).toBe('wrap');
-    await page.goto('/about');
-    expect(await animationName(page.locator('#numbers .odo-reel').first())).toBe('none');
-    expect(await animationName(page.locator('.career-track ol'))).toBe('none');
-    await page.goto('/');
     const contact = page.getByRole('region', { name: 'Contact' });
     expect(await animationName(contact)).toBe('none');
-    expect(await animationName(contact.locator('.cv-ring svg'))).toBe('none');
     expect(await animationName(contact.locator('.contact-arrow path'))).toBe('none');
     expect(
       await page.evaluate(
         () => getComputedStyle(document.querySelector('[data-site-header]')!, '::after').scale,
       ),
     ).toMatch(/^(none|1( 1)?)$/);
-    await page.goto('/about');
-    expect(
-      await page
-        .locator('#method ol > li')
-        .first()
-        .evaluate((el) => getComputedStyle(el).position),
-    ).toBe('static');
   });
 });
 
@@ -523,7 +335,7 @@ test.describe('one rhythm', () => {
 
   test('arrivals share one rise and one timing; rows share one hover', async ({ page }) => {
     // A page whose header has a line under its title.
-    await page.goto('/skills');
+    await page.goto('/quality');
     const header = await page
       .locator('main header > :not(h1)')
       .evaluateAll((els) =>
@@ -579,9 +391,9 @@ test.describe('one rhythm', () => {
         row.locator('.work-row-link > span').evaluate((el) => getComputedStyle(el).translate),
       )
       .toBe('28px');
-    // C53: the row number slides with the name.
+    // The short line slides with the name.
     await expect
-      .poll(() => row.locator('.work-row-num').evaluate((el) => getComputedStyle(el).translate))
+      .poll(() => row.locator('.work-row-line').evaluate((el) => getComputedStyle(el).translate))
       .toBe('28px');
   });
 });
@@ -664,7 +476,7 @@ test.describe('smooth scrolling', () => {
       await page.goto('/quality');
       await waitForHydration(page);
       await expect.poll(() => smooth(page)).toBe(true);
-      await page.getByText(/^Gates · /).click(); // folded until asked for (C55 D19)
+      await page.getByText('Results by gate').click(); // folded until asked for (C55 D19)
       const scroller = page.locator('main .overflow-x-auto').first();
       await scroller.scrollIntoViewIfNeeded();
       const max = await scroller.evaluate((el) => el.scrollWidth - el.clientWidth);
@@ -775,43 +587,6 @@ test.describe('bugs left from the motion reviews', () => {
       .toBe(true);
   });
 
-  for (const [width, height] of [
-    [1280, 800],
-    [844, 390],
-  ] as const) {
-    test(`B3: the career strip has not moved when it pins at ${width}×${height}`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height });
-      await page.goto('/about');
-      await waitForHydration(page);
-      await page.evaluate(() => document.fonts.ready);
-      const track = page.locator('.career-track');
-      // Where the first step sits before the strip is reached, and where it sits as the strip pins (its
-      // top at the 56 px top bar): measured on screen, since the computed translate is a calc().
-      const moved = await track.evaluate(async (el) => {
-        const frame = () =>
-          new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        // The section around the strip also rises as it scrolls in, so one scroll lands short or long:
-        // step until the strip's top really sits where it should.
-        const placeTop = async (y: number) => {
-          for (let i = 0; i < 8; i++) {
-            const delta = el.getBoundingClientRect().top - y;
-            if (Math.abs(delta) < 0.5) return;
-            window.scrollBy(0, delta);
-            await frame();
-          }
-        };
-        const first = el.querySelector('ol > li')!;
-        await placeTop(300);
-        const before = first.getBoundingClientRect().left;
-        await placeTop(56);
-        return first.getBoundingClientRect().left - before;
-      });
-      expect(Math.abs(moved)).toBeLessThanOrEqual(1);
-    });
-  }
-
   test('B4: under reduced motion a title can break inside a long word', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/about');
@@ -850,19 +625,6 @@ test.describe('bugs left from the motion reviews', () => {
         .join(),
     );
     expect(from).toBe('0px 16px');
-  });
-
-  test('B7: the CV ring draws its text on its own path, fitted to the circle', async ({ page }) => {
-    await page.goto('/');
-    const fit = await page.locator('.cv-ring svg').evaluate((svg) => {
-      const textPath = svg.querySelector('textPath')!;
-      const id = (textPath.getAttribute('href') ?? '').slice(1);
-      const path = svg.querySelector(`[id="${CSS.escape(id)}"]`);
-      return { id, inside: path !== null, fitted: Number(textPath.getAttribute('textLength')) };
-    });
-    expect(fit.id).not.toBe('cv-ring-path');
-    expect(fit.inside).toBe(true);
-    expect(fit.fitted).toBe(Math.round(2 * Math.PI * 80 * 0.99));
   });
 });
 
@@ -923,23 +685,6 @@ test.describe('polish', () => {
     });
     expect(Math.abs(arrow.stroke - arrow.stem)).toBeLessThanOrEqual(0.5);
     expect(arrow.effect).toBe('non-scaling-stroke');
-  });
-
-  test('T6: the skills strip and the career strip fade out at their edges', async ({ page }) => {
-    await page.goto('/');
-    expect(
-      await page.locator('.marquee').evaluate((el) => getComputedStyle(el).maskImage),
-    ).toContain('linear-gradient');
-    await page.goto('/about');
-    expect(
-      await page.locator('.career-sticky').evaluate((el) => getComputedStyle(el).maskImage),
-    ).toContain('linear-gradient');
-    // Wrapped (reduced motion), nothing is masked, so the first and last skills stay whole.
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    expect(await page.locator('.marquee').evaluate((el) => getComputedStyle(el).maskImage)).toBe(
-      'none',
-    );
   });
 });
 

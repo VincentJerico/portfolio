@@ -66,7 +66,6 @@ test.describe('type', () => {
 
   test('D3: numbers that change or line up use tabular figures', async ({ page }) => {
     for (const [path, selector] of [
-      ['/about', '.metric-value'],
       ['/quality', 'main table td'],
       ['/projects/accessibility-testing', 'main dl dd'],
     ] as const) {
@@ -78,20 +77,6 @@ test.describe('type', () => {
     }
   });
 
-  test('D3: the local time keeps its width from 1:05 am to 12:34 pm', async ({ page }) => {
-    const widthAt = async (utc: string) => {
-      await page.clock.setFixedTime(new Date(utc));
-      await page.goto('/');
-      const time = page.locator('[data-local-time] span').first();
-      await expect(time).not.toBeEmpty();
-      return time.evaluate((el) => el.getBoundingClientRect().width);
-    };
-    // Manila is UTC+8.
-    const short = await widthAt('2026-01-01T17:05:00Z'); // 1:05 am
-    const long = await widthAt('2026-01-01T04:34:00Z'); // 12:34 pm
-    expect(Math.abs(short - long)).toBeLessThan(0.5);
-  });
-
   // One tracking and leading scale: [selector, letter spacing in em, line height as a ratio].
   const scale: [string, string, number, number | null][] = [
     ['/about', 'main header h1', -0.02, 0.9],
@@ -100,7 +85,7 @@ test.describe('type', () => {
     ['/', '.work-row-name', -0.02, 1.05],
     ['/', '.contact-email', -0.02, null],
     ['/resume', 'main h3', 0, 1.3],
-    ['/about', 'main .label-mono', 0, 1.4],
+    ['/about', 'main .label', 0, 1.4],
     ['/quality', 'main p.text-lg', 0, 1.45],
   ];
   for (const [path, selector, track, lead] of scale) {

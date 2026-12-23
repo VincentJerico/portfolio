@@ -211,7 +211,7 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
       <div className={hydrated ? '' : 'invisible'}>
         <div className="mb-8 flex flex-col gap-6">
           <div className="relative flex max-w-md flex-col gap-1.5">
-            <label htmlFor="project-search" className="label-mono text-ink">
+            <label htmlFor="project-search" className="label text-ink">
               Search projects
             </label>
             <input
@@ -260,13 +260,13 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
                   onMouseDown={(event) => event.preventDefault()}
                   // A click from any source: a pointer, voice control or switch access.
                   onClick={() => router.push(`/projects/${match.slug}`)}
-                  className="flex min-h-11 cursor-pointer items-center font-mono text-[0.8125rem] text-ink aria-selected:text-accent aria-selected:underline"
+                  className="flex min-h-11 cursor-pointer items-center text-[0.9375rem] text-ink aria-selected:text-accent aria-selected:underline"
                 >
                   {match.name}
                 </li>
               ))}
             </ul>
-            <p id="project-search-hint" className="text-sm text-ink-muted">
+            <p id="project-search-hint" className="sr-only">
               By name, tool or result, like Playwright or OWASP.
             </p>
           </div>
@@ -277,7 +277,7 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
                 type="button"
                 aria-pressed={active === value}
                 onClick={() => choose(value)}
-                className="min-h-11 min-w-11 px-2.5 font-mono text-[0.8125rem] text-ink-muted underline-offset-4 hover:text-ink aria-pressed:text-accent aria-pressed:underline"
+                className="min-h-11 min-w-11 px-2.5 first:text-left text-[0.9375rem] text-ink-muted underline-offset-4 hover:text-ink aria-pressed:text-accent aria-pressed:underline"
               >
                 {label}
               </button>
@@ -285,7 +285,7 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
           </div>
         </div>
       </div>
-      <p role="status" aria-live="polite" className="label-mono mb-4 min-h-5 text-ink-muted">
+      <p role="status" aria-live="polite" className="label mb-4 min-h-5 text-ink-muted">
         {hydrated && (
           <>
             Showing {/* The count rolls up to its new value whenever the results change. */}
@@ -326,7 +326,7 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
               setQuery('');
               choose(ALL);
             }}
-            className="mt-2 inline-flex min-h-11 items-center font-mono text-[0.8125rem] text-accent"
+            className="mt-2 inline-flex min-h-11 items-center text-[0.9375rem] text-accent"
           >
             Show all projects
           </button>

@@ -30,6 +30,7 @@ export const projects: z.input<typeof Project>[] = [
     summary:
       'Automated and keyboard accessibility testing of SauceDemo against WCAG 2.2 AA, with a written audit.',
     hook: "axe-core's WCAG rules reported 0 violations on every SauceDemo page. The keyboard and manual audit found 7 WCAG failures, including one that stops a keyboard-only user from checking out.",
+    line: '7 WCAG failures where axe-core reported 0',
     ...ci('accessibility-testing'),
     startDate: '2026-09-28',
     endDate: '2026-10-20',
@@ -195,6 +196,7 @@ export const projects: z.input<typeof Project>[] = [
     summary:
       'Defensive security checks a QA team can run in CI, with findings mapped to the OWASP Top 10 (2021).',
     hook: '8 findings mapped to the OWASP Top 10, and every check has a self-test that proves it can fail.',
+    line: '8 findings mapped to the OWASP Top 10',
     ...ci('security-testing'),
     startDate: '2026-10-05',
     endDate: '2026-10-20',
@@ -352,6 +354,7 @@ export const projects: z.input<typeof Project>[] = [
     summary:
       'k6 performance suites for TaskFlow. Smoke and load tests gate every push on per-endpoint p95 latency budgets; stress, spike, soak, breakpoint and two root-cause experiments run nightly.',
     hook: '60 logins per second pushed an unrelated 2 ms read to 12 seconds at p95.',
+    line: 'A 2 ms read hit 12 seconds under login load',
     ...ci('performance-testing'),
     startDate: '2026-10-24',
     endDate: '2026-10-24',
@@ -444,6 +447,7 @@ export const projects: z.input<typeof Project>[] = [
     summary:
       'A reusable, typed API test framework with typed clients, Zod contract checks, auth fixtures, data factories and cleanup that fails the test if anything is left behind.',
     hook: 'When the API drifts from its contract, the custom matcher points at every broken field.',
+    line: 'Points at every field that breaks the contract',
     ...ci('api-testing-framework'),
     startDate: '2026-09-28',
     endDate: '2026-10-20',
@@ -492,6 +496,7 @@ export const projects: z.input<typeof Project>[] = [
     summary:
       'A reusable Playwright + TypeScript starter with custom fixtures, page objects, per-environment config, saved login state, data factories and cross-browser CI.',
     hook: 'Retries capture a trace, but a test that only passes on retry still fails the run, so flakiness gets fixed instead of hidden.',
+    line: 'A test that only passes on retry fails the run',
     ...ci('playwright-framework-template'),
     startDate: '2026-09-22',
     endDate: '2026-10-20',
@@ -514,6 +519,7 @@ export const projects: z.input<typeof Project>[] = [
     summary:
       'A small task manager built to be tested end to end: unit, API and E2E suites, plus planted bugs the suite has to catch.',
     hook: '4 bugs planted on purpose, 4 caught, plus a real stored XSS found in a later audit.',
+    line: '4 bugs planted, 4 caught',
     ...ci('taskflow-under-test'),
     startDate: '2026-09-18',
     endDate: '2026-10-20',
@@ -570,6 +576,7 @@ export const projects: z.input<typeof Project>[] = [
     summary:
       'QA learning and portfolio repo covering 9 areas (manual testing, test design, API, automation, SQL, performance, security, AI testing and CI/CD), each run against a live target.',
     hook: '91 manual cases, then 108 automated tests that each map back to a manual case ID.',
+    line: '91 manual cases, 108 automated tests',
     ...ci('qa-engineering-journey'),
     startDate: '2026-09-17',
     endDate: '2026-10-20',
@@ -622,6 +629,7 @@ export const projects: z.input<typeof Project>[] = [
     summary:
       'A web-based reservation system for a family resort: rooms, cottages and pavilions, an interactive resort map, gallery and online booking.',
     hook: 'Built and tested a live resort reservation system: functional testing of authentication, roles, rooms and reservations, with SQL to validate the records behind them.',
+    line: 'A live resort reservation system',
     liveUrl: 'https://legatalink.free.nf/',
     team: true,
     role: [

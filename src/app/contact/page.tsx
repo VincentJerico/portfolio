@@ -24,7 +24,7 @@ export default function ContactPage() {
       </header>
 
       <section aria-labelledby="email-heading" className="border-t border-line pt-4">
-        <h2 id="email-heading" className="label-mono text-ink-muted">
+        <h2 id="email-heading" className="label text-ink-muted">
           Email
         </h2>
         <p className="contact-line mt-4">
@@ -44,7 +44,7 @@ export default function ContactPage() {
 
       {isContactConfigured() && (
         <section aria-labelledby="message-heading">
-          <h2 id="message-heading" className="label-mono text-ink-muted">
+          <h2 id="message-heading" className="label text-ink-muted">
             Send a message
           </h2>
           <p className="mt-3 mb-6 text-ink-muted">
@@ -55,14 +55,14 @@ export default function ContactPage() {
       )}
 
       <section aria-labelledby="elsewhere-heading">
-        <h2 id="elsewhere-heading" className="label-mono text-ink-muted">
+        <h2 id="elsewhere-heading" className="label text-ink-muted">
           Elsewhere
         </h2>
         <ul className="mt-3 flex flex-col gap-1">
           <li>
             <a
               href={profile.github}
-              className="inline-flex min-h-11 items-center gap-2 font-mono text-sm"
+              className="inline-flex min-h-11 items-center gap-2 text-[0.9375rem]"
             >
               <GitHubIcon className="size-4" />
               GitHub

@@ -18,7 +18,7 @@ export default function NotFound() {
         <li>
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-mono text-[0.8125rem] text-bg no-underline hover:bg-accent"
+            className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-[0.9375rem] text-bg no-underline hover:bg-accent"
           >
             Home
           </Link>
@@ -26,7 +26,7 @@ export default function NotFound() {
         <li>
           <Link
             href="/projects"
-            className="inline-flex min-h-11 items-center rounded-full border border-line px-5 font-mono text-[0.8125rem] text-ink no-underline hover:border-ink"
+            className="inline-flex min-h-11 items-center rounded-full border border-line px-5 text-[0.9375rem] text-ink no-underline hover:border-ink"
           >
             Projects
           </Link>

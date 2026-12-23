@@ -27,7 +27,7 @@ export function ThemeSwitch() {
       type="button"
       aria-pressed={hydrated ? isDark : undefined}
       onClick={(event) => switchTheme(isDark ? 'light' : 'dark', setTheme, event.currentTarget)}
-      className="inline-flex min-h-11 items-center gap-2 px-2 font-mono text-[0.8125rem] text-ink hover:text-accent lg:hidden"
+      className="inline-flex min-h-11 items-center gap-2 px-2 text-[0.9375rem] text-ink hover:text-accent lg:hidden"
     >
       <span
         aria-hidden="true"

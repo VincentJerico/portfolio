@@ -45,7 +45,7 @@ export default async function CaseStudyPage({ params }: PageProps<'/work/[slug]'
     <article className="flex flex-col gap-rhythm">
       <header className="flex flex-col gap-6">
         <nav aria-label="Breadcrumb">
-          <ol className="label-mono flex flex-wrap items-center gap-2 text-ink-muted">
+          <ol className="label flex flex-wrap items-center gap-2 text-ink-muted">
             <li>
               <Link href="/work" className="inline-flex min-h-11 items-center">
                 Client work
@@ -74,7 +74,7 @@ export default async function CaseStudyPage({ params }: PageProps<'/work/[slug]'
       <dl className="grid gap-x-8 gap-y-3 border-t border-line pt-4 sm:grid-cols-[8rem_1fr] sm:items-baseline">
         {facts.map(([term, value]) => (
           <div key={term} className="contents">
-            <dt className="label-mono pt-0.5 text-ink-muted">{term}</dt>
+            <dt className="label pt-0.5 text-ink-muted">{term}</dt>
             <dd className="text-ink">{value}</dd>
           </div>
         ))}

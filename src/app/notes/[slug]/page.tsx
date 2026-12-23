@@ -47,7 +47,7 @@ export default async function NotePage({ params }: PageProps<'/notes/[slug]'>) {
           </ol>
         </nav>
         <LetterTitle text={note.title} />
-        <p className="label-mono text-ink-muted">
+        <p className="label text-ink-muted">
           <time dateTime={note.date}>{formatDay(note.date)}</time>
         </p>
       </header>

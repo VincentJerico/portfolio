@@ -57,13 +57,6 @@ export function formatPeriod(start: string, end?: string): string {
   return `${formatAny(start)} – ${end ? formatAny(end) : 'Present'}`;
 }
 
-/** Timeline cells: '2025-01 to 2025-11', '2026', '2026-09-04' or 'Next'. */
-export function formatTimelineDate(value: string): string {
-  if (!/^\d{4}/.test(value)) return value;
-  const [from, to] = value.split(' to ');
-  return to ? `${formatAny(from!)} – ${formatAny(to)}` : formatAny(from!);
-}
-
 /** Certification dates: '2025-01/2025-04' → 'Jan – Apr 2025'. */
 export function formatCertDate(value: string): string {
   const [from, to] = value.split('/');

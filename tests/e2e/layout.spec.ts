@@ -61,8 +61,8 @@ test.describe('layout', () => {
     });
   }
 
-  // C52: the skills strip, the career strip, the turning CV ring and the full-bleed Contact never push
-  // the page sideways, at any point of the scroll (the ring's corners swing as it turns).
+  // C52: the full-bleed Contact and the arrivals never push the page sideways, at any point of the
+  // scroll.
   for (const route of ['/', '/about']) {
     for (const width of [320, 390, 768, 1280]) {
       test(`${route} never scrolls sideways at ${width}px`, async ({ page }) => {
@@ -90,7 +90,7 @@ test.describe('layout', () => {
       test(`focusing a row on ${route} never scrolls sideways at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(route);
-        const link = page.locator('main .work-row-link').first();
+        const link = page.locator('main .work-row .work-row-link').first();
         await link.focus();
         await expect
           .poll(() => link.locator('> span').evaluate((el) => getComputedStyle(el).translate))

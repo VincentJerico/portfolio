@@ -38,23 +38,22 @@ export function PortraitCard() {
               className="h-full w-full rounded-card object-cover"
             />
           )}
-          <span className="portrait-hint label-mono">Flip</span>
+          <span className="portrait-hint label">Flip</span>
         </span>
         <span className="portrait-face portrait-back" aria-hidden={!flipped}>
-          <span className="flex flex-col gap-4 p-5">
-            <span className="label-mono text-ink-muted">Contact card</span>
+          <span className="flex flex-col gap-3 p-4 lg:gap-4 lg:p-5">
             <span className="flex flex-col gap-1">
               <span className="text-lg font-semibold text-ink">{profile.fullName}</span>
               <span className="text-sm text-ink">{profile.role}</span>
               <span className="text-sm text-ink-muted">at {profile.company}</span>
             </span>
-            <span className="flex flex-col gap-1 border-t border-line pt-4 font-mono text-[0.8125rem]">
+            <span className="flex flex-col gap-1 border-t border-line pt-3 text-sm lg:pt-4 lg:text-[0.9375rem]">
               <span className="text-ink">{profile.location}</span>
               <span className="text-ink break-all">{profile.email}</span>
               <span className="text-accent">{handle}</span>
             </span>
           </span>
-          <span className="portrait-hint label-mono">Flip back</span>
+          <span className="portrait-hint label">Flip back</span>
         </span>
       </span>
     </button>

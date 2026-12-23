@@ -7,7 +7,6 @@ import {
   formatPeriod,
   formatProjectPeriod,
   formatShortMonth,
-  formatTimelineDate,
   splitInlineCode,
 } from '@/lib/format';
 import { categoryLabel, severityCounts } from '@/lib/labels';
@@ -22,14 +21,6 @@ describe('dates', () => {
   it('formats periods, open-ended as Present', () => {
     expect(formatPeriod('2026-09-03')).toBe('3 Sep 2026 – Present');
     expect(formatPeriod('2026-02', '2026-05')).toBe('Feb 2026 – May 2026');
-  });
-
-  it('formats timeline dates verbatim-safe', () => {
-    expect(formatTimelineDate('2025-01 to 2025-11')).toBe('Jan 2025 – Nov 2025');
-    expect(formatTimelineDate('2026')).toBe('2026');
-    expect(formatTimelineDate('Next')).toBe('Next');
-    expect(formatTimelineDate('2026-09-04')).toBe('4 Sep 2026');
-    expect(formatTimelineDate('2026-07')).toBe('Jul 2026');
   });
 
   it('formats certification dates', () => {

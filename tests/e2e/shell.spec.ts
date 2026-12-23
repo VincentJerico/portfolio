@@ -84,7 +84,7 @@ test.describe('footer', () => {
         'href',
         profile.github,
       );
-      await expect(footer.getByRole('link', { name: profile.email })).toHaveAttribute(
+      await expect(footer.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute(
         'href',
         `mailto:${profile.email}`,
       );

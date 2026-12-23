@@ -6,11 +6,11 @@ const URL_ = 'https://github.com/VincentJerico/accessibility-testing';
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-function fetchOk(topics: unknown = ['playwright', 'qa']) {
+function fetchOk() {
   return vi.fn(async (input: RequestInfo | URL) =>
     String(input).includes('/commits')
       ? json([{ commit: { committer: { date: '2026-11-02T09:15:00Z' } } }])
-      : json({ topics, default_branch: 'main' }),
+      : json({ default_branch: 'main' }),
   );
 }
 
@@ -21,9 +21,9 @@ describe('fetchRepoMeta', () => {
   });
   afterEach(() => warn.mockRestore());
 
-  it('parses last commit date and topics', async () => {
+  it('parses the last commit date', async () => {
     const meta = await fetchRepoMeta(URL_, { fetchImpl: fetchOk() as unknown as typeof fetch });
-    expect(meta).toEqual({ lastCommit: '2026-11-02', topics: ['playwright', 'qa'] });
+    expect(meta).toEqual({ lastCommit: '2026-11-02' });
   });
 
   it('requests both endpoints with the token', async () => {
@@ -63,7 +63,7 @@ describe('fetchRepoMeta', () => {
       fetchImpl: fetchImpl as unknown as typeof fetch,
       token: 'expired',
     });
-    expect(meta).toEqual({ lastCommit: '2026-11-02', topics: ['playwright', 'qa'] });
+    expect(meta).toEqual({ lastCommit: '2026-11-02' });
     const auth = (fetchImpl.mock.calls as unknown as [string, RequestInit][]).map(
       ([, init]) => (init.headers as Record<string, string>).Authorization,
     );
@@ -95,13 +95,6 @@ describe('fetchRepoMeta', () => {
     expect(
       await fetchRepoMeta(URL_, { fetchImpl: fetchImpl as unknown as typeof fetch }),
     ).toBeNull();
-  });
-
-  it('drops topics that are not GitHub topic slugs', async () => {
-    const meta = await fetchRepoMeta(URL_, {
-      fetchImpl: fetchOk(['ok-topic', 'Bad Topic!']) as unknown as typeof fetch,
-    });
-    expect(meta?.topics).toEqual(['ok-topic']);
   });
 
   it('returns null for a non-GitHub repo URL', async () => {

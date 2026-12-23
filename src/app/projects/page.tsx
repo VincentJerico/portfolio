@@ -25,7 +25,6 @@ export default function ProjectsPage() {
     <div className="flex flex-col gap-rhythm">
       <header>
         <LetterTitle text="Projects" />
-        <p className="measure mt-6 text-lg text-ink-muted">{profile.tagline}</p>
       </header>
       <section aria-labelledby="all-projects-heading">
         <h2 id="all-projects-heading" className="sr-only">
@@ -33,12 +32,12 @@ export default function ProjectsPage() {
         </h2>
         <ProjectFilter
           categories={categories}
-          cards={projects.map((project, i) => ({
+          cards={projects.map((project) => ({
             slug: project.slug,
             name: project.name,
             category: project.category,
             text: [project.name, project.hook, project.summary, ...project.stack].join(' '),
-            card: <WorkRowBody item={projectItem(project)} index={i} />,
+            card: <WorkRowBody item={projectItem(project)} />,
           }))}
         />
       </section>

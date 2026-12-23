@@ -26,8 +26,11 @@ test('/quality explains every gate and its self-test, and never fakes a result',
     'Lighthouse',
     'Link check',
   ]) {
-    await expect(main.getByRole('heading', { level: 3, name: new RegExp(gate) })).toBeVisible();
+    // Folded (C64): the gate's name shows, and its detail opens under it.
+    const row = main.locator('#gates details').filter({ hasText: gate }).first();
+    await expect(row.locator('summary')).toBeVisible();
+    await row.locator('summary').click();
+    await expect(row.getByText(/^Self-test: /)).toBeVisible();
   }
-  await expect(main).toContainText("a gate that can't fail isn't a gate");
   await expect(main).toContainText('legatalink.free.nf');
 });

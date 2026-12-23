@@ -77,13 +77,12 @@ test.describe('interaction', () => {
     await expect(search).toHaveValue('');
   });
 
-  test('D19: About shows three certifications until asked for the rest', async ({ page }) => {
+  test('D19: About folds the certifications until asked for them', async ({ page }) => {
     await page.goto('/about');
     const section = page.locator('#certifications');
     const all = await section.locator('li').count();
-    expect(all).toBeGreaterThan(3);
-    await expect(section.locator('li:visible')).toHaveCount(3);
-    await section.getByText(`Show all ${all} certifications`).click();
+    await expect(section.locator('li:visible')).toHaveCount(0);
+    await section.getByText(`${all} certifications`).click();
     await expect(section.locator('li:visible')).toHaveCount(all);
   });
 

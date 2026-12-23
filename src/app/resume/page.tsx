@@ -21,7 +21,7 @@ const DOT = '\u00a0· ';
 function ResumeSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t border-line pt-6 print:pt-3">
-      <h2 className="label-mono text-ink-muted print:text-[9pt]">{title}</h2>
+      <h2 className="label text-ink-muted print:text-[9pt]">{title}</h2>
       <div className="mt-4 print:mt-2">{children}</div>
     </section>
   );
@@ -45,7 +45,7 @@ export default function ResumePage() {
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
               <li>{profile.location}</li>
               <li>
-                <a href={`mailto:${profile.email}`} className="hit-area font-mono">
+                <a href={`mailto:${profile.email}`} className="hit-area">
                   {profile.email}
                 </a>
               </li>
@@ -81,7 +81,7 @@ export default function ResumePage() {
             <li key={job.slug} className="break-inside-avoid">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 sm:flex-nowrap">
                 <h3>{job.title}</h3>
-                <span className="label-mono shrink-0 text-ink-muted">
+                <span className="label shrink-0 text-ink-muted">
                   {formatPeriod(job.start, job.end)}
                 </span>
               </div>
@@ -105,7 +105,7 @@ export default function ResumePage() {
             <li key={project.slug} className="break-inside-avoid">
               <Link
                 href={`/projects/${project.slug}`}
-                className="hit-area font-mono font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-accent"
+                className="hit-area font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-accent"
               >
                 {project.name}
               </Link>
@@ -132,7 +132,7 @@ export default function ResumePage() {
           <div className="break-inside-avoid">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
               <h3>{degree.degree}</h3>
-              <span className="label-mono text-ink-muted">{formatMonth(degree.graduated)}</span>
+              <span className="label text-ink-muted">{formatMonth(degree.graduated)}</span>
             </div>
             <p className="text-sm text-ink-muted">{degree.school}</p>
             <p className="mt-1 text-[0.9375rem] text-ink">

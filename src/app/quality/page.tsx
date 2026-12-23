@@ -80,8 +80,7 @@ export default function QualityPage() {
       <header className="flex flex-col gap-6">
         <LetterTitle text="Quality" />
         <p className="measure text-lg text-ink-muted">
-          This site is tested like the software I test for clients. Every push runs the gates below,
-          and each gate has a self-test, because a gate that can&apos;t fail isn&apos;t a gate.
+          Every push to this site runs the gates below.
         </p>
       </header>
 
@@ -89,22 +88,22 @@ export default function QualityPage() {
         {real ? (
           <div className="flex flex-col gap-6">
             <dl className="grid gap-x-8 gap-y-3 border-t border-line pt-4 sm:grid-cols-[8rem_1fr] sm:items-baseline">
-              <dt className="label-mono pt-0.5 text-ink-muted">Result</dt>
+              <dt className="label pt-0.5 text-ink-muted">Result</dt>
               <dd>
                 <StatusChip status={report.overall} />
               </dd>
-              <dt className="label-mono pt-0.5 text-ink-muted">Date</dt>
+              <dt className="label pt-0.5 text-ink-muted">Date</dt>
               <dd className="text-ink">{formatDay(report.generatedAt.slice(0, 10))}</dd>
-              <dt className="label-mono pt-0.5 text-ink-muted">Commit</dt>
+              <dt className="label pt-0.5 text-ink-muted">Commit</dt>
               <dd className="font-mono text-ink">{report.commit}</dd>
-              <dt className="label-mono pt-0.5 text-ink-muted">Run</dt>
+              <dt className="label pt-0.5 text-ink-muted">Run</dt>
               <dd>
                 <a href={report.runUrl} className="inline-flex min-h-11 items-center">
                   View the GitHub Actions run
                 </a>
               </dd>
             </dl>
-            <Disclosure summary={`Gates · ${report.gates.length} rows`}>
+            <Disclosure summary="Results by gate">
               <DataTable
                 caption="Gates"
                 columns={['Gate', 'Tool', 'Result', 'Details']}
@@ -112,7 +111,7 @@ export default function QualityPage() {
               />
             </Disclosure>
             {report.lighthouse.length > 0 && (
-              <Disclosure summary={`Lighthouse · ${report.lighthouse.length} rows`}>
+              <Disclosure summary="Lighthouse scores">
                 <DataTable
                   caption="Lighthouse (mobile, median of 5 runs)"
                   columns={['Route', 'Performance', 'Accessibility', 'Best practices', 'SEO']}
@@ -127,7 +126,7 @@ export default function QualityPage() {
               </Disclosure>
             )}
             {Object.keys(report.routes).length > 0 && (
-              <Disclosure summary={`Per-route checks · ${Object.keys(report.routes).length} rows`}>
+              <Disclosure summary="Results by page">
                 <DataTable
                   caption="Per-route checks (integrity and axe, Chromium)"
                   columns={['Route', 'Result', 'Duration']}
@@ -148,30 +147,30 @@ export default function QualityPage() {
             </p>
           </div>
         )}
-        <p className="measure mt-6 text-sm text-ink-muted">
-          Production is deployed from GitHub Actions only after every gate passes. The deployed
-          build is rebuilt from the same commit and differs from the tested one only in this report
-          and the CV PDF; the page with planted defects that the self-tests use is left out.
-        </p>
       </Section>
 
-      <Section id="gates" title="The gates and how each proves itself">
+      <Section id="gates" title="The gates">
         <ul className="border-t border-line">
           {GATES.map((gate) => (
-            <li
-              key={gate.name}
-              className="grid gap-x-8 gap-y-2 border-b border-line py-4 md:grid-cols-[14rem_minmax(0,1fr)]"
-            >
-              <h3>{gate.name}</h3>
-              <div className="measure flex flex-col gap-2">
-                <p className="text-[0.9375rem] text-ink">{gate.what}</p>
-                <p className="text-sm text-ink-muted">
-                  <span className="label-mono text-ink-muted">Self-test · </span>
-                  {gate.selfTest}
-                </p>
-              </div>
+            <li key={gate.name} className="border-b border-line py-2">
+              <Disclosure summary={gate.name}>
+                <div className="measure flex flex-col gap-2 pb-3">
+                  <p className="text-ink">{gate.what}</p>
+                  <p className="text-ink-muted">Self-test: {gate.selfTest}</p>
+                </div>
+              </Disclosure>
             </li>
           ))}
+          <li className="border-b border-line py-2">
+            <Disclosure summary="Deploys">
+              <p className="measure pb-3 text-ink">
+                Production is deployed from GitHub Actions only after every gate passes. The
+                deployed build is rebuilt from the same commit and differs from the tested one only
+                in this report and the CV PDF; the page with planted defects that the self-tests use
+                is left out.
+              </p>
+            </Disclosure>
+          </li>
         </ul>
       </Section>
     </div>

@@ -6,8 +6,14 @@ import type { ReactNode } from 'react';
  */
 export function Disclosure({ summary, children }: { summary: ReactNode; children: ReactNode }) {
   return (
-    <details className="disclosure">
-      <summary className="inline-flex min-h-11 items-center font-mono text-[0.8125rem] text-accent">
+    <details className="disclosure group/fold">
+      <summary className="inline-flex min-h-11 items-center text-[0.9375rem] text-accent">
+        <span
+          aria-hidden="true"
+          className="mr-2 font-mono transition-transform group-open/fold:rotate-90 motion-reduce:transition-none"
+        >
+          ›
+        </span>
         {summary}
       </summary>
       <div className="pt-4">{children}</div>
