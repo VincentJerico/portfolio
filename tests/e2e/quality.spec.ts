@@ -2,6 +2,10 @@ import { expect, test } from '../helpers/test';
 import { waitForHydration } from '../helpers/hydration';
 import { qualityReport as report } from '../../src/lib/quality-report';
 
+// Sections rise into place as they scroll in. On a slow runner a click can then land on the next gate,
+// as it did with findings (tickets.spec.ts). Reduced motion holds them still.
+test.use({ reducedMotion: 'reduce' });
+
 // The committed report is a sample until CI on main writes a real one; both must render honestly.
 const latestRun = report.sample
   ? { shows: ['Not run yet'], never: /\bPASS\b/ }

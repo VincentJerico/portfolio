@@ -357,6 +357,13 @@
     border: 1px solid var(--border);
     box-shadow: var(--layer-highlight);
     overflow: clip;
+    /* Hidden until flipped, and through the turn back: WebKit's page snapshots ignore
+       backface-visibility and showed this side mirrored over the photo. */
+    visibility: hidden;
+    transition: visibility var(--dur-base);
+  }
+  [data-flipped] > .portrait-back {
+    visibility: visible;
   }
   .portrait-hint {
     position: absolute;
@@ -366,9 +373,12 @@
     opacity: 0;
     transition: opacity var(--dur-fast) var(--ease-snap);
   }
+  /* On the photo the label carries its own ground, so it reads in both themes. */
   .portrait-front .portrait-hint {
-    color: var(--bg);
-    mix-blend-mode: difference;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-inner);
+    background: var(--bg);
+    color: var(--text);
   }
   .portrait-card:is(:hover, :focus-visible) .portrait-hint {
     opacity: 1;
