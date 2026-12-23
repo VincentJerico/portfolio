@@ -535,7 +535,7 @@ test.describe('bugs left from the motion reviews', () => {
 
   test('B1: the arrow still draws as it rises, not all at once', async ({ page }) => {
     await page.goto('/');
-    // The test scrolls once. On CI the page moved 80 px back up while it was still starting.
+    // The test scrolls once, and a font arriving after that would move the arrow.
     await waitForHydration(page);
     const arrow = page.getByRole('region', { name: 'Contact' }).locator('.contact-arrow');
     // 120 px of scroll after the arrow's top crosses the bottom edge: half of its 240 px draw.
@@ -552,6 +552,36 @@ test.describe('bugs left from the motion reviews', () => {
       )
       .toBe(true);
   });
+
+  // The browser holds the reader's place by watching one element. When WebKit watched one that was still
+  // sliding in, a few jumps in a hundred stopped short by the 40 px it slid. The miss is a matter of timing, so
+  // this checks its cause: nothing that slides on scroll may be the element watched.
+  for (const route of [
+    '/',
+    '/projects',
+    '/projects/accessibility-testing',
+    '/work',
+    '/quality',
+    '/resume',
+  ]) {
+    test(`parts that slide in on ${route} never hold the scroll position`, async ({ page }) => {
+      await page.goto(route);
+      const sliding = await page.evaluate(() =>
+        document
+          .getAnimations()
+          .filter((a): a is CSSAnimation => a instanceof CSSAnimation)
+          .filter((a) => a.animationName.startsWith('rise') && a.timeline !== document.timeline)
+          .map((a) => {
+            const target = (a.effect as KeyframeEffect).target!;
+            let el: Element | null = target;
+            while (el && getComputedStyle(el).overflowAnchor !== 'none') el = el.parentElement;
+            return { name: `${target.tagName} ${target.className}`.trim(), excluded: el !== null };
+          }),
+      );
+      expect(sliding.length).toBeGreaterThan(0);
+      expect(sliding.filter((s) => !s.excluded).map((s) => s.name)).toEqual([]);
+    });
+  }
 
   test('B2: on a phone the growing ending never clips its heading', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

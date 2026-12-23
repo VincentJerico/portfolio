@@ -1309,6 +1309,11 @@
    support or under reduced motion. */
 @supports (animation-timeline: view()) {
   @media screen and (prefers-reduced-motion: no-preference) {
+    /* The browser never holds the reader's place by a part that is still sliding: WebKit counted the
+       slide as moved content, and a jump down the page sometimes stopped 40 px short. */
+    main :is(section, .work-row, tbody > tr, .stagger > *, .resume-list > li) {
+      overflow-anchor: none;
+    }
     main section {
       animation: rise linear both;
       animation-timeline: view();
