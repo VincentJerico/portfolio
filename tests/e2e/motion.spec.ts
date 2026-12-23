@@ -535,6 +535,8 @@ test.describe('bugs left from the motion reviews', () => {
 
   test('B1: the arrow still draws as it rises, not all at once', async ({ page }) => {
     await page.goto('/');
+    // The test scrolls once. On CI the page moved 80 px back up while it was still starting.
+    await waitForHydration(page);
     const arrow = page.getByRole('region', { name: 'Contact' }).locator('.contact-arrow');
     // 120 px of scroll after the arrow's top crosses the bottom edge: half of its 240 px draw.
     await arrow.evaluate((el) =>

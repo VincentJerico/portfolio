@@ -145,6 +145,27 @@ test.describe('layout', () => {
     }
   }
 
+  // WebKit once sized a two-line name's row for one line, so the name ran over the row below it.
+  for (const route of ['/', '/projects', '/work']) {
+    test(`every name on ${route} stays inside its row`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(route);
+      await waitForHydration(page);
+      for (const width of [390, 768, 1024, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        const spills = await page.locator('main .work-row').evaluateAll((rows) =>
+          rows.flatMap((row) => {
+            const box = row.getBoundingClientRect();
+            const name = row.querySelector('.work-row-link > span')!.getBoundingClientRect();
+            const over = Math.round(Math.max(box.top - name.top, name.bottom - box.bottom));
+            return over > 1 ? [`"${row.textContent}" by ${over} px`] : [];
+          }),
+        );
+        expect(spills, `at ${width} px`).toEqual([]);
+      }
+    });
+  }
+
   // C54: rules are the ink at low alpha; a form field keeps a solid boundary of at least 3:1.
   test('rules are see-through ink, and form fields keep a solid boundary', async ({ page }) => {
     await page.goto('/contact');
