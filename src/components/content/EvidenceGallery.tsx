@@ -16,7 +16,7 @@ function focusables(root: HTMLElement): HTMLElement[] {
 /** Evidence thumbnails; each opens full size in a native modal dialog (spec 7.3.10). */
 export function EvidenceGallery({ images }: { images: readonly EvidenceImage[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  // Thumbnails load lazily; each shows a pending placeholder until it has painted.
+  // Thumbnails load lazily after the first, which opens the report; each shows a pending placeholder until it has painted.
   const [loaded, setLoaded] = useState<ReadonlySet<string>>(new Set());
   const dialogRef = useRef<HTMLDialogElement>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
@@ -111,6 +111,7 @@ export function EvidenceGallery({ images }: { images: readonly EvidenceImage[] }
                   width={image.width}
                   height={image.height}
                   sizes="(min-width: 768px) 45vw, 100vw"
+                  {...(i === 0 ? { loading: 'eager', fetchPriority: 'high' } : {})}
                   onLoad={() => setLoaded((previous) => new Set(previous).add(image.src))}
                   className="evidence-thumb h-auto max-h-96 w-auto max-w-full object-contain"
                 />

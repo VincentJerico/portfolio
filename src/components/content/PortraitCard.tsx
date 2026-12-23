@@ -35,6 +35,8 @@ export function PortraitCard() {
               width={510}
               height={680}
               sizes={SIZES}
+              loading="eager"
+              fetchPriority="high"
               className="h-full w-full rounded-card object-cover"
             />
           )}

@@ -8,7 +8,7 @@ import { WorkLink } from './WorkList';
 export function WorkShots({ projects }: { projects: readonly Project[] }) {
   return (
     <ul className="work-shots">
-      {projects.map((project) => {
+      {projects.map((project, i) => {
         const item = projectItem(project);
         const shot = project.evidence[0];
         return (
@@ -25,6 +25,8 @@ export function WorkShots({ projects }: { projects: readonly Project[] }) {
                   width={shot.width}
                   height={shot.height}
                   sizes="(min-width: 768px) 58vw, 100vw"
+                  // The first is the largest thing on a phone's first screen, so it never waits.
+                  {...(i === 0 ? { loading: 'eager', fetchPriority: 'high' } : {})}
                 />
               </div>
             )}
