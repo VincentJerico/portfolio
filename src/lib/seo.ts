@@ -1,9 +1,9 @@
 import type { Metadata, MetadataRoute } from 'next';
-import { caseStudies as allCaseStudies, profile } from '@/content';
+import { profile } from '@/content';
 import { visibleNotes } from '@/content/notes';
-import type { CaseStudy, Note } from '@/content/schema';
-import { approvedCaseStudies, projectsInOrder } from './content';
-import { NAV_ITEMS } from './nav';
+import type { Note } from '@/content/schema';
+import { projectsInOrder } from './content';
+import { navItems } from './nav-items';
 
 /** Per-page metadata: canonical (resolved against metadataBase), description and social cards. */
 export function pageMetadata({
@@ -32,20 +32,14 @@ export function pageMetadata({
   };
 }
 
-/** Every public route; unapproved case studies and notes (and the sections without any) are left out. */
+/** Every public route; Notes and its pages are left out until a note is published. */
 export function sitemapEntries(
   base: string,
-  studies: readonly CaseStudy[] = allCaseStudies,
   notes: readonly Note[] = visibleNotes(),
 ): MetadataRoute.Sitemap {
-  const approved = approvedCaseStudies(studies);
   const paths = [
-    ...NAV_ITEMS.map((item) => item.href).filter(
-      (href) =>
-        (href !== '/work' || approved.length > 0) && (href !== '/notes' || notes.length > 0),
-    ),
+    ...navItems(notes).map((item) => item.href),
     ...projectsInOrder().map((p) => `/projects/${p.slug}`),
-    ...approved.map((c) => `/work/${c.slug}`),
     ...notes.map((n) => `/notes/${n.slug}`),
   ];
   return paths.map((path) => ({ url: path === '/' ? base : `${base}${path}` }));

@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
 import { PortraitCard } from '@/components/content/PortraitCard';
 import { Section } from '@/components/content/Section';
+import { Title } from '@/components/motion/Title';
 import { Disclosure } from '@/components/ui/Disclosure';
-import { certifications, education, experience, profile, qaAreas } from '@/content';
+import { certifications, education, experience, profile } from '@/content';
 import { visible } from '@/lib/content';
 import { formatCertDate, formatMonth, formatPeriod } from '@/lib/format';
 import { pageMetadata } from '@/lib/seo';
-import { InkText } from '@/components/motion/InkText';
-import { LetterTitle } from '@/components/motion/Letters';
 
 export const metadata: Metadata = pageMetadata({
   title: 'About',
@@ -15,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
   path: '/about',
 });
 
-/** Who Vincent is, where he has been and what he checks (C64). The detail is on the resume. */
+/** Who Vincent is and where he has been. The detail is on the resume. */
 export default function AboutPage() {
   const background = [
     ...visible(experience).map((item) => ({
@@ -31,26 +30,30 @@ export default function AboutPage() {
   ];
 
   return (
-    <div className="flex flex-col gap-rhythm">
+    <div className="page">
       <header>
-        <LetterTitle text="About" />
+        <Title text="About" />
       </header>
 
-      <div className="grid items-start gap-x-16 gap-y-8 md:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid items-start gap-x-16 gap-y-10 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-x-24">
         {profile.photo && (
-          <div className="md:order-last">
-            <PortraitCard />
-          </div>
+          <PortraitCard
+            photo={profile.photo}
+            name={profile.fullName}
+            role={profile.role}
+            company={profile.company}
+            place={profile.location}
+          />
         )}
         <div className="flex flex-col gap-rhythm">
-          <InkText text={profile.intro} className="measure text-xl text-ink lg:text-3xl" />
+          <p className="lead text-ink">{profile.intro}</p>
 
           <Section id="background" title="Background">
             <ul className="border-t border-line">
               {background.map(({ what, where, when }) => (
                 <li
                   key={what}
-                  className="grid gap-x-8 gap-y-1 border-b border-line py-4 md:grid-cols-[minmax(0,1fr)_auto]"
+                  className="grid gap-x-8 gap-y-1 border-b border-line py-5 md:grid-cols-[minmax(0,1fr)_auto]"
                 >
                   <h3>{what}</h3>
                   <p className="label text-ink-muted md:text-right">{when}</p>
@@ -80,14 +83,6 @@ export default function AboutPage() {
                 </ul>
               </Disclosure>
             </div>
-          </Section>
-
-          <Section id="method" title="How I test">
-            <ul className="grid gap-x-8 gap-y-2 text-lg text-ink sm:grid-cols-2">
-              {qaAreas.map((area) => (
-                <li key={area}>{area}</li>
-              ))}
-            </ul>
           </Section>
         </div>
       </div>

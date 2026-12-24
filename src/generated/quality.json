@@ -117,18 +117,6 @@
       "status": "pass",
       "durationMs": 4077
     },
-    "/work/warehouse-operations-platform": {
-      "status": "pass",
-      "durationMs": 3688
-    },
-    "/work/project-accounting-platform": {
-      "status": "pass",
-      "durationMs": 3792
-    },
-    "/work/retail-operations-platform": {
-      "status": "pass",
-      "durationMs": 3879
-    },
     "/this-page-does-not-exist": {
       "status": "pass",
       "durationMs": 3698

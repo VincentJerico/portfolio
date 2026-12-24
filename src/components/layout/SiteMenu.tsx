@@ -109,7 +109,7 @@ export function SiteMenu({ items, more }: { items: readonly NavItem[]; more: rea
         }}
         aria-controls={MENU_ID}
         aria-expanded={open}
-        className="inline-flex min-h-11 items-center px-2 text-[0.9375rem] text-ink hover:text-accent md:hidden"
+        className="inline-flex min-h-11 items-center px-2 text-base text-ink md:hidden"
       >
         Menu
       </button>
@@ -119,16 +119,16 @@ export function SiteMenu({ items, more }: { items: readonly NavItem[]; more: rea
         id={MENU_ID}
         aria-label="Site menu"
         closedby="any"
-        className="site-menu m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-(--layer-2) p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-ink shadow-(--layer-highlight) backdrop:bg-[var(--backdrop)] md:hidden"
+        className="site-menu m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-bg p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-ink backdrop:bg-[var(--backdrop)] md:hidden"
       >
         <div className="shell flex min-h-full flex-col pb-8">
-          <div className="flex h-14 items-center justify-end">
+          <div className="flex h-(--bar) items-center justify-end">
             <button
               type="button"
               commandfor={MENU_ID}
               command="close"
               onClick={() => supportsInvokers() || dialogRef.current?.close()}
-              className="inline-flex min-h-11 items-center px-2 text-[0.9375rem] text-ink hover:text-accent"
+              className="inline-flex min-h-11 items-center px-2 text-ink"
             >
               Close<span className="sr-only"> menu</span>
             </button>
@@ -136,16 +136,16 @@ export function SiteMenu({ items, more }: { items: readonly NavItem[]; more: rea
           <SiteNav
             items={items}
             label="Pages"
-            className="mt-6"
+            className="mt-auto pt-6"
             listClassName="flex flex-col"
             linkClassName="menu-link"
           />
           <SiteNav
             items={more}
             label="More pages"
-            className="mt-auto pt-10"
-            listClassName="flex flex-wrap gap-x-6 text-[0.9375rem]"
-            linkClassName="inline-flex min-h-11 items-center text-ink-muted no-underline hover:text-accent"
+            className="pt-8"
+            listClassName="flex flex-wrap gap-x-6"
+            linkClassName="inline-flex min-h-11 items-center text-ink-muted no-underline hover:text-ink"
           />
         </div>
       </dialog>

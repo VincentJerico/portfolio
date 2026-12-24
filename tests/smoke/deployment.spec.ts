@@ -1,3 +1,4 @@
+import { withoutRoom } from '../helpers/room';
 import { expect, test } from '../helpers/test';
 // Runs only against a live deployment (PLAYWRIGHT_BASE_URL; see playwright.config.ts). EXPECTED_COMMIT, set by the production release, is the
 // commit whose gate results the deployed /quality must show.
@@ -8,7 +9,10 @@ test('every page in the sitemap loads, and the sitemap never lists /selftest', a
 }) => {
   const xml = await (await request.get('/sitemap.xml')).text();
   const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);
-  expect(paths.length).toBeGreaterThan(15);
+  // Eight pages and twelve projects: fewer means a page was lost (C65).
+  expect(paths.length).toBeGreaterThanOrEqual(20);
+  expect(paths).toContain('/work');
+  expect(paths.filter((path) => path.startsWith('/work/'))).toEqual([]);
   expect(paths).not.toContain('/selftest');
   const failures: string[] = [];
   for (const path of paths) {
@@ -16,6 +20,25 @@ test('every page in the sitemap loads, and the sitemap never lists /selftest', a
     failures.push(...(status === 200 ? [] : [`${status} ${path}`]));
   }
   expect(failures).toEqual([]);
+});
+
+// Search engines and shared links still hold these addresses (C65).
+test('the old case-study addresses redirect to /work for good', async ({ request, baseURL }) => {
+  for (const slug of [
+    'warehouse-operations-platform',
+    'project-accounting-platform',
+    'retail-operations-platform',
+  ]) {
+    const response = await request.get(`/work/${slug}`, { maxRedirects: 0 });
+    expect(response.status(), slug).toBe(308);
+    expect(new URL(response.headers().location!, baseURL).pathname).toBe('/work');
+  }
+});
+
+// Vincent asked for this screenshot to be removed (C65); a deployment must not keep serving it.
+test('the screenshot of Roll a Restaurant is not on the site', async ({ request }) => {
+  const picture = await request.get('/images/projects/roll-a-restaurant/cover.jpg');
+  expect(picture.status()).toBe(404);
 });
 
 test('the contact page offers the form (a missing secret hides it)', async ({ request }) => {
@@ -50,6 +73,7 @@ test('analytics load and every analytics script resolves (enabled for the projec
       scripts.push(`${res.status()} ${new URL(res.url()).pathname}`);
     }
   });
+  await withoutRoom(page);
   await page.goto('/');
   await expect.poll(() => scripts.length, { timeout: 10_000 }).toBeGreaterThanOrEqual(2);
   expect(scripts.filter((s) => !s.startsWith('200 '))).toEqual([]);

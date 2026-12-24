@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isActive, NAV_ITEMS } from '@/lib/nav';
+import { footerNavItems, navItems, primaryNavItems } from '@/lib/nav-items';
 
 describe('isActive', () => {
   it('matches the root path exactly', () => {
@@ -26,6 +27,35 @@ describe('NAV_ITEMS', () => {
       'About',
       'Resume',
       'Contact',
+      'Skills',
+      'Notes',
+      'Quality',
+    ]);
+  });
+});
+
+describe('this build', () => {
+  it('always has Work in the top bar and among its pages', () => {
+    expect(primaryNavItems([]).map((item) => item.href)).toEqual([
+      '/projects',
+      '/work',
+      '/about',
+      '/resume',
+      '/contact',
+    ]);
+    expect(navItems([]).map((item) => item.href)).toContain('/work');
+  });
+
+  it('has Skills and Quality in the footer, and Notes once one is published', () => {
+    expect(footerNavItems([]).map((item) => item.label)).toEqual(['Skills', 'Quality']);
+    const note = {
+      slug: 'first',
+      title: 'First',
+      summary: 'A summary.',
+      date: '2026-11-05',
+      status: 'published' as const,
+    };
+    expect(footerNavItems([note]).map((item) => item.label)).toEqual([
       'Skills',
       'Notes',
       'Quality',

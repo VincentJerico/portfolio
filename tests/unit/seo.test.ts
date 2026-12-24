@@ -1,24 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import type { CaseStudy } from '@/content/schema';
+import { projects } from '@/content';
 import { pageMetadata, sitemapEntries } from '@/lib/seo';
 
 const BASE = 'https://example.dev';
 
 describe('sitemapEntries', () => {
+  const urls = sitemapEntries(BASE, []).map((e) => e.url);
+
   it('lists every public route as an absolute URL', () => {
-    const urls = sitemapEntries(BASE).map((e) => e.url);
-    expect(urls).toContain('https://example.dev');
-    expect(urls).toContain('https://example.dev/projects/accessibility-testing');
-    expect(urls).toContain('https://example.dev/work/warehouse-operations-platform');
-    expect(urls.every((u) => u.startsWith(BASE))).toBe(true);
+    expect(urls.toSorted()).toEqual(
+      [
+        BASE,
+        ...['projects', 'work', 'about', 'resume', 'contact', 'skills', 'quality'].map(
+          (page) => `${BASE}/${page}`,
+        ),
+        ...projects.map((p) => `${BASE}/projects/${p.slug}`),
+      ].toSorted(),
+    );
     expect(new Set(urls).size).toBe(urls.length);
   });
 
-  it('drops a case study as soon as it is not approved', () => {
-    const studies = [{ slug: 'hidden', approved: false, status: 'verified' } as CaseStudy];
-    const urls = sitemapEntries(BASE, studies).map((e) => e.url);
-    expect(urls).not.toContain('https://example.dev/work/hidden');
-    expect(urls).not.toContain('https://example.dev/work');
+  // C65: the case studies became one page; their old addresses only redirect.
+  it('lists nothing under /work', () => {
+    expect(urls.filter((url) => url.startsWith(`${BASE}/work/`))).toEqual([]);
   });
 });
 

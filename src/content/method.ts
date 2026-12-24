@@ -1,4 +1,4 @@
-// docs/01-PORTFOLIO-DATA.md Section 5.4. 12 areas are on record; never claim 13.
+// docs/01-PORTFOLIO-DATA.md Section 5.1. 12 areas are on record; never claim 13.
 export const qaAreas: string[] = [
   'Functionality',
   'UI/UX',

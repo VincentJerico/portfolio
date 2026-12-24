@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { visibleNotes } from '@/content/notes';
 import { formatDay } from '@/lib/format';
 import { pageMetadata } from '@/lib/seo';
-import { LetterTitle } from '@/components/motion/Letters';
+import { Title } from '@/components/motion/Title';
 
 export const dynamicParams = false;
 
@@ -29,10 +29,10 @@ export default async function NotePage({ params }: PageProps<'/notes/[slug]'>) {
   const { default: Body } = await import(`@/content/notes/${note.slug}.mdx`);
 
   return (
-    <article className="flex flex-col gap-8">
+    <article className="page">
       <header className="flex flex-col gap-5">
         <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+          <ol className="label flex flex-wrap items-center gap-2 text-ink-muted">
             <li>
               <Link href="/notes" className="inline-flex min-h-11 items-center">
                 Notes
@@ -46,7 +46,7 @@ export default async function NotePage({ params }: PageProps<'/notes/[slug]'>) {
             </li>
           </ol>
         </nav>
-        <LetterTitle text={note.title} />
+        <Title text={note.title} />
         <p className="label text-ink-muted">
           <time dateTime={note.date}>{formatDay(note.date)}</time>
         </p>

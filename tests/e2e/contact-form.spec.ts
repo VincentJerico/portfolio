@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '../helpers/test';
-import { expectNoViolations } from '../helpers/a11y';
+import { expectNoViolations, expectTheme } from '../helpers/a11y';
 import { waitForHydration } from '../helpers/hydration';
+import { startInTheme } from '../helpers/theme';
 
 const SENT = "Message sent. I'll reply by email.";
 
@@ -164,12 +165,12 @@ test.describe('without JavaScript', () => {
   });
 });
 
-for (const scheme of ['light', 'dark'] as const) {
-  test.describe(`${scheme} theme`, () => {
-    test.use({ colorScheme: scheme });
-
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(`${theme} theme`, () => {
     test('error state has no WCAG violations', async ({ page }, testInfo) => {
+      await startInTheme(page, theme);
       await open(page);
+      await expectTheme(page, theme);
       await page.getByRole('button', { name: 'Send message' }).click();
       await expect(
         page.getByRole('alert').filter({ hasText: 'Check the highlighted fields' }),

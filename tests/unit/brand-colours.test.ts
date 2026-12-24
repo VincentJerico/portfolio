@@ -17,17 +17,17 @@ const hex = (rgb: number[]) =>
     .join('')}`;
 const over = (fg: string, bg: string, alpha: number) =>
   hex(toRgb(fg).map((c, i) => c * alpha + toRgb(bg)[i]! * (1 - alpha)));
+const alphaOf = (colour: string) => Number(/\/\s*([\d.]+)\)$/.exec(colour)![1]);
 
 describe('brand colours', () => {
   it('are the tokens, converted from OKLCH', () => {
     expect(BRAND).toEqual({
-      paper: hex(toRgb(light.bg!)),
-      ink: hex(toRgb(light.text!)),
-      muted: hex(toRgb(light['text-muted']!)),
-      accent: hex(toRgb(light.accent!)),
-      // The rule is the ink at 18% (C54), laid over the paper.
-      line: over(light.text!, light.bg!, 0.18),
-      slate: hex(toRgb(dark.bg!)),
+      night: hex(toRgb(dark.bg!)),
+      day: hex(toRgb(light.bg!)),
+      ink: hex(toRgb(dark.text!)),
+      muted: hex(toRgb(dark['text-muted']!)),
+      // The rule is the ink at 16%, laid over the night.
+      line: over(dark.text!, dark.bg!, alphaOf(dark.border!)),
     });
   });
 
@@ -36,9 +36,10 @@ describe('brand colours', () => {
     expect(og.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
   });
 
-  it('paint the favicon in paper, ink and accent', () => {
+  // One screen in the dark room, and its reflection on the floor.
+  it('paint the favicon in night, ink and line', () => {
     const icon = readFileSync(new URL('../../src/app/icon.svg', import.meta.url), 'utf8');
-    const used = new Set((icon.match(/#[0-9a-fA-F]{6}\b/g) ?? []).map((c) => c.toLowerCase()));
-    expect([...used].sort()).toEqual([BRAND.accent, BRAND.ink, BRAND.paper].sort());
+    const used = new Set((icon.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).map((c) => c.toLowerCase()));
+    expect([...used].sort()).toEqual([BRAND.night, BRAND.ink, BRAND.line].sort());
   });
 });

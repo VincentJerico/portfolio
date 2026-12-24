@@ -29,7 +29,7 @@ export function SiteNav({
               aria-current={isActive(pathname, item.href) ? 'page' : undefined}
               className={linkClassName}
             >
-              {item.label}
+              <span>{item.label}</span>
             </Link>
           </li>
         ))}

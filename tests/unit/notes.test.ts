@@ -47,14 +47,14 @@ describe('visibleNotes', () => {
 describe('notes in navigation and the sitemap', () => {
   it('omit /notes when no note is visible', () => {
     expect(navItems([]).map((n) => n.href)).not.toContain('/notes');
-    const urls = sitemapEntries('https://example.dev', undefined, []).map((e) => e.url);
+    const urls = sitemapEntries('https://example.dev', []).map((e) => e.url);
     expect(urls.some((u) => u.includes('/notes'))).toBe(false);
   });
 
   it('include /notes and each note page when one is visible', () => {
     const visible = [note({ slug: 'first' })];
     expect(navItems(visible).map((n) => n.href)).toContain('/notes');
-    const urls = sitemapEntries('https://example.dev', undefined, visible).map((e) => e.url);
+    const urls = sitemapEntries('https://example.dev', visible).map((e) => e.url);
     expect(urls).toContain('https://example.dev/notes');
     expect(urls).toContain('https://example.dev/notes/first');
   });

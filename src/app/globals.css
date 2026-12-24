@@ -2,7 +2,6 @@
 @import '../styles/tokens.css';
 
 @theme inline {
-  /* C55 D9: lead paragraphs and summaries at 1.45. */
   --text-lg--line-height: 1.45;
   --text-xl--line-height: 1.45;
   --color-bg: var(--bg);
@@ -18,43 +17,42 @@
   --color-fail: var(--fail);
   --color-focus: var(--focus-ring);
 
-  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
+  /* Three curves: snap answers the pointer, glide is every arrival and move, sheet turns things over. */
   --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* C53: a long, soft settle for arrivals and page changes; snap stays for hover and press. */
   --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
-  /* The page sheet's curve: eases in and lands, with no slow tail left under the top bar. */
   --ease-sheet: cubic-bezier(0.65, 0, 0.35, 1);
 
-  /* Fluid rhythm, 375 to 1440 px: between page blocks, and between home sections. Not named
-     "block": Tailwind would turn that into an inline-block width utility. */
-  --spacing-rhythm: clamp(2.5rem, 2.148rem + 1.502vw, 3.5rem);
-  --spacing-section: clamp(4.5rem, 3.5rem + 4vw, 8rem);
+  /* Fluid rhythm, 375 to 1440 px: between page blocks, and between whole sections. Not named "block":
+     Tailwind would turn that into an inline-block width utility. */
+  --spacing-rhythm: clamp(3rem, 2.4rem + 2.2vw, 5rem);
+  --spacing-section: clamp(6rem, 4rem + 8vw, 13rem);
 
-  --radius-card: 6px;
+  --radius-card: 10px;
   --radius-chip: 4px;
-  /* Concentric radii (C54): a rounded thing inside a rounded thing, inset by --inset, curves with it
-     when the outer radius is the inner one plus the inset. */
+  /* Concentric radii (C54): the outer radius is the inner one plus the inset between them. */
   --radius-inner: 4px;
   --radius-outer: calc(4px + 0.5rem);
-  --shadow-card: var(--shadow);
 }
 
-/* The minimal reset (C51): paper and ink, two typefaces, big condensed titles, text and thin rules. */
 @layer base {
   html {
     background-color: var(--bg);
     color: var(--text);
     -webkit-text-size-adjust: 100%;
-    /* C55 D1: kerning on at every size (browsers may drop it from small text under auto). */
     font-kerning: normal;
-    /* Keep focused elements clear of the 56 px sticky top bar (SC 2.4.11). */
-    scroll-padding-top: 4.5rem;
+    /* Keep focused elements clear of the sticky top bar (SC 2.4.11). */
+    scroll-padding-top: 5.5rem;
     /* The scrollbar's room is kept even while a modal dialog locks the page (below), so nothing
        shifts sideways as one opens. */
     scrollbar-gutter: stable;
+    scrollbar-color: var(--text-muted) transparent;
+  }
+  ::selection {
+    background: var(--text);
+    color: var(--bg);
   }
   /* C55 D16: everything that acts on a click shows the pointer. */
   button:not(:disabled),
@@ -63,17 +61,11 @@
   [role='button'] {
     cursor: pointer;
   }
-  /* C55 D2: labels centre on their cap height, not their line box, where the browser can. */
-  .button-label {
-    text-box: trim-both cap alphabetic;
-  }
   /* C55 D3: numbers that change or line up take tabular figures. */
   td,
-  th,
-  dd {
+  th {
     font-variant-numeric: tabular-nums;
   }
-  /* C55 D12: headings balance their lines; running text avoids a lone last word. */
   h1,
   h2,
   h3 {
@@ -90,93 +82,81 @@
   main p {
     max-inline-size: 68ch;
   }
-  /* While a modal dialog (the phone menu, an evidence image) is open, the page under it holds still:
-     the wheel would otherwise chain through the dialog and scroll it (C52, with smooth scrolling). */
+  /* While a modal dialog (the phone menu, an evidence image) is open, the page under it holds still. */
   html:has(dialog:modal) {
     overflow: hidden;
   }
 
   body {
     font-family: var(--font-sans);
-    font-size: 1rem;
-    line-height: 1.6;
+    font-size: 1.0625rem;
+    line-height: 1.55;
     background-color: var(--bg);
     color: var(--text);
     -webkit-font-smoothing: antialiased;
+    /* Its own stacking context, so the home page's room can lie behind the page but over its colour. */
+    isolation: isolate;
   }
 
   :root {
-    /* Section heading size, shared with the Contact arrow so its stroke matches the letters (C54). */
-    --h2-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem);
     --inset: 0.5rem;
+    /* The top bar's height; a phone held sideways gets a shorter one. */
+    --bar: 4.5rem;
     --dur-fast: 180ms;
     --dur-base: 400ms;
-    /* C62: a dropdown answers at once (200 ms); an exit runs ~20% shorter than its entrance. */
-    --dur-drop: 200ms;
+    /* C62: an exit runs ~20% shorter than its entrance. */
     --dur-exit: 320ms;
-    /* C53: arrivals rise 40 px over 700 ms; a row answers the pointer over 320 ms; a page change's
-       sheet slides up over 550 ms (C54). */
-    --dur-arrive: 700ms;
-    --dur-hover: 320ms;
-    --arrive-rise: 40px;
-    --dur-sheet: 550ms;
-    /* A hovered or focused row's nudge, always inside the page's side gutter (1rem, 1.5rem, 2.5rem). */
-    --row-nudge: 0.75rem;
+    --dur-hover: 500ms;
+    --dur-arrive: 1000ms;
+    /* A page change: the lights go down, then come up on the next page. */
+    --dur-down: 260ms;
+    --dur-up: 800ms;
+    /* The shape every project picture shares, 16:10, like the screens in the room. */
+    --screen: 16 / 10;
   }
-  @media (width >= 40rem) {
+  @media (height < 32rem) {
     :root {
-      --row-nudge: 1.25rem;
-    }
-  }
-  @media (width >= 64rem) {
-    :root {
-      --row-nudge: 1.75rem;
+      --bar: 3.5rem;
     }
   }
 
-  /* Page titles: Bricolage at its narrowest, heaviest display cut, the poster's voice on every page. */
+  /* Titles are set wide and at a medium weight: large, calm, and nothing else near them. */
   h1 {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-variation-settings:
-      'opsz' 96,
-      'wdth' 75;
-    font-size: clamp(3rem, 1.6rem + 6vw, 7rem);
-    line-height: 0.9;
-    letter-spacing: -0.02em;
+    font-weight: 500;
+    font-stretch: 112%;
+    font-size: clamp(2.75rem, 1.55rem + 5.1vw, 6rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
     overflow-wrap: anywhere;
   }
-
   h2 {
-    font-weight: 750;
-    font-variation-settings:
-      'opsz' 72,
-      'wdth' 85;
-    font-size: var(--h2-size);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
+    font-weight: 500;
+    font-stretch: 110%;
+    font-size: clamp(1.875rem, 1.45rem + 1.8vw, 3.25rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
   }
-
   h3 {
-    font-weight: 650;
+    font-weight: 550;
     font-size: clamp(1.125rem, 1.081rem + 0.188vw, 1.25rem);
     line-height: 1.3;
   }
 
-  @media (min-width: 1024px) {
-    body {
-      font-size: 1.0625rem;
-    }
-  }
-
   a {
     color: var(--accent);
-    text-underline-offset: 0.2em;
+    text-decoration-line: underline;
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
+  }
+  a:hover {
+    text-decoration-color: currentColor;
   }
 
   :focus-visible {
     outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -190,8 +170,7 @@
     }
   }
 
-  /* Transitions on every interactive part: colour, underline and transform changes ease instead of
-     snapping. Reduced motion collapses them through the rule above. */
+  /* Every interactive part eases between its states instead of snapping. */
   a,
   button,
   summary,
@@ -200,15 +179,10 @@
   select,
   label {
     transition-property:
-      color, background-color, border-color, text-decoration-color, outline-color, translate, scale;
+      color, background-color, border-color, text-decoration-color, outline-color, opacity,
+      translate, scale;
     transition-duration: var(--dur-fast);
     transition-timing-function: var(--ease-snap);
-  }
-  a {
-    text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
-  }
-  a:hover {
-    text-decoration-color: currentColor;
   }
   /* C62: the press lands instantly and holds at 0.97; the release eases back. */
   button:not(:disabled, [data-no-press]):active {
@@ -217,24 +191,36 @@
   }
 }
 
-/* The page's width, gutters included: wide for the poster, reading columns use measure inside it. */
+/* The page's width, gutters included. */
 @utility shell {
   margin-inline: auto;
   width: 100%;
-  max-width: 1440px;
+  max-width: 105rem;
   /* C55 D13: never narrower than the device's safe area (a notch in landscape). */
-  padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
-  /* In rem, like Tailwind's sm and lg, so the gutter, the row nudge and the theme switch change
-     together whatever the browser's default font size (C53). */
+  padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
+  /* In rem, like Tailwind's sm and lg, so the gutter and the light switch change together whatever the
+     browser's default font size (C53). */
   @media (width >= 40rem) {
-    padding-inline: max(1.5rem, env(safe-area-inset-left)) max(1.5rem, env(safe-area-inset-right));
+    padding-inline: max(1.75rem, env(safe-area-inset-left)) max(1.75rem, env(safe-area-inset-right));
   }
   @media (width >= 64rem) {
-    padding-inline: max(2.5rem, env(safe-area-inset-left)) max(2.5rem, env(safe-area-inset-right));
+    padding-inline: max(2.75rem, env(safe-area-inset-left)) max(2.75rem, env(safe-area-inset-right));
   }
 }
 
-/* Small labels in the text face; the mono is kept for code, IDs and hashes (C64). */
+/* Every page but home: the shell, with its blocks a rhythm apart. */
+@utility page {
+  @apply shell;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-rhythm);
+  padding-top: clamp(2.5rem, 1.5rem + 4vw, 6rem);
+  @media (height < 32rem) {
+    padding-top: 1.5rem;
+  }
+}
+
+/* Small text: dates, counts, field names. */
 @utility label {
   font-size: 0.9375rem;
   line-height: 1.4;
@@ -245,413 +231,73 @@
 }
 
 @layer components {
-  .font-display {
-    font-weight: 700;
+  /* ---- The top bar ------------------------------------------------------------------------------ */
+
+  /* It lies on the page's own colour, which thins out below it, so text fades away as it scrolls up
+     under the bar instead of being cut. The cord hangs from its right end, and nothing clips the bar:
+     WebKit would cut the cord off with it. */
+  [data-site-header]::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -1.75rem;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(in oklab, var(--bg) 55%, transparent);
   }
 
-  /* The home page's poster (C51): the name as wide as the page allows, on two lines with the second
-     pushed right; the headline sits in the gap the second line leaves, the details underneath. The
-     hero is the size container, so the type scales with the content width, never the viewport. */
-  .poster-hero {
-    position: relative;
-    container-type: inline-size;
-    /* Until the condensed face arrives (or if it never does) the fallback is wider; it is clipped
-       here rather than pushing the page sideways. */
-    overflow-x: clip;
-  }
-  .poster {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-variation-settings:
-      'opsz' 96,
-      'wdth' 75;
-    text-transform: uppercase;
-    line-height: 0.8;
-    /* C55 D5: capitals at display size track a little looser than lowercase. */
-    letter-spacing: -0.01em;
-    overflow-wrap: normal;
-  }
-  .poster > span:not(.sr-only) {
-    display: block;
-    /* "VINCENT" at wdth 75 is about 2.7em wide, so 34% of the width fills it to about 92%. */
-    font-size: 34cqw;
-  }
-  .poster > span + span {
-    text-align: right;
-  }
-  .poster-line {
-    margin-top: 1.5rem;
-    max-width: 24ch;
-    font-size: 1.25rem;
-    font-weight: 500;
-    font-variation-settings: 'opsz' 32;
-    line-height: 1.2;
-  }
-  @media (min-width: 768px) {
-    .poster-line {
-      position: absolute;
-      left: 0;
-      /* Just under the first line, in the space left of the second. */
-      top: calc(34cqw * 0.8 + 2cqw);
-      max-width: 21cqw;
-      margin-top: 0;
-      font-size: clamp(1rem, 1.7cqw, 1.625rem);
-    }
-  }
-  .poster-details {
-    display: grid;
-    gap: 1rem;
-    margin-top: 2.5rem;
-  }
-  @media (min-width: 768px) {
-    .poster-details {
-      grid-template-columns: 1fr auto;
-      align-items: end;
-    }
-  }
-
-  /* The email, set large at the foot of the home page. The poster line is not running text, so it
-     escapes the 68ch measure; when it must wrap (narrow phones) it breaks only at the @. */
-  .contact-line {
-    max-inline-size: none;
-  }
-  .contact-email {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-variation-settings:
-      'opsz' 96,
-      'wdth' 75;
-    font-size: clamp(2rem, 0.6rem + 5.6vw, 6rem);
-    line-height: 1;
-    letter-spacing: -0.02em;
-    color: var(--text);
+  /* A link whose underline is drawn from the left when pointed at and leaves to the right. */
+  .sweep {
     text-decoration: none;
-    /* Safety net below the @ break opportunity: never widen the page on absurdly narrow screens. */
-    overflow-wrap: anywhere;
   }
-  /* C62: the portrait flips as a card. The box keeps the photo's 510/680 ratio, so the turn never
-     moves the page; both faces stay in flow-free 3D and the inactive one is aria-hidden. */
-  .portrait-card {
-    perspective: 1200px;
-  }
-  .portrait-card-inner {
-    position: relative;
-    display: block;
-    aspect-ratio: 510 / 680;
-    transform-style: preserve-3d;
-    transition: transform var(--dur-base) var(--ease-sheet);
-  }
-  .portrait-card-inner[data-flipped] {
-    transform: rotateY(180deg);
-  }
-  .portrait-face {
-    position: absolute;
-    inset: 0;
-    display: block;
-    backface-visibility: hidden;
-    border-radius: var(--radius-card);
-  }
-  .portrait-back {
-    transform: rotateY(180deg);
-    background: var(--layer-1);
-    border: 1px solid var(--border);
-    box-shadow: var(--layer-highlight);
-    overflow: clip;
-    /* Hidden until flipped, and through the turn back: WebKit's page snapshots ignore
-       backface-visibility and showed this side mirrored over the photo. */
-    visibility: hidden;
-    transition: visibility var(--dur-base);
-  }
-  [data-flipped] > .portrait-back {
-    visibility: visible;
-  }
-  .portrait-hint {
-    position: absolute;
-    inset-inline-end: 0.75rem;
-    inset-block-end: 0.625rem;
-    color: var(--text-muted);
-    opacity: 0;
-    transition: opacity var(--dur-fast) var(--ease-snap);
-  }
-  /* On the photo the label carries its own ground, so it reads in both themes. */
-  .portrait-front .portrait-hint {
-    padding: 0.25rem 0.5rem;
-    border-radius: var(--radius-inner);
-    background: var(--bg);
-    color: var(--text);
-  }
-  .portrait-card:is(:hover, :focus-visible) .portrait-hint {
-    opacity: 1;
-  }
-  @media (pointer: coarse) {
-    .portrait-hint {
-      opacity: 1;
-    }
-  }
-  @media print {
-    .portrait-card-inner {
-      transform: none;
-    }
-    .portrait-back,
-    .portrait-hint {
-      display: none;
-    }
-  }
-  /* C55 D16: the email's underline draws in on hover or focus, so it reads as a link. */
-  .contact-email {
-    background: linear-gradient(in oklch, currentColor, currentColor) 0 100% / 0 0.08em no-repeat;
+  .sweep > span,
+  .sweep-line {
+    background: linear-gradient(in oklch, currentColor, currentColor) 100% 100% / 0 1px no-repeat;
+    padding-block: 0.2em;
     transition: background-size var(--dur-hover) var(--ease-glide);
   }
-  .contact-email:is(:hover, :focus-visible) {
-    background-size: 100% 0.08em;
+  :is(.sweep:is(:hover, :focus-visible, [aria-current='page']) > span),
+  :is(.sweep, .lift):is(:hover, :focus-within) .sweep-line {
+    background-size: 100% 1px;
+    background-position-x: 0;
   }
-  .contact-email:hover {
-    color: var(--accent);
+  /* The open one: underlined at rest, redrawn on hover. */
+  .sweep-on > span,
+  .sweep-on .sweep-line {
+    background-size: 100% 1px;
+    background-position-x: 0;
   }
 
-  /* Top bar links: ink; the page you are on takes the accent and an underline. */
   .nav-link {
     display: inline-flex;
     min-height: 2.75rem;
-    /* C55 D8: a 44 px target even for a short name like "Work". The gap between names is the links'
-       own padding, so it is even whatever their length (C63). */
+    /* C55 D8: a 44 px target even for a short name like "Work". */
     min-width: 2.75rem;
-    padding-inline: 0.625rem;
+    padding-inline: 0.75rem;
     justify-content: center;
     align-items: center;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     color: var(--text);
-    text-decoration: none;
-  }
-  .nav-link:hover,
-  .nav-link[aria-current='page'] {
-    color: var(--accent);
-  }
-  .nav-link[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
   }
 
-  /* Phone menu links: the page titles' condensed voice. */
+  /* Phone menu links: the page titles' voice. */
   .menu-link {
     display: block;
-    padding-block: 0.25rem;
-    letter-spacing: -0.01em;
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-variation-settings:
-      'opsz' 96,
-      'wdth' 75;
-    font-size: clamp(3rem, 14vw, 4.5rem);
-    line-height: 1;
-    text-transform: uppercase;
-    color: var(--text);
-    text-decoration: none;
-  }
-  .menu-link:hover,
-  .menu-link[aria-current='page'] {
-    color: var(--accent);
-  }
-
-  /* A list of work (components/content/WorkList.tsx): big names between thin rules, each with a few
-     words at the end of its line and nothing else (C64). The name is the link and its overlay covers
-     the row; hovering the row or focusing its link nudges it right and takes the accent. */
-  .work-row {
-    position: relative;
-    display: grid;
-    gap: 0.25rem 2rem;
-    padding-block: 1.125rem;
-    border-top: 1px solid var(--border);
-  }
-  .work-row:last-child {
-    border-bottom: 1px solid var(--border);
-  }
-  @media (min-width: 768px) {
-    .work-row {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 23rem);
-      /* "last": with plain baseline, WebKit sizes the row for one line and a two-line name spills. */
-      align-items: last baseline;
-      padding-right: 2.5rem;
-    }
-  }
-  /* A project shown by its screenshot (components/content/WorkShots.tsx, C64). Two to a row on wide
-     screens, each as wide as its own shape, so a row shares one height and nothing is cropped. */
-  .work-shots {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3rem 1.5rem;
-    margin-bottom: 4rem;
-  }
-  .work-shot {
-    position: relative;
-    flex: 1 1 100%;
-  }
-  @media (min-width: 768px) {
-    .work-shot {
-      flex: var(--ratio) 1 calc(var(--ratio) * 26%);
-    }
-  }
-  .work-shot-frame {
-    overflow: hidden;
-    margin-bottom: 1rem;
-    border-radius: var(--radius-card);
-    background: var(--surface-2);
-  }
-  .work-shot-frame img {
-    width: 100%;
-    height: auto;
-    transition: scale var(--dur-hover) var(--ease-glide);
-  }
-  .work-shot:is(:hover, :focus-within) .work-shot-frame img {
-    scale: 1.02;
-  }
-  .work-row-name {
-    min-width: 0;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-variation-settings:
-      'opsz' 72,
-      'wdth' 85;
-    font-size: clamp(1.5rem, 1rem + 2.6vw, 3.25rem);
+    padding-block: 0.375rem;
+    font-weight: 500;
+    font-stretch: 112%;
+    font-size: clamp(2.5rem, 12vw, 4rem);
     line-height: 1.05;
-    letter-spacing: -0.02em;
-    overflow-wrap: anywhere;
-  }
-  .work-row-link {
+    letter-spacing: -0.035em;
     color: var(--text);
     text-decoration: none;
   }
-  /* Above the short line and the arrow, which are lifted while they slide: the whole row stays one link. */
-  .work-row-link::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-  }
-  /* The nudge moves the name's text, never an ancestor of the link: a transform on one would become
-     the overlay's containing block and shrink the clickable area to the name. */
-  .work-row-link > span {
-    display: inline-block;
-    transition: translate var(--dur-hover) var(--ease-glide);
-  }
-  .work-row-line {
-    color: var(--text-muted);
-    transition:
-      color var(--dur-hover) var(--ease-glide),
-      translate var(--dur-hover) var(--ease-glide);
-  }
-  :is(.work-row, .work-shot):is(:hover, :focus-within) .work-row-line {
-    color: var(--text);
-  }
-  /* C55 D16: the whole row is a link, so an arrow slides in at its end on hover or focus. */
-  .work-row-arrow {
-    position: absolute;
-    top: 1.25rem;
-    right: 0;
-    color: var(--accent);
-    opacity: 0;
-    translate: -0.5rem 0;
-    transition:
-      opacity var(--dur-fast) var(--ease-snap),
-      translate var(--dur-hover) var(--ease-glide);
-  }
-  .work-row:is(:hover, :focus-within) .work-row-arrow {
-    opacity: 1;
-    translate: 0 0;
-  }
-  .work-row:is(:hover, :focus-within) :is(.work-row-link > span, .work-row-line) {
-    translate: var(--row-nudge) 0;
-  }
-  :is(.work-row, .work-shot):is(:hover, :focus-within) .work-row-link {
-    color: var(--accent);
-  }
-
-  /* Pending placeholder for the moments a visitor actually waits (an external badge). */
-  /* C52 move 11: home's Contact is the ending, set in the other theme (.theme-flip, tokens.css) and full
-     bleed: the shadow paints the band edge to edge and the clip shows it out to the viewport's edges
-     without widening the page. The motion section grows it from a rounded card as it scrolls in. */
-  .contact-sheet {
-    background: var(--bg);
-    color: var(--text);
-    box-shadow: 0 0 0 100vmax var(--bg);
-    /* Out to the viewport's edges exactly, so the grow-in (below) widens visibly all the way. */
-    clip-path: inset(0 calc(50% - 50vw));
-    padding-block: clamp(4rem, 3rem + 5vw, 8rem);
-    /* The card's side inset and corners as it starts growing: none on phones, where the content runs
-       to the edge and either would clip the heading's first letter (C54); there it grows downward
-       only. */
-    --sheet-x: 0px;
-    --sheet-r: 0px;
-  }
-  @media (width >= 40rem) {
-    .contact-sheet {
-      --sheet-x: 1rem;
-      --sheet-r: 1.5rem;
-    }
-  }
-  /* The footer keeps a section's distance, except under the band: it ends the page, so no strip of
-     paper is left between them (C63). */
-  .site-footer {
-    margin-top: calc(var(--spacing-section) + 1rem);
-  }
-  body:has(.contact-sheet) .site-footer {
-    margin-top: 0;
-  }
-  .contact-arrow {
-    flex: none;
-    width: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
-    height: auto;
-    color: var(--accent);
-    view-timeline: --arrow block;
-  }
-  .contact-arrow path {
-    fill: none;
-    stroke: currentColor;
-    /* The heading's stem (about 0.11 em at weight 750), on screen, whatever the arrow's size (C54). */
-    stroke-width: calc(var(--h2-size) * 0.11);
-    vector-effect: non-scaling-stroke;
-    stroke-linecap: square;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-  }
-
-  /* C52 move 10: a still paper grain, screens only. Body is its own stacking context, and the grain
-     (below) blends inside it. */
-  body {
-    isolation: isolate;
-  }
-  /* C54: the grain lies over every surface (top bar, rows, Contact band, page sheet), so the paper is one
-     sheet with no seams, blended multiply on paper and screen on slate; it never takes a click. */
-  [data-paper-grain] {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    pointer-events: none;
-    opacity: var(--grain);
-    mix-blend-mode: var(--grain-blend);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 180px;
-  }
-
-  /* C52 move 10: a hairline under the top bar. Drawn and still by default; the motion section draws
-     it out from the centre over the first 120 px of scroll. */
-  [data-site-header]::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 1px;
-    background: var(--border);
-    transform-origin: center;
+  .menu-link:is(:hover, [aria-current='page']) {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
   }
 
   /* C53: the pull cord, hanging from the top bar's right end from 64rem up. A column from 3rem above
-     the viewport down to the knob, so it is easy to hit; the knob lights up on hover and
-     glows like a lit bulb in the dark theme. */
-  /* The cord's swing carries the knob past the screen edge; the top bar clips it there sideways only,
-     so the page never scrolls sideways and the cord still hangs below the bar. */
-  [data-site-header] {
-    overflow-x: clip;
-  }
+     the viewport down to the knob, so it is easy to hit. */
   .pull-cord-hang {
     position: absolute;
     top: -3rem;
@@ -665,13 +311,13 @@
       display: flex;
     }
   }
-  /* 2.5rem wide, from the screen edge: the whole side gutter (C55 D8), never over the content. */
+  /* 2.75rem wide, from the screen edge: the whole side gutter (C55 D8), never over the content. */
   .pull-cord-button {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 2.5rem;
+    width: 2.75rem;
     border-radius: 0 0 999px 999px;
     pointer-events: auto;
   }
@@ -681,11 +327,6 @@
     flex-direction: column;
     align-items: center;
     transform-origin: top center;
-  }
-  /* A 1 px halo in the page colour, so the string and knob stay visible where the flipped Contact
-     band passes behind them (C54). */
-  .pull-cord {
-    filter: drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg));
   }
   .cord-line {
     width: 1px;
@@ -706,20 +347,20 @@
   /* C55 D16: the cord says what it does, beside the knob, on hover or focus. */
   .cord-label {
     position: absolute;
-    top: calc(3rem + 10rem - 0.25rem);
+    top: calc(10rem + 0.5rem);
     right: calc(100% + 0.25rem);
     font-size: 0.8125rem;
     line-height: 1.4;
     color: var(--text);
     white-space: nowrap;
-    /* On its own paper, so it never sits over the text beside the gutter. */
-    background: var(--layer-1);
+    background: var(--bg);
     padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-chip);
     opacity: 0;
     translate: 0.25rem 0;
     transition:
       opacity var(--dur-fast) var(--ease-snap),
-      translate var(--dur-hover) var(--ease-glide);
+      translate var(--dur-base) var(--ease-glide);
     pointer-events: none;
   }
   .pull-cord-button:is(:hover, :focus-visible) .cord-label {
@@ -732,14 +373,26 @@
     border-radius: 0 0 999px 999px;
     background: var(--text-muted);
   }
-  .pull-cord-button:is(:hover, :focus-visible) .cord-knob {
-    background: var(--accent);
+  .pull-cord-button:is(:hover, :focus-visible) .cord-knob,
+  .light .cord-knob {
+    background: var(--text);
   }
-  .dark .cord-knob {
-    background: var(--accent);
-    box-shadow:
-      0 0 12px 2px color-mix(in oklch, var(--accent) 55%, transparent),
-      0 0 36px 8px color-mix(in oklch, var(--accent) 22%, transparent);
+  /* Below 64rem the cord is short and hangs in the bar itself, from the top edge of the screen. */
+  .short-cord {
+    --tug: 0.5rem;
+  }
+  .short-cord .pull-cord {
+    position: relative;
+    transform-origin: 50% -1.75rem;
+  }
+  .short-cord .cord-line {
+    position: absolute;
+    bottom: 100%;
+    height: 4rem;
+  }
+  .short-cord .cord-knob {
+    width: 0.75rem;
+    height: 0.75rem;
   }
   /* Forced colours replace backgrounds, which would erase the string: draw it in the system text
      colour instead. */
@@ -756,20 +409,697 @@
     }
   }
 
-  /* C54: icon strokes match the text beside them, on screen whatever the icon's size: 1.25 px next to
-     small mono labels, 1.5 px next to body text and for icon-only controls (.icon-strong). */
-  svg.lucide {
-    stroke-width: 1.25px;
+  /* ---- Home: the room --------------------------------------------------------------------------- */
+
+  /* The drawn room (components/room) lies behind the whole page. Until it opens, or where it can't, the
+     page shows the same pictures itself, standing where the room's screens will stand. */
+  .room-view {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100lvh;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 900ms var(--ease-glide);
   }
-  svg.lucide.icon-strong {
+  [data-room='open'] .room-view {
+    opacity: 1;
+  }
+  [data-room='open'] {
+    cursor: var(--room-cursor, auto);
+  }
+
+  .hero {
+    position: relative;
+    min-height: var(--hero-room, 130lvh);
+  }
+  /* Under the top bar, at the foot of the first screen. */
+  .hero-text {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100svh - var(--bar) - 2.5rem);
+    translate: 0 -100%;
+  }
+  .hero h1 {
+    max-width: 11ch;
+  }
+  .hero-line {
+    margin-top: 1.25rem;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
+    line-height: 1.35;
+  }
+
+  /* The room's opening view, as pictures turned in space: the same eye, lens and places as
+     lib/room-camera.ts (tests/unit/room.test.ts compares them), so the drawn room fades in exactly
+     over it. One unit of the room is 16rem here. */
+  .stage {
+    --unit: 16rem;
+    --lens: 165lvh;
+    position: absolute;
+    inset: calc(-1 * var(--bar)) 0 auto;
+    height: 100lvh;
+    overflow: clip;
+    perspective: var(--lens);
+    pointer-events: none;
+    transition: opacity 900ms var(--ease-glide);
+  }
+  .stage-eye {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-style: preserve-3d;
+    transform: translateZ(var(--lens)) rotateX(-5.039deg) rotateY(-5.152deg)
+      translate3d(calc(var(--unit) * -0.15), calc(var(--unit) * 1.7), calc(var(--unit) * -12.2));
+  }
+  .stage-screen {
+    position: absolute;
+    width: calc(var(--unit) * 3.2);
+    height: calc(var(--unit) * 2);
+    margin: calc(var(--unit) * -1) 0 0 calc(var(--unit) * -1.6);
+    transform: translate3d(
+        calc(var(--unit) * var(--x)),
+        calc(var(--unit) * -1.1),
+        calc(var(--unit) * var(--z))
+      )
+      rotateY(calc(var(--turn) * 1rad));
+    -webkit-box-reflect: below calc(var(--unit) * 0.2)
+      linear-gradient(in oklab, transparent 62%, rgb(0 0 0 / 0.16));
+  }
+  .stage-screen img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    border-radius: calc(var(--unit) * 0.05);
+    /* As bright as the room draws them, so opening it changes nothing here. */
+    filter: brightness(0.87);
+  }
+  @media (max-aspect-ratio: 13/10) {
+    .stage {
+      --lens: 125lvh;
+    }
+    .stage-eye {
+      transform: translateZ(var(--lens)) rotateX(-6.277deg)
+        translate3d(0, calc(var(--unit) * 2.2), calc(var(--unit) * -15));
+    }
+  }
+  [data-room='open'] .stage {
+    opacity: 0;
+  }
+  /* Too small for pictures behind the name (RoomView.tsx, FITS). */
+  @media not ((min-height: 32rem) or ((min-height: 22rem) and (min-aspect-ratio: 13/10))) {
+    .stage {
+      display: none;
+    }
+  }
+
+  /* One project: its picture where the camera will show its screen, its words on the other side. On a
+     window taller than 13:10 the picture stands over the words instead. */
+  .scene {
+    display: grid;
+    align-items: center;
+    min-height: var(--scene-room, 135lvh);
+  }
+  .scene-body {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: clamp(1.5rem, 5lvh, 4rem);
+    margin-left: calc(50% - 63.3lvh);
+  }
+  .scene:nth-child(even) .scene-body {
+    flex-direction: row-reverse;
+    margin-inline: 0 calc(50% - 63.3lvh);
+  }
+  .scene-shot {
+    flex: none;
+    width: 76.5lvh;
+  }
+  .scene-text {
+    flex: 0 1 29rem;
+    min-width: 0;
+  }
+  .scene-name {
+    font-weight: 500;
+    font-stretch: 110%;
+    font-size: clamp(2.125rem, 1.4rem + 2vw, 3.625rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+  .scene-line {
+    margin-top: 1.125rem;
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+  .scene-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.75rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+    text-decoration: none;
+    /* The browser brings a focused link to the middle of the window, where the camera shows it. */
+    scroll-margin-block: 42svh;
+  }
+  /* The picture and the words are one target. */
+  .scene-link::after,
+  .lift-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  @media (max-aspect-ratio: 13/10) {
+    .scene {
+      min-height: var(--scene-room, 110lvh);
+      align-items: stretch;
+    }
+    .scene:last-child {
+      min-height: var(--scene-room, 100lvh);
+    }
+    .scene-body,
+    .scene:nth-child(even) .scene-body {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 0;
+      margin-inline: auto;
+      width: 100%;
+      max-width: 44rem;
+    }
+    .scene-shot {
+      align-self: end;
+      justify-self: center;
+      width: min(88vw, 72lvh);
+      margin-bottom: -3lvh;
+    }
+    .scene-text {
+      align-self: start;
+      padding-top: calc(3lvh + 1.5rem);
+    }
+    .scene-line {
+      margin-top: 0.625rem;
+    }
+    .scene-link {
+      margin-top: 0.25rem;
+    }
+    /* The whole cell would be the target; keep it to the picture and the words. */
+    .scene-link::after {
+      inset: 25% 0 10%;
+    }
+    /* In the room the words wait under their screen until they leave (engine.ts, holds), so they never
+       cross the picture. A tap on the screen itself opens the project. */
+    [data-room='open'] .scene-text {
+      position: sticky;
+      top: 50lvh;
+    }
+    /* They stand on the floor, over the screen's reflection: the quieter ink would be too faint there. */
+    [data-room='open'] .scene-line {
+      color: var(--text);
+    }
+    [data-room='open'] .scene-link::after {
+      inset: 0;
+    }
+    .beyond {
+      padding-top: 3rem;
+    }
+  }
+  @media (max-aspect-ratio: 13/10) and (height < 40rem) {
+    .scene-name {
+      font-size: 1.75rem;
+    }
+    .scene-line {
+      font-size: 1rem;
+    }
+  }
+
+  /* No room to walk through: the projects stand closer together. Under reduced motion that is known
+     before any script runs, so the page never changes height while it is being read. */
+  [data-room='none'] {
+    --hero-room: 112lvh;
+    --scene-room: 88lvh;
+    --ending-room: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-room]) {
+      --hero-room: 112lvh;
+      --scene-room: 88lvh;
+      --ending-room: 0;
+    }
+  }
+
+  /* A window too short for the screens and two lines of name (or a page zoomed to 400%): smaller words. */
+  @media (height < 32rem) {
+    .hero h1 {
+      font-size: clamp(1.75rem, 11svh, 3rem);
+    }
+    .hero-line {
+      margin-top: 0.5rem;
+    }
+  }
+  @media (height < 32rem) and (min-aspect-ratio: 13/10) {
+    .hero h1 {
+      max-width: none;
+    }
+    .scene-name {
+      font-size: 1.75rem;
+    }
+    .scene-line {
+      margin-top: 0.5rem;
+      font-size: 1rem;
+    }
+    .scene-link {
+      margin-top: 0.25rem;
+    }
+  }
+
+  /* While the room is open its screens stand in for these pictures, which stay in the page for
+     everything else: search, print, assistive tech, and the flight into the project page. For the flight
+     the room makes way, or its own screen would stay behind the one that leaves. */
+  [data-room='open'] .scene-shot {
+    opacity: 0;
+  }
+  [data-room='open']:active-view-transition-type(morph) .scene-shot {
+    opacity: 1;
+  }
+  [data-room='open']:active-view-transition-type(morph) .room-view {
+    opacity: 0;
+    transition: none;
+  }
+  .scene-shot {
+    transition: opacity 600ms var(--ease-glide);
+  }
+  :root:active-view-transition .scene-shot {
+    transition: none;
+  }
+
+  /* A picture lit like a screen: rounded, and part in the dark until it scrolls in (motion, below). */
+  .screen {
+    position: relative;
+    display: block;
+    aspect-ratio: var(--screen);
+    /* Not hidden: that makes a scroller of it, and its shade would follow it instead of the page. */
+    overflow: clip;
+    border-radius: clamp(8px, 0.4rem + 0.35vw, 14px);
+    background: var(--surface);
+  }
+  .screen img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The rest of the projects on home, and anything else that is a list of links: a small screen, a name
+     and a line. */
+  .rows {
+    border-top: 1px solid var(--border);
+  }
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .row:not(:has(.row-shot)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .row-shot {
+    grid-row: span 2;
+    align-self: center;
+    perspective: 700px;
+  }
+  .row-shot .screen {
+    border-radius: 6px;
+    transition: transform var(--dur-hover) var(--ease-glide);
+  }
+  /* At this size only a part of a picture can be read (content/projects.ts, the numbers per cover). */
+  .row-shot img {
+    scale: var(--zoom);
+    transform-origin: var(--zoom-at);
+  }
+  .row-name {
+    min-width: 0;
+    font-weight: 500;
+    font-stretch: 108%;
+    font-size: clamp(1.25rem, 1.05rem + 1vw, 2rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+  .row-line {
+    color: var(--text-muted);
+    transition: color var(--dur-hover) var(--ease-glide);
+  }
+  .lift-link {
+    color: var(--text);
+    text-decoration: none;
+  }
+  /* From here the name still has room for its longest word beside the line. */
+  @media (width >= 64rem) {
+    .row {
+      grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 24rem);
+      gap: 0 2.5rem;
+      padding-block: 1.25rem;
+    }
+    .row:not(:has(.row-shot)) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    }
+    .row-shot {
+      grid-row: auto;
+    }
+  }
+  .row:is(:hover, :focus-within) .row-line {
+    color: var(--text);
+  }
+
+  /* The last view of home: the room behind, the email in front. The floor fades to the page's own
+     colour under the text, so no screen can sit behind a word at any window size. */
+  .ending {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: var(--ending-room, 100svh);
+    margin-bottom: calc(-1 * var(--spacing-section));
+  }
+  .ending-text {
+    padding-block: 7rem 4rem;
+    background: linear-gradient(in oklab to bottom, transparent, var(--bg) 7rem);
+  }
+
+  /* The areas BossLabs builds are tested against, a line of large words each. Each is readable in its
+     unlit state (the muted ink is AA) and lights up as it scrolls to the middle. */
+  .areas {
+    display: flex;
+    flex-direction: column;
+    row-gap: 0.16em;
+    font-weight: 500;
+    font-stretch: 110%;
+    font-size: clamp(2rem, 1rem + 5vw, 6rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+  }
+
+  /* The email, as large as its line allows. It is not running text, so it escapes the 68ch measure;
+     when it must wrap (phones) it breaks only at the @. */
+  .email-line {
+    max-inline-size: none;
+  }
+  .email {
+    display: inline-block;
+    font-weight: 500;
+    font-stretch: 112%;
+    font-size: clamp(1.75rem, 0.45rem + 4.9vw, 5.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    color: var(--text);
+    text-decoration: none;
+    /* Safety net below the @ break opportunity: never widen the page on absurdly narrow screens. */
+    overflow-wrap: anywhere;
+    background: linear-gradient(in oklch, currentColor, currentColor) 0 100% / 0 0.045em no-repeat;
+    transition: background-size 700ms var(--ease-glide);
+  }
+  .email:is(:hover, :focus-visible) {
+    background-size: 100% 0.045em;
+  }
+
+  /* ---- Projects --------------------------------------------------------------------------------- */
+
+  /* Two aisles of screens. On wide windows the right one hangs lower, like the room's. */
+  .cards {
+    display: grid;
+    gap: 3.5rem 2.75rem;
+  }
+  @media (width >= 48rem) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4.5rem clamp(1.75rem, 4vw, 4.5rem);
+    }
+    .cards > :nth-child(even) {
+      top: 5rem;
+    }
+    .cards {
+      padding-bottom: 5rem;
+    }
+  }
+  .card {
+    position: relative;
+    perspective: 1400px;
+  }
+  .card-text {
+    margin-top: 1.25rem;
+  }
+  .card-name {
+    font-weight: 500;
+    font-stretch: 110%;
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+  .card-name .sweep-line {
+    padding-bottom: 0.04em;
+  }
+  .card-line {
+    margin-top: 0.75rem;
+    color: var(--text-muted);
+  }
+  /* A project without a picture closes the list as a line of its own, so nothing looks missing. */
+  .cards > .card:not(:has(.screen)) {
+    grid-column: 1 / -1;
+    top: 0;
+    border-top: 1px solid var(--border);
+  }
+  .card:not(:has(.screen)) .card-name {
+    font-size: clamp(1.875rem, 1.45rem + 1.8vw, 3.25rem);
+    letter-spacing: -0.03em;
+  }
+  /* The screen leans toward the pointer (components/motion/Lean.tsx sets --lean-x and --lean-y). */
+  .lean {
+    transform: rotateY(calc(var(--lean-x, 0) * 9deg)) rotateX(calc(var(--lean-y, 0) * -7deg));
+    transition: transform 700ms var(--ease-glide);
+  }
+  .lean[data-leaning] {
+    transition-duration: 160ms;
+    transition-timing-function: linear;
+  }
+
+  /* The page's name, with the search and the filters level with it where there is room. */
+  .projects-top {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    .projects-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 3rem;
+    }
+  }
+
+  /* A project's page: its picture beside its facts. */
+  .report-top {
+    display: grid;
+    gap: 2.5rem clamp(2rem, 4vw, 4.5rem);
+  }
+  @media (width >= 64rem) {
+    .report-top:has(.report-shot) {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+  }
+
+  /* On a short window the whole picture still fits under the bar. */
+  @media (height < 32rem) {
+    .report-shot,
+    .next-shot {
+      max-width: calc((100svh - var(--bar) - 1.5rem) * 1.6);
+    }
+  }
+
+  /* A run of terms, read as one sentence. */
+  .terms > li {
+    display: inline;
+  }
+  .terms > li:not(:last-child)::after {
+    content: ', ';
+  }
+
+  /* A table of three or more columns, on a phone: each row a block, each value under its column's name. */
+  @media (width < 40rem) {
+    .table-wide thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .table-wide :is(tbody, tr, td) {
+      display: block;
+    }
+    .table-wide tr {
+      padding-block: 1rem;
+    }
+    .table-wide td {
+      padding: 0;
+    }
+    .table-wide td:first-child {
+      font-size: 1.0625rem;
+      font-weight: 550;
+    }
+    .table-wide td:not(:first-child) {
+      margin-top: 0.625rem;
+    }
+    .table-wide td:not(:first-child)::before {
+      content: attr(data-column) / '';
+      display: block;
+      color: var(--text-muted);
+    }
+  }
+
+  /* The sentence a page opens with. */
+  .lead {
+    max-inline-size: 46ch;
+    font-stretch: 100%;
+    font-size: clamp(1.25rem, 1.1rem + 0.75vw, 1.75rem);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--text-muted);
+  }
+
+  /* Short facts, one ruled line each. */
+  .points {
+    border-top: 1px solid var(--border);
+    font-size: 1.125rem;
+    line-height: 1.45;
+  }
+  .points > li {
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .folds {
+    border-top: 1px solid var(--border);
+  }
+  .folds > * {
+    padding-block: 0.375rem;
+    border-bottom: 1px solid var(--border);
+  }
+  /* A list in a fold takes its outer lines from the fold. */
+  .folds .points {
+    border-top: 0;
+  }
+  .folds .points > li:last-child {
+    border-bottom: 0;
+  }
+
+  /* The next project, at the end of a project's page. */
+  .next {
+    position: relative;
+    display: grid;
+    align-items: end;
+    gap: 1.5rem clamp(2rem, 4vw, 4.5rem);
+    margin-top: var(--spacing-rhythm);
+  }
+  .next-name {
+    display: inline-block;
+    font-weight: 500;
+    font-stretch: 112%;
+    font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  @media (width >= 64rem) {
+    .next:has(.next-shot) {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+
+  /* ---- Shared parts ----------------------------------------------------------------------------- */
+
+  .site-footer {
+    position: relative;
+    background: var(--bg);
+    margin-top: var(--spacing-section);
+  }
+
+  /* C62: the portrait flips as a card. The box keeps the photo's 510/680 ratio, so the turn never
+     moves the page; both faces stay in flow-free 3D and the inactive one is aria-hidden. */
+  .portrait-card {
+    perspective: 1200px;
+  }
+  .portrait-card-inner {
+    position: relative;
+    display: block;
+    aspect-ratio: 510 / 680;
+    transform-style: preserve-3d;
+    transition: transform 700ms var(--ease-sheet);
+  }
+  .portrait-card-inner[data-flipped] {
+    transform: rotateY(180deg);
+  }
+  .portrait-face {
+    position: absolute;
+    inset: 0;
+    display: block;
+    backface-visibility: hidden;
+    border-radius: var(--radius-card);
+  }
+  .portrait-back {
+    transform: rotateY(180deg);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    overflow: clip;
+    /* Hidden until flipped, and through the turn back: WebKit's page snapshots ignore
+       backface-visibility and showed this side mirrored over the photo. */
+    visibility: hidden;
+    transition: visibility 700ms;
+  }
+  [data-flipped] > .portrait-back {
+    visibility: visible;
+  }
+  .portrait-name {
+    font-weight: 500;
+    font-stretch: 110%;
+    font-size: 1.875rem;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+  .portrait-hint {
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    inset-block-end: 0.625rem;
+    color: var(--text-muted);
+  }
+  /* On the photo the label carries its own ground, so it reads in both themes. */
+  .portrait-front .portrait-hint {
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-inner);
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  /* C54: icon strokes match the text beside them, on screen whatever the icon's size. */
+  svg.lucide {
     stroke-width: 1.5px;
   }
   svg.lucide * {
     vector-effect: non-scaling-stroke;
   }
 
-  /* C54: two icons in one place swap through blur and scale; only icons, never text. Instant under
-     reduced motion (the global rule shortens every transition). */
+  /* C54: two icons in one place swap through blur and scale; only icons, never text. */
   .icon-swap {
     display: inline-grid;
   }
@@ -801,23 +1131,8 @@
     pointer-events: none;
     animation: success-ring 600ms var(--ease-glide) forwards;
   }
-  @keyframes success-ring {
-    from {
-      scale: 0.6;
-      opacity: 0.9;
-    }
-    to {
-      scale: 1.6;
-      opacity: 0;
-    }
-  }
 
-  /* C54: a thumbnail blends into the paper (white screenshot backgrounds take its tone); the full-size
-     view is never blended, so the evidence stays exactly as captured. */
-  .evidence-thumb {
-    mix-blend-mode: var(--thumb-blend);
-  }
-
+  /* Pending placeholder for the moments a visitor actually waits (an external badge, a big image). */
   .skeleton {
     position: relative;
     overflow: hidden;
@@ -829,7 +1144,7 @@
     position: absolute;
     inset: 0;
     background: linear-gradient(
-      in oklch 90deg,
+      in oklab 90deg,
       transparent,
       color-mix(in oklch, var(--text) 9%, transparent),
       transparent
@@ -841,14 +1156,9 @@
     position: relative;
     z-index: 1;
   }
-  @keyframes skeleton-sweep {
-    to {
-      translate: 100% 0;
-    }
-  }
 
   /* Hit area: grows a small link's clickable area to at least 24 px tall (WCAG 2.5.8) without
-     changing how it looks or where it sits: links in tables, timelines and the resume. */
+     changing how it looks or where it sits: links in tables, lists and the resume. */
   .hit-area {
     position: relative;
   }
@@ -882,9 +1192,7 @@
 @media print {
   :root,
   .light,
-  .dark,
-  :root:not(.dark) .theme-flip,
-  .dark .theme-flip {
+  .dark {
     color-scheme: light;
     --bg: #ffffff;
     --surface: #ffffff;
@@ -897,15 +1205,6 @@
     --pass: #000000;
     --warn: #000000;
     --fail: #000000;
-    --shadow: none;
-    --layer-highlight: none;
-    --thumb-blend: normal;
-  }
-
-  .contact-sheet {
-    box-shadow: none;
-    clip-path: none;
-    padding-block: 0;
   }
 
   @page {
@@ -913,8 +1212,46 @@
     margin: 14mm;
   }
 
-  [data-print-hide] {
+  [data-print-hide],
+  .stage {
     display: none !important;
+  }
+
+  /* On paper home is a plain list: a small picture, a name and a line each. */
+  .hero,
+  .scene {
+    min-height: 0;
+  }
+  .hero-text {
+    position: static;
+    translate: none;
+  }
+  .scene-body,
+  .scene:nth-child(even) .scene-body {
+    display: flex;
+    flex-direction: row;
+    gap: 8mm;
+    margin: 0 0 6mm;
+    break-inside: avoid;
+  }
+  .scene-shot,
+  [data-room='open'] .scene-shot {
+    width: 60mm;
+    opacity: 1;
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card {
+    break-inside: avoid;
+  }
+
+  .portrait-card-inner {
+    transform: none;
+  }
+  .portrait-back,
+  .portrait-hint {
+    display: none;
   }
 
   /* C55 D19: on paper every disclosure is open, and its toggle is gone. */
@@ -934,28 +1271,23 @@
     background: #ffffff !important;
     color: #000000 !important;
   }
-
-  main {
-    padding: 0 !important;
+  .page,
+  .shell {
+    padding: 0;
+    max-width: none;
   }
-
-  main > div {
-    padding: 0 !important;
-    max-width: none !important;
-  }
-
   h1 {
     font-size: 24pt;
   }
-
+  h2 {
+    font-size: 15pt;
+  }
   h3 {
     font-size: 11pt;
   }
-
   a {
     color: #000000;
   }
-
   a[href^='http']::after {
     content: ' (' attr(href) ')';
     font-size: 8.5pt;
@@ -964,22 +1296,23 @@
   }
 }
 
-/* Motion: C50's one rhythm, made smoother and more obvious by C53. Everything that arrives rises
-   40 px over 700 ms on the glide, on load or as it scrolls in; list rows answer the pointer over
-   320 ms, 28 px; a page change's sheet slides up over 700 ms. Transform only, never opacity on content that
-   stays, so text contrast never drops. Screen only, and off under reduced motion. */
+/* ---- Motion ----------------------------------------------------------------------------------------
+   One idea in every place: this is a room, and things in it are lit, turned toward you or come up from
+   its floor. Text only ever moves; it never fades in, so it is on screen from the first frame and its
+   contrast never drops. The one exception is home's words while the room is open: a screen passing
+   behind them would make them unreadable, so they leave first. Screens only, off under reduced motion.
+   Without scroll timelines everything simply stands in its final place. */
+
+@keyframes word-in {
+  from {
+    transform: perspective(900px) translate3d(0, 0.6em, 0) rotateX(-55deg);
+  }
+}
 @keyframes rise {
   from {
-    translate: 0 var(--arrive-rise);
+    translate: 0 var(--rise, 40px);
   }
 }
-@keyframes letter {
-  from {
-    translate: 0 0.9em;
-    rotate: 12deg;
-  }
-}
-/* The poster's lines slide in from opposite sides, each still whole text (the page's largest paint). */
 @keyframes icon-in {
   from {
     opacity: 0;
@@ -987,48 +1320,22 @@
     scale: 0.6;
   }
 }
-@keyframes poster-left {
+@keyframes success-ring {
   from {
-    translate: -6vw 0;
+    scale: 0.6;
+    opacity: 0.9;
+  }
+  to {
+    scale: 1.6;
+    opacity: 0;
   }
 }
-@keyframes poster-right {
-  from {
-    translate: 6vw 0;
+@keyframes skeleton-sweep {
+  to {
+    translate: 100% 0;
   }
 }
 
-/* The intro exists only where it can move (C56): never under reduced motion or in print. */
-.intro {
-  display: none;
-}
-@property --intro-n {
-  syntax: '<integer>';
-  inherits: false;
-  initial-value: 0;
-}
-@counter-style intro-pad {
-  system: extends decimal;
-  pad: 3 '0';
-}
-@keyframes intro-count {
-  to {
-    --intro-n: 100;
-  }
-}
-@keyframes intro-fill {
-  from {
-    scale: 0 1;
-  }
-}
-@keyframes intro-lift {
-  to {
-    clip-path: inset(0 0 100% 0);
-    visibility: hidden;
-  }
-}
-
-/* P5: view transitions are motion too. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -1038,8 +1345,49 @@
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* Dialogs (the phone menu, evidence images) rise in from 0.95; the backdrop fades. C62: the exit
-     runs ~20% shorter than the entrance. */
+  /* A title's words come up from the floor one after another. */
+  .title-word {
+    display: inline-block;
+    transform-origin: 50% 100%;
+    animation: word-in var(--dur-arrive) var(--ease-glide) calc(min(var(--i), 6) * 70ms) backwards;
+  }
+  .hero-line {
+    --rise: 28px;
+    animation: rise var(--dur-arrive) var(--ease-glide) 240ms backwards;
+  }
+  /* What stands under a title follows it. */
+  main header > :not(:first-child, [data-still]) {
+    --rise: 28px;
+    animation: rise var(--dur-arrive) var(--ease-glide) 140ms backwards;
+  }
+
+  /* While the room is open, the name leaves before the first screen comes up behind it, and a project's
+     words arrive with the camera and leave before it does. */
+  [data-room='open'] :is(.hero-text, .scene-text) > * {
+    transition:
+      opacity 700ms var(--ease-glide),
+      translate 1000ms var(--ease-glide);
+  }
+  [data-room='open'] .hero:not([data-near]) .hero-text > * {
+    opacity: 0;
+    translate: 0 -34px;
+    transition-duration: 260ms;
+  }
+  [data-room='open'] .scene-text > :nth-child(2) {
+    transition-delay: 80ms;
+  }
+  [data-room='open'] .scene-text > :nth-child(3) {
+    transition-delay: 160ms;
+  }
+  [data-room='open'] .scene:not([data-near], :focus-within) .scene-text > * {
+    opacity: 0;
+    translate: 0 34px;
+    transition-duration: 260ms;
+    transition-delay: 0ms;
+  }
+
+  /* Dialogs (evidence images) rise in from 0.95; the backdrop fades. C62: the exit runs ~20% shorter
+     than the entrance. */
   dialog {
     transition:
       translate var(--dur-base) var(--ease-snap),
@@ -1072,7 +1420,6 @@
       opacity: 0;
     }
   }
-  /* The phone menu's links arrive in turn. */
   /* C55 D10: the phone menu grows as a circle from its Menu button (the centre set on open) and
      shrinks back into it; a transition, so a close mid-way reverses from where it is (D18). */
   dialog.site-menu,
@@ -1083,13 +1430,13 @@
   dialog.site-menu {
     clip-path: circle(var(--menu-r, 150vmax) at var(--menu-x, 100%) var(--menu-y, 0px));
     transition:
-      clip-path 480ms var(--ease-glide),
-      overlay 480ms allow-discrete,
-      display 480ms allow-discrete;
+      clip-path 560ms var(--ease-glide),
+      overlay 560ms allow-discrete,
+      display 560ms allow-discrete;
   }
   dialog.site-menu:not([open]) {
     clip-path: circle(0px at var(--menu-x, 100%) var(--menu-y, 0px));
-    transition-duration: 380ms;
+    transition-duration: 420ms;
   }
   @starting-style {
     dialog.site-menu[open] {
@@ -1098,29 +1445,17 @@
       clip-path: circle(0px at var(--menu-x, 100%) var(--menu-y, 0px));
     }
   }
-  /* Its links rise in turn, 16 px (C54), also as transitions (D18). */
+  /* Its links come up in turn, also as transitions (D18). */
   dialog.site-menu nav > ul > li {
-    transition: translate var(--dur-base) var(--ease-snap) var(--d, 0ms);
+    transition: translate 700ms var(--ease-glide) calc(sibling-index() * 40ms);
   }
   dialog.site-menu:not([open]) nav > ul > li {
-    translate: 0 16px;
+    translate: 0 28px;
   }
   @starting-style {
     dialog.site-menu[open] nav > ul > li {
-      translate: 0 16px;
+      translate: 0 28px;
     }
-  }
-  dialog.site-menu nav > ul > li:nth-child(2) {
-    --d: 30ms;
-  }
-  dialog.site-menu nav > ul > li:nth-child(3) {
-    --d: 60ms;
-  }
-  dialog.site-menu nav > ul > li:nth-child(4) {
-    --d: 90ms;
-  }
-  dialog.site-menu nav > ul > li:nth-child(n + 5) {
-    --d: 120ms;
   }
 
   /* Findings and other disclosures open and close smoothly where details content can animate. */
@@ -1131,134 +1466,11 @@
     block-size: 0;
     overflow: clip;
     transition:
-      block-size var(--dur-drop) var(--ease-snap),
-      content-visibility var(--dur-drop) allow-discrete;
+      block-size var(--dur-base) var(--ease-glide),
+      content-visibility var(--dur-base) allow-discrete;
   }
   details[open]::details-content {
     block-size: auto;
-  }
-  /* C62: the opened rows settle in turn, 30 ms apart and translate only; past the sixth they move
-     together. Transitions, so a close mid-way reverses from where it is (D18). */
-  .disclosure li {
-    transition: translate var(--dur-drop) var(--ease-snap) var(--d, 0ms);
-  }
-  .disclosure:not([open]) li {
-    translate: 0 8px;
-  }
-  .disclosure li:nth-child(2) {
-    --d: 30ms;
-  }
-  .disclosure li:nth-child(3) {
-    --d: 60ms;
-  }
-  .disclosure li:nth-child(4) {
-    --d: 90ms;
-  }
-  .disclosure li:nth-child(5) {
-    --d: 120ms;
-  }
-  .disclosure li:nth-child(n + 6) {
-    --d: 150ms;
-  }
-
-  /* Page headers rise in once, line by line, on load. No opacity: the title paints at once, so LCP
-     is unaffected and axe never scans faded text. */
-  main header > :not([data-morph-title], :has(.letter), .poster) {
-    /* Shorter than other arrivals: the whole header is in within 0.7 s (Vincent, 2026-11-22). */
-    animation: rise 450ms var(--ease-glide) var(--intro, 0s) backwards;
-  }
-  /* C53: the home poster's first line slides in from the left, the second from the right. */
-  .poster > span:not(.sr-only) {
-    animation: poster-left 900ms var(--ease-glide) var(--intro, 0s) backwards;
-  }
-  .poster > span:not(.sr-only) + span:not(.sr-only) {
-    animation-name: poster-right;
-  }
-
-  /* C52 move 2, C53: page titles arrive letter by letter, each rising 0.9 em and straightening from
-     a 12 degree lean, 45 ms apart. Transform only and nothing starts hidden, so the title still paints
-     at once (LCP) and its text is the plain heading text. */
-  /* A word never breaks between its letters while they are inline blocks; elsewhere (reduced motion,
-     print) a long word may break as usual (C54). */
-  .word {
-    white-space: nowrap;
-  }
-  .letter {
-    display: inline-block;
-    /* Each letter carries its pair's kerning (lib/kerning.ts), so it rises into its kerned place. */
-    margin-inline-end: var(--k, 0em);
-    transform-origin: 0 100%;
-    /* 25 ms apart, the stagger capped at 0.2 s, so even a long title is in within 0.7 s. */
-    animation: letter 500ms var(--ease-glide)
-      calc(var(--intro, 0s) + min(calc(var(--i) * 25ms), 200ms)) backwards;
-  }
-  main header > :nth-child(2) {
-    animation-delay: calc(var(--intro, 0s) + 40ms);
-  }
-  main header > :nth-child(3) {
-    animation-delay: calc(var(--intro, 0s) + 80ms);
-  }
-  main header > :nth-child(n + 4) {
-    animation-delay: calc(var(--intro, 0s) + 120ms);
-  }
-
-  /* C56: the first-visit intro. It counts to 100 over 0.9 s, then lifts away like the page sheet;
-     the page's own arrivals wait for it (--intro), so the title still rises in view. */
-  :root:has([data-intro]) {
-    --intro: 1.1s;
-  }
-  /* Keyboard focus is never hidden under it (SC 2.4.11): the first Tab sends it away. */
-  :root:has(:focus-visible) .intro {
-    display: none;
-  }
-  .intro {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 1.25rem;
-    background: var(--bg);
-    color: var(--text);
-    pointer-events: none;
-    animation: intro-lift 550ms var(--ease-sheet) 1000ms both;
-  }
-  .intro-mark {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-variation-settings:
-      'opsz' 96,
-      'wdth' 75;
-    font-size: clamp(5rem, 3rem + 10vw, 11rem);
-    line-height: 0.8;
-    letter-spacing: -0.01em;
-  }
-  .intro-meter {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    width: min(16rem, 60vw);
-    font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
-  }
-  .intro-line {
-    flex: 1;
-    height: 1px;
-    background: var(--accent);
-    transform-origin: left;
-    animation: intro-fill 900ms var(--ease-sheet) both;
-  }
-  .intro-count {
-    min-width: 3ch;
-    text-align: right;
-    counter-reset: intro var(--intro-n);
-    animation: intro-count 900ms var(--ease-sheet) both;
-  }
-  /* Always three digits, like the site's 01, 02 numbering: a number that gains a digit moves its
-     neighbours, and Chrome counts that as layout shift. */
-  .intro-count::after {
-    content: counter(intro, intro-pad);
   }
 
   /* C53: the cord settles from a short swing on arrival (one run, under 3 s, then still: WCAG 2.2.2),
@@ -1278,16 +1490,22 @@
       cord-swing 1.6s ease-out 280ms;
   }
 
-  /* C52 move 3: About's intro inks in word by word, muted to ink, just after the title's letters. */
-  .ink-text > span {
-    animation: ink var(--dur-base) var(--ease-snap) calc(240ms + var(--i) * 24ms) backwards;
+  /* The portrait turns a little once as it arrives, to show that it can. */
+  .portrait-card-inner {
+    animation: peek 1100ms var(--ease-sheet) 900ms;
+  }
+
+  /* Small screens in a list turn to face you. */
+  .row-shot .screen {
+    transform: rotateY(24deg);
+  }
+  .row:is(:hover, :focus-within) .row-shot .screen {
+    transform: rotateY(0deg) scale(1.06);
   }
 
   /* Feedback: anything that appears in answer to the visitor (errors, alerts, statuses) rises in. */
-  .pop-in,
   .count-roll {
-    /* Small things in answer to the visitor rise a short way. */
-    --arrive-rise: 12px;
+    --rise: 12px;
     animation: rise var(--dur-base) var(--ease-snap) backwards;
   }
   /* C55 D18: the form's messages rise in as transitions, so a quick change reverses smoothly. */
@@ -1305,116 +1523,116 @@
   }
 }
 
-/* On scroll: sections rise into place, list rows and table rows stream in. Final state without
-   support or under reduced motion. */
+/* Along the scroll. */
 @supports (animation-timeline: view()) {
   @media screen and (prefers-reduced-motion: no-preference) {
-    /* The browser never holds the reader's place by a part that is still sliding: WebKit counted the
-       slide as moved content, and a jump down the page sometimes stopped 40 px short. */
-    main :is(section, .work-row, tbody > tr, .stagger > *, .resume-list > li) {
+    /* The browser never holds the reader's place by a part that is still moving. */
+    main :is(.scene, .card, .row, .screen, .area, .email, .skill-group, .points > li, .folds > *) {
       overflow-anchor: none;
     }
-    main section {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: cover 0px cover 380px;
-    }
-    /* Scoped, not every li: one scroll timeline per list item costs blocking time. */
-    /* A fixed 160 px from the moment a row's top edge comes on screen, never a share of its own
-       height: a hovered row's hook makes it taller, and a height-based range then moved the row out
-       from under the pointer and back (C53). */
-    main :is(.work-row, tbody > tr) {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: cover 0px cover 160px;
-    }
-    /* C55 D14: a group that comes into view together arrives one after another, 40 px of scroll
-       apart (the scroll's stand-in for 40 ms), capped at six steps. */
-    main .stagger > * {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: cover 0px cover 160px;
-    }
-    main .stagger > :nth-child(2) {
-      animation-range: cover 40px cover 200px;
-    }
-    main .stagger > :nth-child(3) {
-      animation-range: cover 80px cover 240px;
-    }
-    main .stagger > :nth-child(4) {
-      animation-range: cover 120px cover 280px;
-    }
-    main .stagger > :nth-child(5) {
-      animation-range: cover 160px cover 320px;
-    }
-    main .stagger > :nth-child(6) {
-      animation-range: cover 200px cover 360px;
-    }
-    main .stagger > :nth-child(n + 7) {
-      animation-range: cover 240px cover 400px;
-    }
-    /* C52 move 11: the ending grows from a rounded card to full bleed as it scrolls in, and its arrow
-       draws itself. */
-    /* Both finish early enough that the end of the page always reaches them, even on a very tall
-       window (C54): the card inside its own entry, the arrow over a fixed 240 px of scroll (its own
-       entry is only its height, too short to see it draw). */
-    .contact-sheet {
-      animation: sheet linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-    .contact-arrow path {
-      animation: draw linear both;
-      animation-timeline: --arrow;
-      animation-range: entry 0% entry 240px;
-    }
-    [data-site-header]::after {
-      animation: header-rule linear both;
+
+    /* The still opening view: the eye walks in as the page starts to scroll. */
+    .stage-eye {
+      animation: walk-in linear both;
       animation-timeline: scroll(root);
-      animation-range: 0px 120px;
+      animation-range: 0 100svh;
     }
-    .resume-list {
-      view-timeline: --resume block;
+    .stage {
+      animation: lights-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 35svh 105svh;
     }
-    /* A registered length, not translate: /resume is a Lighthouse route, and a scroll-linked
-       translate holds a compositing layer per entry from the first frame. */
-    .resume-list > li {
-      translate: 0 var(--rise);
-      animation: rise-var linear both;
-      animation-timeline: --resume;
-      animation-range: entry 0% cover 25%;
+
+    /* A picture comes up out of the dark and turns to face you: from the left on the left, from the
+       right on the right. Every range ends at a length as well as a share of the window: on a tall one the
+       last parts of a page can't climb any higher than that. */
+    :is(.card .screen, .scene .screen, .shot-in .screen)::after {
+      animation: unlit linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover min(42%, 24rem);
+    }
+    :is(.card, .scene) .screen {
+      animation: turn-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover min(42%, 24rem);
+    }
+    :is(.card, .scene):nth-child(even) .screen {
+      --from: -26deg;
+    }
+    .card .screen {
+      transform-origin: 0 50%;
+    }
+    .card:nth-child(even) .screen {
+      transform-origin: 100% 50%;
+    }
+
+    :is(.row, .points > li, .folds > *, .skill-group) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 160%;
+    }
+    /* A fold grows when it opens. Its range must not grow with it, or the open one would slip back down. */
+    .folds > * {
+      animation-range: entry 0% entry 5.5rem;
+    }
+
+    /* Each area lights up as its line nears the middle of the window. */
+    :is(.area, .skill-group h2) {
+      animation: lit linear both;
+      animation-timeline: view();
+      animation-range: cover min(18%, 10rem) cover min(42%, 24rem);
+    }
+    .skill-group h2 {
+      animation-range: entry 0% cover min(30%, 14rem);
+    }
+
+    /* The email grows to its full size as it arrives. */
+    .email {
+      transform-origin: 0 100%;
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover min(34%, 16rem);
     }
   }
 }
-@keyframes ink {
+@keyframes walk-in {
+  to {
+    transform: translateZ(calc(var(--lens) + var(--unit) * 5)) rotateX(-5.039deg) rotateY(-5.152deg)
+      translate3d(calc(var(--unit) * -0.15), calc(var(--unit) * 1.7), calc(var(--unit) * -12.2));
+  }
+}
+@keyframes lights-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes unlit {
+  from {
+    opacity: var(--unlit);
+  }
+}
+@keyframes turn-in {
+  from {
+    transform: perspective(1400px) translate3d(0, 0, -120px) rotateY(var(--from, 26deg));
+  }
+}
+@keyframes lit {
   from {
     color: var(--text-muted);
   }
 }
-@keyframes sheet {
+@keyframes grow {
   from {
-    clip-path: inset(3rem var(--sheet-x) round var(--sheet-r));
-  }
-  to {
-    clip-path: inset(0 calc(50% - 50vw) round 0);
-  }
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-@keyframes header-rule {
-  from {
-    scale: 0 1;
+    transform: scale(0.7);
   }
 }
 @keyframes cord-settle {
   0% {
     rotate: 7deg;
   }
+  /* To the right it stays inside the window: any farther and the page would grow sideways. */
   25% {
-    rotate: -5deg;
+    rotate: -4deg;
   }
   50% {
     rotate: 3deg;
@@ -1428,11 +1646,11 @@
 }
 @keyframes cord-tug {
   30% {
-    translate: 0 2.25rem;
+    translate: 0 var(--tug, 2.25rem);
     scale: 1 1.12;
   }
   60% {
-    translate: 0 -0.25rem;
+    translate: 0 calc(var(--tug, 2.25rem) / -9);
   }
 }
 @keyframes cord-swing {
@@ -1446,53 +1664,51 @@
     rotate: 2deg;
   }
 }
-@property --rise {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-@keyframes rise-var {
-  from {
-    --rise: 40px;
-  }
-  to {
-    --rise: 0px;
+
+@keyframes peek {
+  45% {
+    rotate: y -18deg;
   }
 }
 
-/* Route change (C52 move 1): the new page slides up over the old like a sheet of paper, clipped from
-   its bottom edge, while the old page sinks 80 px under it (C53: over 700 ms, so it is seen); the new title's letters then rise in. The
-   sheet is opaque (the paper colour), so the two pages never show through each other. The top bar
-   never moves. A project's name morphs from its row into the report title (.morph) in step. */
-::view-transition-group(.page-enter) {
-  background: var(--bg);
-  animation: var(--dur-sheet) var(--ease-sheet) both vt-sheet;
+/* A page change: the lights go down on the page you leave and come up on the next one. The top bar never
+   moves. A project's picture flies from where you clicked to its place on the project's page. */
+::view-transition-old(.page-exit) {
+  animation: var(--dur-down) ease-in both lights-down;
 }
 ::view-transition-new(.page-enter) {
-  animation: var(--dur-sheet) var(--ease-sheet) both rise;
-}
-::view-transition-old(.page-exit) {
-  animation: var(--dur-sheet) var(--ease-sheet) both vt-sink;
+  animation: var(--dur-up) var(--ease-glide) 140ms both lights-up;
 }
 ::view-transition-group(.morph) {
-  animation-duration: var(--dur-sheet);
+  animation-duration: var(--dur-up);
   animation-timing-function: var(--ease-glide);
 }
-/* The edge travels one screen height, not the page's: a tall page's sheet still sweeps the whole
-   screen over the full duration instead of arriving at the end. */
-@keyframes vt-sheet {
-  from {
-    clip-path: inset(100dvh 0 0 0);
-  }
+::view-transition-image-pair(.morph) {
+  border-radius: 12px;
+  overflow: clip;
+}
+/* When a picture flies, it has the stage: the old page is gone before it is halfway, and the new page's
+   words come up as it lands. */
+:active-view-transition-type(morph, next)::view-transition-old(.page-exit) {
+  animation-duration: 150ms;
+}
+:active-view-transition-type(morph, next)::view-transition-group(.morph) {
+  animation-duration: 680ms;
+  animation-timing-function: var(--ease-sheet);
+}
+:active-view-transition-type(morph, next)::view-transition-new(.page-enter) {
+  animation-delay: 300ms;
+}
+@keyframes lights-down {
   to {
-    clip-path: inset(0);
+    opacity: 0;
+    scale: 0.985;
   }
 }
-/* The old page is a snapshot on its way out, so fading it is not the faded-text case C50 rules out. */
-@keyframes vt-sink {
-  to {
-    translate: 0 -80px;
+@keyframes lights-up {
+  from {
     opacity: 0;
+    translate: 0 48px;
   }
 }
 
@@ -1506,9 +1722,9 @@
   animation-duration: var(--dur-base);
 }
 
-/* The top bar is its own group, painted above the page groups, so a sliding page never covers it
-   (C53). It never moves, and it shows only its live copy: the old snapshot is a still copy, and the
-   cord hanging below the bar would show twice through it while it swings. */
+/* The top bar is its own group, painted above the page groups, so a page never covers it (C53). It
+   shows only its live copy: the old snapshot is a still copy, and the cord hanging below the bar would
+   show twice through it while it swings. */
 [data-site-header] {
   view-transition-name: site-header;
 }
@@ -1522,14 +1738,13 @@
 ::view-transition-new(site-header) {
   animation: none;
 }
-/* The theme flood is one snapshot of the whole screen, the bar and its cord included, so the circle
-   reaches the bar exactly when it reaches the page under it. */
+
+/* The light switch (lib/theme-switch.ts): the room's other state is revealed by a circle growing from
+   the knob, animated from script, over one snapshot of the whole screen, the bar and its cord included;
+   so the default cross-fade is switched off for that transition. */
 :active-view-transition-type(theme) [data-site-header] {
   view-transition-name: none;
 }
-
-/* Theme flood (lib/theme-switch.ts): the new theme is revealed by a growing circle animated from
-   script, so the default cross-fade is switched off for that transition. */
 :active-view-transition-type(theme)::view-transition-old(root),
 :active-view-transition-type(theme)::view-transition-new(root) {
   animation: none;
@@ -1537,11 +1752,10 @@
 }
 
 /* C58: while a transition runs, the document's scrollable overflow grows to the snapshot containing
-   block — the whole window, scrollbar included — so a classic scrollbar leaves a scrollbar-wide strip
-   of horizontal scroll for the duration, and clipping or hiding the pseudo-tree does not remove it.
-   Hiding the scrollbar for the transition makes the two widths agree instead. The body keeps its
-   pre-transition width (--vt-inline, recorded by lib/vt-gutter.ts) so neither the new snapshot nor
-   the live page rewraps while the gutter is gone. */
+   block, the whole window with its scrollbar, so a classic scrollbar leaves a scrollbar-wide strip of
+   horizontal scroll for the duration. Hiding the scrollbar for the transition makes the two widths
+   agree. The body keeps its pre-transition width (--vt-inline, recorded by lib/vt-gutter.ts) so neither
+   snapshot rewraps while the gutter is gone. */
 html:active-view-transition {
   scrollbar-width: none;
 }

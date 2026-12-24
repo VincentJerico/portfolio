@@ -6,5 +6,5 @@ export const contentType = 'image/png';
 export const alt = `About · ${profile.fullName}`;
 
 export default function Image() {
-  return renderOgImage({ kicker: 'About', title: 'About', line: profile.headline });
+  return renderOgImage({ title: 'About', line: profile.headline });
 }

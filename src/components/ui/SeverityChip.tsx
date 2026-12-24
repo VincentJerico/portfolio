@@ -16,7 +16,7 @@ export function SeverityChip({ severity, count }: { severity: Severity; count?: 
   const { tone, Icon } = STYLE[severity];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap capitalize ${tone}`}
+      className={`inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap capitalize ${tone}`}
     >
       <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       {count !== undefined && <span>{count}</span>}

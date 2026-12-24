@@ -1,5 +1,6 @@
 'use client';
 
+import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
@@ -8,13 +9,15 @@ interface FilterCard {
   /** The project's name, offered in the search's list of matches. */
   name: string;
   category: string;
-  /** Everything a visitor might type to find this project: name, hook, summary, stack. */
+  /** Everything a visitor might type to find this project: name, words, tools. */
   text: string;
-  /** The row's contents (WorkRowBody), rendered on the server. */
+  /** The card's contents (ProjectCard), rendered on the server. */
   card: ReactNode;
 }
 
 interface ProjectFilterProps {
+  /** The page's title: the search and the filters stand level with it where there is room. */
+  title: ReactNode;
   categories: { value: string; label: string }[];
   cards: FilterCard[];
 }
@@ -127,6 +130,15 @@ function useResultMotion(
 const EVENT = 'project-filter-change';
 const noop = () => () => {};
 
+// The list of matches needs room beside the results. On a phone it would cover them, and they already
+// change as you type.
+const ROOMY = '(min-width: 48rem)';
+function subscribeRoomy(onChange: () => void) {
+  const query = window.matchMedia(ROOMY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
 function subscribe(onChange: () => void) {
   window.addEventListener('popstate', onChange);
   window.addEventListener(EVENT, onChange);
@@ -141,7 +153,7 @@ function subscribe(onChange: () => void) {
  * scrolls with the page. The server renders every card (so visitors without
  * JavaScript see them all); the filter bar appears only once hydrated.
  */
-export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
+export function ProjectFilter({ title, categories, cards }: ProjectFilterProps) {
   const hydrated = useSyncExternalStore(
     noop,
     () => true,
@@ -151,6 +163,11 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
     subscribe,
     () => new URLSearchParams(window.location.search).get('category') ?? ALL,
     () => ALL,
+  );
+  const roomy = useSyncExternalStore(
+    subscribeRoomy,
+    () => window.matchMedia(ROOMY).matches,
+    () => false,
   );
   const [query, setQuery] = useState('');
   // The combobox (C55 D17): whether its list is open, and which match the arrow keys are on.
@@ -169,8 +186,14 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
 
   useResultMotion(listRef, ghostsRef, shown.map((c) => c.slug).join(' '));
 
-  const matches = terms.length > 0 ? shown.slice(0, MAX_MATCHES) : [];
-  const expanded = listOpen && matches.length > 0;
+  // A project whose own name was typed comes before one that only mentions it.
+  const named = (card: FilterCard) => terms.every((term) => card.name.toLowerCase().includes(term));
+  const matches =
+    terms.length > 0
+      ? [...shown.filter(named), ...shown.filter((card) => !named(card))].slice(0, MAX_MATCHES)
+      : [];
+  const expanded = roomy && listOpen && matches.length > 0;
+  const narrowed = terms.length > 0 || active !== ALL;
 
   function onSearchKey(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -206,14 +229,21 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
 
   return (
     <div>
-      {/* Rendered on the server too, but invisible (and so unfocusable and unannounced) until
-          hydrated: it reserves its space, so the grid never jumps (spec 12.5 CLS). */}
-      <div className={hydrated ? '' : 'invisible'}>
-        <div className="mb-8 flex flex-col gap-6">
-          <div className="relative flex max-w-md flex-col gap-1.5">
-            <label htmlFor="project-search" className="label text-ink">
+      <div className="projects-top">
+        {title}
+        {/* Rendered on the server too, but invisible (and so unfocusable and unannounced) until
+            hydrated: it reserves its space, so the grid never jumps (spec 12.5 CLS). */}
+        <div
+          className={`flex flex-wrap items-end gap-x-10 gap-y-4 lg:justify-end ${hydrated ? '' : 'invisible'}`}
+        >
+          <div className="relative flex w-full max-w-md flex-col lg:w-72">
+            <label htmlFor="project-search" className="label mb-1.5 text-ink-muted">
               Search projects
             </label>
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-3 left-0 size-5 text-ink-muted"
+            />
             <input
               id="project-search"
               type="search"
@@ -238,7 +268,7 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
               autoComplete="off"
               spellCheck={false}
               enterKeyHint="search"
-              className="block min-h-11 w-full border-0 border-b border-ink-muted bg-transparent px-0 py-2 text-lg text-ink hover:border-ink focus-visible:border-accent"
+              className="block min-h-11 w-full border-0 border-b border-ink-muted bg-transparent py-2 pr-0 pl-8 text-lg text-ink hover:border-ink"
             />
             {/* Not live: the count below already says how many match, once. */}
             <ul
@@ -247,7 +277,7 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
               aria-label="Matching projects"
               hidden={!expanded}
               // Over the page, not in its flow: typing never pushes the chips and results down.
-              className="absolute inset-x-0 top-[calc(100%-1.25rem)] z-20 border border-ink-muted bg-(--layer-2) px-3 shadow-(--layer-highlight)"
+              className="absolute inset-x-0 top-full mt-1 z-20 rounded-inner border border-ink-muted bg-surface px-3"
             >
               {matches.map((match, i) => (
                 <li
@@ -260,7 +290,7 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
                   onMouseDown={(event) => event.preventDefault()}
                   // A click from any source: a pointer, voice control or switch access.
                   onClick={() => router.push(`/projects/${match.slug}`)}
-                  className="flex min-h-11 cursor-pointer items-center text-[0.9375rem] text-ink aria-selected:text-accent aria-selected:underline"
+                  className="flex min-h-11 cursor-pointer items-center text-[0.9375rem] text-ink underline-offset-4 aria-selected:underline"
                 >
                   {match.name}
                 </li>
@@ -270,14 +300,14 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
               By name, tool or result, like Playwright or OWASP.
             </p>
           </div>
-          <div role="group" aria-label="Filter by category" className="-ml-2.5 flex flex-wrap">
+          <div role="group" aria-label="Filter by category" className="-mx-2.5 flex flex-wrap">
             {options.map(({ value, label }) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={active === value}
                 onClick={() => choose(value)}
-                className="min-h-11 min-w-11 px-2.5 first:text-left text-[0.9375rem] text-ink-muted underline-offset-4 hover:text-ink aria-pressed:text-accent aria-pressed:underline"
+                className="min-h-11 min-w-11 px-2.5 text-lg text-ink-muted underline-offset-[0.3em] hover:text-ink aria-pressed:text-ink aria-pressed:underline"
               >
                 {label}
               </button>
@@ -285,8 +315,8 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
           </div>
         </div>
       </div>
-      <p role="status" aria-live="polite" className="label mb-4 min-h-5 text-ink-muted">
-        {hydrated && (
+      <p role="status" aria-live="polite" className="label my-5 min-h-6 leading-6 text-ink-muted">
+        {hydrated && narrowed && (
           <>
             Showing {/* The count rolls up to its new value whenever the results change. */}
             <span key={shown.length} className="count-roll inline-block">
@@ -296,7 +326,10 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
           </>
         )}
       </p>
-      <div className="relative">
+      <section aria-labelledby="all-projects-heading" className="relative">
+        <h2 id="all-projects-heading" className="sr-only">
+          All projects
+        </h2>
         {/* Copies of removed cards shrink away here; React never renders into it. */}
         <div
           ref={ghostsRef}
@@ -305,14 +338,14 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
           className="pointer-events-none absolute inset-0 z-10"
         />
         {/* Always mounted, even when empty, so the last cards can still leave. */}
-        <ul ref={listRef} className="work-list">
+        <ul ref={listRef} className="cards">
           {shown.map(({ slug, card }) => (
-            <li key={slug} data-slug={slug} className="work-row">
+            <li key={slug} data-slug={slug} className="card">
               {card}
             </li>
           ))}
         </ul>
-      </div>
+      </section>
       {shown.length === 0 && (
         <div className="reveal-in border-y border-line py-6">
           <p className="text-ink">
@@ -326,7 +359,7 @@ export function ProjectFilter({ categories, cards }: ProjectFilterProps) {
               setQuery('');
               choose(ALL);
             }}
-            className="mt-2 inline-flex min-h-11 items-center text-[0.9375rem] text-accent"
+            className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4"
           >
             Show all projects
           </button>

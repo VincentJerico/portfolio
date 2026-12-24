@@ -7,7 +7,7 @@ import type { CSSProperties } from 'react';
 import { formatDay } from '@/lib/format';
 import { qualityReport } from '@/lib/quality-report';
 import { pageMetadata } from '@/lib/seo';
-import { LetterTitle } from '@/components/motion/Letters';
+import { Title } from '@/components/motion/Title';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Quality',
@@ -29,9 +29,9 @@ const GATES: { name: string; what: string; selfTest: string }[] = [
   },
   {
     name: 'Unit and content guards',
-    what: 'Every content file parses with its schema; no placeholder text, emojis, unapproved case studies or private terms reach the site.',
+    what: 'Every content file parses with its schema; no placeholder text, emojis or private terms reach the site.',
     selfTest:
-      'A planted fixture with a placeholder marker, emojis and an unapproved case study must be caught by each guard.',
+      'A planted fixture with a placeholder marker and emojis must be caught by each guard.',
   },
   {
     name: 'End-to-end and accessibility',
@@ -46,7 +46,7 @@ const GATES: { name: string; what: string; selfTest: string }[] = [
   },
   {
     name: 'Lighthouse',
-    what: 'Mobile, median of five runs on five routes: performance at least 94, accessibility 100, best practices at least 95, SEO 100, LCP within 2 s, CLS within 0.05, blocking time within 300 ms, JavaScript on the overview within 180 KB. Each preview and production deployment is measured again with the same budgets, except performance at least 93, because the CI runner measures page startup slower against the live host than against a local server for the same build.',
+    what: 'Mobile, median of five runs on five routes: performance at least 94, accessibility 100, best practices at least 95, SEO 100, LCP within 2 s, CLS within 0.05, blocking time within 300 ms, JavaScript on the home page within 180 KB. Each preview and production deployment is measured again with the same budgets, except performance at least 93, because the CI runner measures page startup slower against the live host than against a local server for the same build.',
     selfTest: 'Budgets are assertions: CI fails the moment a route goes over.',
   },
   {
@@ -76,12 +76,10 @@ export default function QualityPage() {
   const real = !report.sample;
 
   return (
-    <div className="flex flex-col gap-rhythm">
+    <div className="page">
       <header className="flex flex-col gap-6">
-        <LetterTitle text="Quality" />
-        <p className="measure text-lg text-ink-muted">
-          Every push to this site runs the gates below.
-        </p>
+        <Title text="Quality" />
+        <p className="lead">Every push to this site runs the gates below.</p>
       </header>
 
       <Section id="latest-run" title="Latest run">

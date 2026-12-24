@@ -1,137 +1,115 @@
-import { expect, test, type Page } from '../helpers/test';
+import { expect, test } from '../helpers/test';
+import { withoutRoom } from '../helpers/room';
 
-// C55, Vincent's second list (2026-11-22): type details.
-
-/** Each letter's left edge, relative to the first, in the title and in a kerned copy of its text. */
-async function letterOffsets(page: Page) {
-  return page.locator('main header h1').evaluate((h1) => {
-    const letters = [...h1.querySelectorAll<HTMLElement>('.letter')];
-    const first = letters[0]!.getBoundingClientRect().left;
-    const split = letters.map((el) => el.getBoundingClientRect().left - first);
-    const style = getComputedStyle(h1);
-    const copy = document.createElement('span');
-    for (const prop of [
-      'font-family',
-      'font-weight',
-      'font-size',
-      'font-variation-settings',
-      'letter-spacing',
-      'font-kerning',
-    ])
-      copy.style.setProperty(prop, style.getPropertyValue(prop));
-    copy.style.cssText += ';position:absolute;white-space:nowrap;top:0;left:0';
-    document.body.append(copy);
-    const text = h1.textContent ?? '';
-    const width = (t: string) => {
-      copy.textContent = t;
-      return copy.getBoundingClientRect().width;
-    };
-    // Letter i is the i-th non-space character; in kerned text it starts where the text up to and
-    // including it ends, less its own advance (widths are fractional; text-range rects are not).
-    const index = [...text].flatMap((char, i) => (char.trim() ? [i] : []));
-    const kerned = index.map((i) => width(text.slice(0, i + 1)) - width(text[i]!));
-    kerned.forEach((_, i, all) => (all[i] = kerned[i]! - kerned[0]!));
-    copy.remove();
-    return { split, kerned };
-  });
-}
+// One scale for everything (C65), and the type details of Vincent's second list (C55).
 
 test.describe('type', () => {
   test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
 
-  for (const path of ['/projects', '/work', '/quality']) {
-    test(`D1: a title's rising letters land on their kerned places (${path})`, async ({ page }) => {
-      await page.goto(path);
-      await page.evaluate(() => document.fonts.ready);
-      // Wait until the arrival has finished.
-      await expect
-        .poll(() =>
-          page
-            .locator('main header h1')
-            .evaluate((el) =>
-              el.getAnimations({ subtree: true }).every((a) => a.playState === 'finished'),
-            ),
-        )
-        .toBe(true);
-      await expect(page.locator('main header h1')).toHaveCSS('font-kerning', 'normal');
-      const { split, kerned } = await letterOffsets(page);
-      split.forEach((x, i) =>
-        expect(
-          Math.abs(x - kerned[i]!),
-          `letter ${i}: ${split.map((v) => v.toFixed(2))} vs ${kerned.map((v) => v.toFixed(2))}`,
-        ).toBeLessThan(0.75),
-      );
-    });
-  }
-
-  test('D3: numbers that change or line up use tabular figures', async ({ page }) => {
-    for (const [path, selector] of [
-      ['/quality', 'main table td'],
-      ['/projects/accessibility-testing', 'main dl dd'],
-    ] as const) {
-      await page.goto(path);
-      await expect(page.locator(selector).first(), `${path} ${selector}`).toHaveCSS(
-        'font-variant-numeric',
-        /tabular-nums/,
-      );
-    }
+  test.beforeEach(async ({ page }) => {
+    await withoutRoom(page);
   });
 
-  // One tracking and leading scale: [selector, letter spacing in em, line height as a ratio].
-  const scale: [string, string, number, number | null][] = [
-    ['/about', 'main header h1', -0.02, 0.9],
-    ['/about', 'main h2', -0.02, 1.05],
-    ['/', '.poster', -0.01, 0.8],
-    ['/', '.work-row-name', -0.02, 1.05],
-    ['/', '.contact-email', -0.02, null],
-    ['/resume', 'main h3', 0, 1.3],
-    ['/about', 'main .label', 0, 1.4],
-    ['/quality', 'main p.text-lg', 0, 1.45],
+  // [page, selector, letter spacing in em, line height as a ratio, width in percent].
+  const scale: [string, string, number, number, number][] = [
+    ['/', 'main h1', -0.035, 0.98, 112],
+    ['/about', 'main h1', -0.035, 0.98, 112],
+    ['/about', 'main h2', -0.03, 1.04, 110],
+    ['/about', 'main h3', 0, 1.3, 100],
+    ['/', '.scene-name', -0.03, 1.02, 110],
+    ['/', '.row-name', -0.02, 1.12, 108],
+    ['/projects', '.card:has(.screen) .card-name', -0.025, 1.08, 110],
+    ['/projects/accessibility-testing', '.next-name', -0.035, 1.02, 112],
+    ['/work', '.areas', -0.035, 1.04, 110],
+    ['/contact', '.email', -0.035, 1.04, 112],
+    ['/work', 'main p.lead', -0.01, 1.35, 100],
+    ['/about', 'main .label', 0, 1.4, 100],
+    ['/', 'main p.text-lg', 0, 1.45, 100],
+    ['/projects', '.card-line', 0, 1.55, 100],
   ];
-  for (const [path, selector, track, lead] of scale) {
-    test(`D5/D9: ${selector} on ${path} follows the scale`, async ({ page }) => {
+  for (const [path, selector, track, lead, width] of scale) {
+    test(`${selector} on ${path} follows the scale`, async ({ page }) => {
       await page.goto(path);
-      const measured = await page
-        .locator(selector)
-        .first()
-        .evaluate((el) => {
-          const st = getComputedStyle(el);
-          const size = parseFloat(st.fontSize);
-          // "normal" letter spacing parses to NaN, which is 0.
-          return {
-            track: (parseFloat(st.letterSpacing) || 0) / size,
-            lead: parseFloat(st.lineHeight) / size,
-          };
+      const all = await page.locator(selector).evaluateAll((els) =>
+        els
+          .filter((el) => !el.classList.contains('sr-only'))
+          .map((el) => {
+            const st = getComputedStyle(el);
+            const size = parseFloat(st.fontSize);
+            // "normal" letter spacing parses to NaN, which is 0.
+            return {
+              track: (parseFloat(st.letterSpacing) || 0) / size,
+              lead: parseFloat(st.lineHeight) / size,
+              width: parseFloat(st.fontStretch),
+            };
+          }),
+      );
+      expect(all.length).toBeGreaterThan(0);
+      for (const measured of all)
+        expect(measured).toEqual({
+          track: expect.closeTo(track, 3),
+          lead: expect.closeTo(lead, 2),
+          width: expect.closeTo(width, 1),
         });
-      expect(measured).toEqual({
-        track: expect.closeTo(track, 3),
-        lead: lead === null ? expect.anything() : expect.closeTo(lead, 2),
-      });
     });
   }
 
-  test('D7: inline mono takes the text size and matches its x-height', async ({ page }) => {
+  test('D1: titles are kerned', async ({ page }) => {
+    await page.goto('/projects');
+    await expect(page.locator('main h1')).toHaveCSS('font-kerning', 'normal');
+  });
+
+  test('D2: labels centre on their cap height where the browser can', async ({ page }) => {
+    await page.goto('/contact');
+    await expect(page.getByRole('button', { name: 'Copy email' })).toHaveCSS(
+      'text-box-trim',
+      'trim-both',
+    );
+  });
+
+  test('D3: numbers that line up in a table use tabular figures', async ({ page }) => {
+    await page.goto('/quality');
+    await expect(page.locator('main table td').first()).toHaveCSS(
+      'font-variant-numeric',
+      /tabular-nums/,
+    );
+  });
+
+  test('D7: inline code has the size and the x-height of the text around it', async ({ page }) => {
     await page.goto('/projects/accessibility-testing');
-    const code = page.locator('main p code').first();
-    const [own, parent, adjust] = await code.evaluate((el) => [
-      getComputedStyle(el).fontSize,
-      getComputedStyle(el.parentElement!).fontSize,
-      getComputedStyle(el).fontSizeAdjust,
-    ]);
-    expect(own).toBe(parent);
-    expect(adjust).toMatch(/0\.52/);
+    const codes = await page.locator('main :is(li, dd, summary span) > code').evaluateAll((els) => {
+      const xHeight = (parent: Element) => {
+        const probe = document.createElement('span');
+        probe.style.cssText = 'position:absolute;width:1px;height:100ex';
+        parent.append(probe);
+        const { height } = probe.getBoundingClientRect();
+        probe.remove();
+        return height;
+      };
+      return els
+        .filter((code) => code.checkVisibility() && !code.classList.contains('text-sm'))
+        .map((code) => ({
+          text: code.textContent,
+          size: getComputedStyle(code).fontSize === getComputedStyle(code.parentElement!).fontSize,
+          x: xHeight(code) / xHeight(code.parentElement!),
+        }));
+    });
+    expect(codes.length).toBeGreaterThan(0);
+    expect(codes.filter(({ size, x }) => !size || Math.abs(x - 1) > 0.03)).toEqual([]);
   });
 
   test('D12: headings balance their lines and paragraphs avoid a lone last word', async ({
     page,
   }) => {
     await page.goto('/about');
-    for (const selector of ['main header h1', 'main h2'])
+    for (const selector of ['main h1', 'main h2', 'main h3'])
       await expect(page.locator(selector).first()).toHaveCSS('text-wrap-style', 'balance');
     await expect(page.locator('main p').first()).toHaveCSS('text-wrap-style', 'pretty');
   });
 
   for (const path of [
+    '/',
+    '/work',
     '/about',
     '/resume',
     '/contact',

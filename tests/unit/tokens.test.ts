@@ -11,13 +11,21 @@ describe('tokens.css', () => {
     expect(Object.keys(themes[theme]).sort()).toEqual([...TOKEN_NAMES].sort());
   });
 
-  const sameAs = (value: string | undefined, hex: string) =>
-    toRgb(value!).every((v, i) => Math.abs(v - toRgb(hex)[i]!) <= 1 / 255);
+  // C65: the room starts with its lights off for everyone, also without JavaScript.
+  it('makes dark the default, and light the class the switch adds', () => {
+    expect(css).toMatch(/(?:^|\n):root,\n\.dark\s*\{[^}]*color-scheme:\s*dark;/);
+    expect(css).toMatch(/(?:^|\n)\.light\s*\{[^}]*color-scheme:\s*light;/);
+    expect(relativeLuminance(themes.dark.bg!)).toBeLessThan(relativeLuminance(themes.dark.text!));
+    expect(relativeLuminance(themes.light.bg!)).toBeGreaterThan(
+      relativeLuminance(themes.light.text!),
+    );
+  });
 
-  // C51: the poster is designed paper-first, so visitors without JavaScript get the paper theme.
-  it('makes paper the no-JS default (C51)', () => {
-    expect(css).toMatch(/:root[^{]*\{[^}]*color-scheme:\s*light/);
-    expect(sameAs(themes.light.bg, '#efe9de')).toBe(true);
+  it('has two token blocks and no other theme', () => {
+    const selectors = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{/g)].map((m) =>
+      m[1]!.trim(),
+    );
+    expect(selectors).toEqual([':root,\n.dark', '.light']);
   });
 
   // C54: every colour token is written in OKLCH.
@@ -44,14 +52,10 @@ describe('tokens.css', () => {
     expect(Number(alpha)).toBeLessThanOrEqual(0.25);
   });
 
-  // C52: the home ending (.theme-flip) is set in the other theme's tokens, already checked for contrast.
-  it('sets .theme-flip in the opposite theme', () => {
-    expect(css).toMatch(/(?:^|\n):root,\n\.light,\n\.dark \.theme-flip\s*\{/);
-    expect(css).toMatch(/(?:^|\n)\.dark,\n:root:not\(\.dark\) \.theme-flip\s*\{/);
-  });
-
-  it('keeps the dark theme a deep slate rather than near-black (C48)', () => {
-    expect(sameAs(themes.dark.bg, '#151c26')).toBe(true);
+  // C65: the only colour in the room comes from the pictures, so links are ink.
+  it.each(['dark', 'light'] as const)('%s theme has no accent colour', (theme) => {
+    expect(themes[theme].accent).toBe(themes[theme].text);
+    expect(themes[theme]['focus-ring']).toBe(themes[theme].text);
   });
 
   // Vincent (C48): no surface or text should read as white or black, not just avoid #fff and #000.
@@ -81,14 +85,22 @@ describe.each(['dark', 'light'] as const)('%s theme contrast', (theme) => {
   });
 });
 
-// C54: every gradient and colour mix in the stylesheet interpolates in OKLCH.
+// C54: every gradient and colour mix in the stylesheet interpolates in OKLCH. A fade to transparent goes
+// through OKLab instead, the same space without a hue: Chrome 159 turned the page's colour towards red on
+// the way, a brown band behind the top bar.
 describe('globals.css', () => {
   const globals = readFileSync(new URL('../../src/app/globals.css', import.meta.url), 'utf8');
   it('mixes and blends colours in OKLCH', () => {
     const calls = [...globals.matchAll(/(color-mix|linear-gradient|radial-gradient)\(([^;]*)/g)];
     expect(calls.length).toBeGreaterThan(0);
     const notOklch = calls.map((m) => m[0]).filter((call) => !/\bin oklch\b/.test(call));
-    expect(notOklch).toEqual([]);
+    expect(notOklch.filter((call) => !/\bin oklab\b/.test(call))).toEqual([]);
+  });
+  it('fades to transparent without a hue', () => {
+    const gradients = [...globals.matchAll(/linear-gradient\(([^;]*)/g)].map((m) => m[0]);
+    const fades = gradients.filter((call) => /\btransparent\b/.test(call));
+    expect(fades.length).toBeGreaterThan(0);
+    expect(fades.filter((call) => !/-gradient\(\s*in oklab\b/.test(call))).toEqual([]);
   });
 });
 
@@ -101,38 +113,22 @@ describe('viewport units', () => {
   });
 });
 
-// C54 T10, review focus 1: the grain sits over the text, blended multiply on paper and screen on
-// slate. Even if every grain pixel were pure black on paper (or pure white on slate), at the grain's
-// opacity every text pair keeps its contrast.
-describe.each(['dark', 'light'] as const)('%s theme under the grain', (theme) => {
-  const block =
-    theme === 'light'
-      ? ':root,\n.light,\n.dark .theme-flip'
-      : '.dark,\n:root:not(.dark) .theme-flip';
-  const body = css.slice(css.indexOf(block));
-  const grain = Number(/--grain:\s*([\d.]+)/.exec(body)![1]);
-  const toHex = (rgb: number[]) =>
-    `#${rgb
-      .map((c) =>
-        Math.round(Math.min(1, Math.max(0, c)) * 255)
-          .toString(16)
-          .padStart(2, '0'),
-      )
-      .join('')}`;
-  const worstBackground = (value: string) => {
-    const rgb = toRgb(value);
-    return toHex(
-      theme === 'light' ? rgb.map((c) => c * (1 - grain)) : rgb.map((c) => c + grain * (1 - c)),
-    );
-  };
-  it.each(TOKEN_PAIRS.filter((pair) => pair.min === 4.5 && pair.fg !== 'bg'))(
-    '$fg on $bg stays >= $min',
-    ({ fg, bg, min }) => {
-      const ratio = contrastRatio(themes[theme][fg]!, worstBackground(themes[theme][bg]!));
-      expect(
-        ratio,
-        `${theme}: ${fg} on grained ${bg} is ${ratio.toFixed(2)}:1`,
-      ).toBeGreaterThanOrEqual(min);
-    },
+// The drawn room fades in over the page, so its walls are the page's two backgrounds. The shader works
+// on squared colours; the numbers may be two steps off (of 255), which nobody can see.
+describe('the room', () => {
+  const engine = readFileSync(
+    new URL('../../src/components/room/engine.ts', import.meta.url),
+    'utf8',
   );
+  it.each([
+    ['NIGHT', 'dark'],
+    ['DAY', 'light'],
+  ] as const)('%s is the background of the %s theme', (name, theme) => {
+    const numbers = new RegExp(`const ${name}: Vec3 = \\[([^\\]]+)\\]`).exec(engine)?.[1];
+    const wall = numbers?.split(',').map((n) => Math.sqrt(Number(n))) ?? [];
+    expect(wall).toHaveLength(3);
+    toRgb(themes[theme].bg!).forEach((channel, i) =>
+      expect(Math.abs(channel - wall[i]!)).toBeLessThanOrEqual(2 / 255),
+    );
+  });
 });

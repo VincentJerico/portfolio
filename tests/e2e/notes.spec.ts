@@ -1,7 +1,8 @@
 import { expect, test } from '../helpers/test';
 import { formatDay } from '../../src/lib/format';
-import { expectNoViolations } from '../helpers/a11y';
+import { expectNoViolations, expectTheme } from '../helpers/a11y';
 import { waitForHydration } from '../helpers/hydration';
+import { startInTheme } from '../helpers/theme';
 import { visibleNotes } from '../../src/content/notes';
 
 // The test build (E2E_SELFTEST=1) shows the selftest note; a production build shows no notes at all.
@@ -15,8 +16,8 @@ test('the notes index lists the selftest note and the footer links to Notes', as
     'href',
     `/notes/${note!.slug}`,
   );
-  // A row is a name and one short line (C64): for a note, its date.
-  await expect(page.locator('.work-row-line').first()).toHaveText(formatDay(note!.date));
+  // A row is a name and one short line: for a note, its date.
+  await expect(page.locator('.row-line').first()).toHaveText(formatDay(note!.date));
   await expect(
     page.locator('[data-site-footer]').getByRole('link', { name: 'Notes', exact: true }),
   ).toBeVisible();
@@ -49,13 +50,15 @@ test('a note has no horizontal overflow at 320 px', async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-for (const scheme of ['light', 'dark'] as const) {
-  test.describe(`${scheme} theme`, () => {
-    test.use({ colorScheme: scheme });
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(`${theme} theme`, () => {
+    test.beforeEach(({ page }) => startInTheme(page, theme));
+
     for (const route of ['/notes', `/notes/${note!.slug}`]) {
       test(`${route} has no WCAG violations`, async ({ page }, testInfo) => {
         await page.goto(route);
         await waitForHydration(page);
+        await expectTheme(page, theme);
         await expectNoViolations(page, testInfo);
       });
     }

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { WorkList, type WorkItem } from '@/components/content/WorkList';
+import { Rows } from '@/components/content/Rows';
 import { visibleNotes } from '@/content/notes';
 import { formatDay } from '@/lib/format';
 import { pageMetadata } from '@/lib/seo';
-import { LetterTitle } from '@/components/motion/Letters';
+import { Title } from '@/components/motion/Title';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Notes',
@@ -18,13 +18,13 @@ export default function NotesPage() {
   if (notes.length === 0) notFound();
 
   return (
-    <div className="flex flex-col gap-rhythm">
-      <header className="flex flex-col gap-6">
-        <LetterTitle text="Notes" />
+    <div className="page">
+      <header>
+        <Title text="Notes" />
       </header>
-      <WorkList
+      <Rows
         headingLevel="h2"
-        items={notes.map((note): WorkItem => ({
+        items={notes.map((note) => ({
           href: `/notes/${note.slug}`,
           name: note.title,
           line: formatDay(note.date),

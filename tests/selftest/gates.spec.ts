@@ -12,6 +12,27 @@ test('the axe gate fails on a planted contrast defect', async ({ page }, testInf
   await expect(expectNoViolations(page, testInfo)).rejects.toThrow(/color-contrast/);
 });
 
+test('the contrast gate measures what axe skips: dark words over a dark picture', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/selftest');
+  await waitForHydration(page);
+  await page.evaluate(() => {
+    const main = document.querySelector('main')!;
+    main.innerHTML = '<h1>Gate self-test</h1><p id="over-picture">Planted words over a picture</p>';
+    const canvas = document.createElement('canvas');
+    const paint = canvas.getContext('2d')!;
+    paint.fillStyle = '#202020';
+    paint.fillRect(0, 0, canvas.width, canvas.height);
+    const words = main.querySelector<HTMLElement>('#over-picture')!;
+    words.style.color = '#303030';
+    words.style.backgroundImage = `url(${canvas.toDataURL()})`;
+  });
+  await expect(expectNoViolations(page, testInfo)).rejects.toThrow(
+    /contrast measured at 1\.\d+:1, needs 4\.5:1: #over-picture/,
+  );
+});
+
 test('the focus-obscured guard catches the planted focus-trap bug', async ({
   page,
   browserName,

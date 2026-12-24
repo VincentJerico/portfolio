@@ -31,24 +31,21 @@ test('a deep link to a ticket opens it and brings it into view', async ({ page }
   await expect(ticket).toBeInViewport();
 });
 
-test('following a findings-table ID opens that ticket', async ({ page }) => {
-  await page.goto('/projects/accessibility-testing');
-  // The table is the overview, folded until asked for (C55 D19).
-  await page.getByText('All findings as a table').click();
-  await page
-    .getByRole('region', { name: 'Findings index' })
-    .getByRole('link', { name: 'F-3' })
-    .click();
+test('an address that changes to another ticket opens that one too', async ({ page }) => {
+  await page.goto('/projects/accessibility-testing#ticket-F-7');
+  await expect(page.locator('#ticket-F-7')).toHaveAttribute('open', '');
+  await page.evaluate(() => {
+    window.location.hash = '#ticket-F-3';
+  });
   await expect(page.locator('#ticket-F-3')).toHaveAttribute('open', '');
+  await expect(page.locator('#ticket-F-3')).toBeInViewport();
 });
 
-test('a severity count in the run summary opens every ticket of that severity', async ({
-  page,
-}) => {
+test('a severity count in the facts opens every ticket of that severity', async ({ page }) => {
   await page.goto('/projects/accessibility-testing');
   const serious = a11y.findings.filter((f) => f.severity === 'serious');
   await page
-    .getByRole('region', { name: /^Summary/ })
+    .getByRole('region', { name: 'Facts' })
     .getByRole('link', { name: /serious/i })
     .click();
   await expect(page.locator('[data-ticket-severity="serious"][open]')).toHaveCount(serious.length);

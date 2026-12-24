@@ -9,7 +9,7 @@ Updated: 2026-10-24 (revision 2)
 | CV, two versions (QA and IT/cloud/cyber) | Used as a data source in `01-PORTFOLIO-DATA.md`; not served on the site (contains phone number) |
 | Job title and start date: Software QA/QC Engineer, 2026-09-03 | Data file Sections 1 and 4 |
 | Graduation: August 2026 | Data file Section 7 |
-| LegataLink live link and home page screenshot | Data file 3.8; image at `assets-inbox/legatalink/home-hero.png` |
+| LegataLink live link and home page screenshot | Data file 3.11; image at `assets-inbox/legatalink/home-hero.png` |
 | OK on the 5 planted Bug Hunt bugs | Spec 4.4 C |
 | Photo | Cropped to `assets-inbox/profile/vincent-portrait.jpg` (phone and case photos removed, flipped, metadata stripped) |
 | Client work: publish anonymously | Data file Section 5 |
