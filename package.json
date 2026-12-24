@@ -57,7 +57,7 @@
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
     "typescript": "^6",
-    "vercel": "^65.10.0",
+    "vercel": "^69.6.0",
     "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.14.0",
