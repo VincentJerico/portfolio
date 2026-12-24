@@ -1,15 +1,9 @@
 import type { Finding, ProjectCategory, Severity } from '@/content/schema';
 
-// Visible wording from docs/01-PORTFOLIO-DATA.md Section 3 (decision C4).
 const CATEGORY_LABELS: Record<ProjectCategory, string> = {
-  accessibility: 'Accessibility',
-  security: 'Security',
-  performance: 'Performance',
-  api: 'API / Contract',
-  'ui-automation': 'UI Automation / Framework',
-  'full-stack-testing': 'Full-stack testing',
-  hub: 'Portfolio hub',
-  capstone: 'Capstone',
+  app: 'Apps',
+  testing: 'Testing',
+  automation: 'Automation',
 };
 
 export function categoryLabel(category: ProjectCategory): string {

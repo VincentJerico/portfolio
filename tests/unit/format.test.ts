@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Finding, Project } from '@/content/schema';
+import { ProjectCategory, type Finding, type Project } from '@/content/schema';
 import {
   formatCertDate,
   formatDay,
@@ -36,6 +36,7 @@ describe('dates', () => {
     expect(formatProjectPeriod(p({ startDate: '2026-10-24', endDate: '2026-10-24' }))).toBe(
       '24 Oct 2026',
     );
+    expect(formatProjectPeriod(p({ startDate: '2026-12-24' }))).toBe('24 Dec 2026');
     expect(formatProjectPeriod(p({ year: '2026' }))).toBe('2026');
     expect(formatProjectPeriod(p({}))).toBeUndefined();
   });
@@ -57,8 +58,7 @@ describe('splitInlineCode', () => {
 
 describe('labels', () => {
   it('uses the data-file category wording', () => {
-    expect(categoryLabel('api')).toBe('API / Contract');
-    expect(categoryLabel('hub')).toBe('Portfolio hub');
+    expect(ProjectCategory.options.map(categoryLabel)).toEqual(['Apps', 'Testing', 'Automation']);
   });
 
   it('counts severities in order and omits zeros', () => {

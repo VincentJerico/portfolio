@@ -1,46 +1,44 @@
 import type { Metadata } from 'next';
+import { ProjectCard } from '@/components/content/ProjectCard';
 import { ProjectFilter } from '@/components/content/ProjectFilter';
-import { WorkRowBody } from '@/components/content/WorkList';
+import { Lean } from '@/components/motion/Lean';
+import { Title } from '@/components/motion/Title';
 import { profile } from '@/content';
-import { projectsInOrder } from '@/lib/content';
-import { categoryLabel } from '@/lib/labels';
+import { projectCategories, projectsInOrder } from '@/lib/content';
 import { pageMetadata } from '@/lib/seo';
-import { projectItem } from '@/lib/work-items';
-import { LetterTitle } from '@/components/motion/Letters';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Projects',
-  description: profile.tagline,
+  description: `Projects by ${profile.fullName}: what each one is, what was built and how it was tested.`,
   path: '/projects',
 });
 
 export default function ProjectsPage() {
-  const projects = projectsInOrder();
-  const categories = [...new Set(projects.map((p) => p.category))].map((value) => ({
-    value,
-    label: categoryLabel(value),
-  }));
-
   return (
-    <div className="flex flex-col gap-rhythm">
-      <header>
-        <LetterTitle text="Projects" />
-      </header>
-      <section aria-labelledby="all-projects-heading">
-        <h2 id="all-projects-heading" className="sr-only">
-          All projects
-        </h2>
-        <ProjectFilter
-          categories={categories}
-          cards={projects.map((project) => ({
-            slug: project.slug,
-            name: project.name,
-            category: project.category,
-            text: [project.name, project.hook, project.summary, ...project.stack].join(' '),
-            card: <WorkRowBody item={projectItem(project)} />,
-          }))}
-        />
-      </section>
+    <div className="page">
+      <ProjectFilter
+        title={
+          <header>
+            <Title text="Projects" />
+          </header>
+        }
+        categories={projectCategories()}
+        cards={projectsInOrder().map((project, i) => ({
+          slug: project.slug,
+          name: project.name,
+          category: project.category,
+          text: [
+            project.name,
+            project.line,
+            project.summary,
+            ...project.built,
+            ...project.tested,
+            ...project.stack,
+          ].join(' '),
+          card: <ProjectCard project={project} first={i === 0} />,
+        }))}
+      />
+      <Lean />
     </div>
   );
 }

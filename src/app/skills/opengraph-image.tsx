@@ -7,8 +7,7 @@ export const alt = `Skills · ${profile.fullName}`;
 
 export default function Image() {
   return renderOgImage({
-    kicker: 'Skills',
     title: 'Skills',
-    line: 'Testing skills, each linked to the repo or work that proves it.',
+    line: 'Testing skills, each linked to the project or work that proves it.',
   });
 }

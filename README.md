@@ -17,8 +17,6 @@
   </picture>
 </p>
 
-<p align="center"><sub>Every build leaves evidence. I read it end to end.</sub></p>
-
 This is the site I use to show my QA work, so I test it the way I'd test a product:
 
 - **Every pull request and push runs the gates:** lint, types, unit tests, a build, Playwright in three
@@ -26,6 +24,10 @@ This is the site I use to show my QA work, so I test it the way I'd test a produ
 - **The gates are tested too.** Self-tests plant defects and check that the gates catch them.
 - **The results are public.** The [quality page](https://vincentjerico.vercel.app/quality) shows the
   gates, how each one proves itself, and the latest CI run.
+
+The home page is a dark 3D room where each project hangs as a lit screen. It is WebGL written for this site, and
+the same pictures and text are a plain page wherever it can't or shouldn't run. `DESIGN.md` describes the look
+and `PRODUCT.md` says who it is for.
 
 The projects it describes are on [my GitHub profile](https://github.com/VincentJerico). The working
 rules for this repo are in `AGENTS.md`, and the spec is `docs/03-MASTER-PROMPT.md` as amended by
@@ -92,10 +94,10 @@ page keeps its email and social links.
 
 ```text
 src/app         routes (home, projects, work, about, skills, notes, quality, resume, contact)
-src/components  content, layout, motion and UI components
+src/components  content, layout, motion, room (the 3D home page) and UI components
 src/content     the portfolio data and its schemas
-src/lib         helpers (content queries, formatting, SEO, motion text, theme switch)
-src/styles      design tokens (paper and slate themes)
+src/lib         helpers (content queries, formatting, SEO, room camera, theme switch)
+src/styles      design tokens (night and day themes)
 tests           unit, e2e, a11y, security, smoke and self-test suites
 scripts         CV, quality report, content and contrast reports, Vercel deploy
 tools           README badge generator (GitHub's light and dark inks)

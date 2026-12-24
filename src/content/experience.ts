@@ -10,10 +10,10 @@ export const experience: z.input<typeof Experience>[] = [
     title: 'Software QA/QC Engineer',
     start: '2026-09-03',
     kind: 'job',
+    lead: 'I do all the testing.',
     bullets: [
       'Test client business platforms before they ship: functional and black-box QA, data-layer checks, UAT with clients, end-to-end testing, defect reporting and re-testing, UI/UX review',
     ],
-    hasCaseStudies: true,
     status: 'verified',
   },
   {

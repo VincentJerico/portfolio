@@ -1,6 +1,6 @@
 {
   "https://github.com/VincentJerico/accessibility-testing/blob/main/docs/FINDINGS.md": {
-    "commit": "2b5bf9ed8b5784e89ec194b55607391a8536e48b",
+    "commit": "0a9224d243a38f3988dec6d983123ff381bb3afe",
     "anchors": [
       "accessibility-audit--saucedemo-wcag-22-aa",
       "summary",
@@ -18,7 +18,7 @@
     ]
   },
   "https://github.com/VincentJerico/security-testing/blob/main/docs/FINDINGS.md": {
-    "commit": "c6c0c994d4babeb3d8aafe076ca5bb7cc9a1529a",
+    "commit": "2f26d7fc39cde40ee743d8249ee7ffe9a042d1cd",
     "anchors": [
       "security-findings-owasp-juice-shop-local",
       "summary",
@@ -38,7 +38,7 @@
     ]
   },
   "https://github.com/VincentJerico/performance-testing/blob/main/docs/FINDINGS.md": {
-    "commit": "23e44edb1e1a1581d5e738b1d2e0f19702c68892",
+    "commit": "916304798eb3bf0f2d602e67b970e19215487f3e",
     "anchors": [
       "findings",
       "perf-001-login-traffic-stalls-every-other-request",
@@ -46,13 +46,16 @@
       "why",
       "why-it-matters",
       "recommendation",
+      "fix-and-re-test",
+      "gated-nightly",
       "perf-002-the-task-list-has-no-pagination",
       "obs-001-task-crud-is-fast-capacity-depends-on-the-traffic-mix",
-      "obs-002-server-memory-during-the-soak-test"
+      "obs-002-server-memory-during-the-soak-test",
+      "obs-003-at-60-loginss-the-fixed-build-runs-out-of-cpu-on-a-ci-runner"
     ]
   },
   "https://github.com/VincentJerico/taskflow-under-test/blob/main/docs/BUGS-FOUND.md": {
-    "commit": "8b0d564ca225877e7d0b05d11f7305da975d9bc3",
+    "commit": "11c9bc95e1873156ea13c911923b3116ec7e8a5e",
     "anchors": [
       "bugs-found--seed--catch-exercise",
       "bug-1--missing-title-validation",
@@ -60,6 +63,7 @@
       "bug-3--wrong-status-code-on-create",
       "bug-4--weak-due-date-validation",
       "found-by-audit--stored-xss-in-task-titles",
+      "found-by-performance-testing--password-hashing-blocked-the-server-perf-001",
       "takeaways",
       "how-this-was-run"
     ]

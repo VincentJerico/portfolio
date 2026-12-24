@@ -19,7 +19,6 @@ export const Profile = z.object({
   oneLiner: z.string(),
   intro: z.string(),
   background: z.string().optional(), // ext: data §1 Background line, used by /resume (C14)
-  tagline: z.string(),
   goal: z.string(),
   nextDirections: z.array(z.string()),
   location: z.string(),
@@ -31,15 +30,6 @@ export const Profile = z.object({
   cvPdf: z.string(),
   languages: z.array(z.string()).default([]), // ext: D7
   // ext: siteUrl removed; getEnv().NEXT_PUBLIC_SITE_URL is the single source (C15)
-});
-
-export const Metric = z.object({
-  id: z.string(),
-  value: z.string(),
-  label: z.string(),
-  context: z.string().optional(),
-  source: z.object({ label: z.string(), href: z.url() }),
-  asOf: isoDate,
 });
 
 export const Severity = z.enum([
@@ -75,33 +65,40 @@ export const Image = z.object({
   caption: z.string().optional(),
   width: z.number(),
   height: z.number(),
+  /** The part shown when the picture is a small thumbnail: how much larger, and around which point (%). */
+  thumb: z
+    .object({
+      zoom: z.number().min(1).max(3),
+      x: z.number().min(0).max(100),
+      y: z.number().min(0).max(100),
+    })
+    .optional(),
 });
 
-export const ProjectCategory = z.enum([
-  'accessibility',
-  'security',
-  'performance',
-  'api',
-  'ui-automation',
-  'full-stack-testing',
-  'hub',
-  'capstone',
-]);
+/** What kind of work a project is: the three filters on /projects (C65). */
+export const ProjectCategory = z.enum(['app', 'testing', 'automation']);
 
+/** One of Vincent's own repositories, or the capstone (C65). Every field is short on purpose. */
 export const Project = z.object({
   slug: z.string(),
   name: z.string(),
   category: ProjectCategory,
+  /** Has its own screen in the room on home. */
   featured: z.boolean(),
   order: z.number().int(),
-  summary: z.string(),
-  hook: z.string(),
-  /** The hook in a few words, for lists and headlines (C64). It may only use the hook's numbers. */
-  line: z.string(),
+  /** A real picture of the project, 16:10. Without one the project is shown as text. */
+  cover: Image.optional(),
+  /** What it is or what it proved, in one line: home, lists and cards. */
+  line: z.string().max(100),
+  /** The project's page opens with this. */
+  summary: z.string().max(260),
   repo: z.url().optional(),
+  /** The code is private: the page says so instead of linking to it. */
+  privateCode: z.boolean().default(false),
   liveUrl: z.url().optional(),
+  /** A results page the project publishes by itself. */
+  report: Link.optional(),
   team: z.boolean().default(false),
-  role: z.array(z.string()).default([]),
   ciBadge: z.url().optional(),
   ciUrl: z.url().optional(),
   startDate: isoDate.optional(),
@@ -110,17 +107,14 @@ export const Project = z.object({
     .string()
     .regex(/^\d{4}$/)
     .optional(), // ext: C3
-  commits: z.number().int().optional(),
-  target: z.string().optional(),
-  stack: z.array(z.string()),
-  context: z.array(z.string()),
-  approach: z.array(z.string()),
+  stack: z.array(z.string()).min(1),
+  built: z.array(z.string()).min(1).max(4),
+  tested: z.array(z.string()).min(1).max(4),
   findings: z.array(Finding).default([]),
-  // ext: body optional, for decision bullets with no "title: body" split (C14)
-  decisions: z.array(z.object({ title: z.string(), body: z.string().optional() })).default([]),
+  decisions: z.array(z.string()).default([]),
   limits: z.array(z.string()).default([]),
   evidence: z.array(Image).default([]),
-  extraTables: z
+  tables: z
     .array(
       z.object({
         title: z.string(),
@@ -141,8 +135,9 @@ export const Experience = z.object({
   start: yearMonth.or(isoDate),
   end: yearMonth.optional(),
   kind: z.enum(['job', 'internship', 'scholarship']),
+  /** One plain sentence on what he does there (C65). */
+  lead: z.string().optional(),
   bullets: z.array(z.string()),
-  hasCaseStudies: z.boolean().default(false),
   status: Status,
 });
 
@@ -153,33 +148,11 @@ export const Certification = z.object({
   credentialUrl: z.url().optional(),
 });
 
-export const CaseStudy = z.object({
-  slug: z.string(),
-  title: z.string(),
-  industry: z.string(),
-  system: z.string(),
-  period: z.string().optional(),
-  activities: z.array(z.string()),
-  outcomes: z.array(z.string()).default([]),
-  method: z.array(z.string()).default([]),
-  approved: z.boolean(),
-  status: Status,
-  currentlyTesting: z.boolean().default(false), // ext: data 5.3 (C14)
-});
-
 export const SkillGroup = z.object({
   group: z.string(),
   skills: z.array(z.string()),
   evidence: z.array(z.object({ label: z.string(), href: z.string() })),
   learning: z.boolean().default(false),
-});
-
-export const TimelineEvent = z.object({
-  date: z.string(),
-  title: z.string(),
-  kind: z.enum(['education', 'work', 'project', 'milestone', 'next']),
-  href: z.string().optional(),
-  status: Status,
 });
 
 export const Education = z.object({
@@ -193,11 +166,10 @@ export const Education = z.object({
   status: Status,
 });
 
-export const QaArea = z.string(); // ext: data 5.4 checklist areas (C14)
+export const QaArea = z.string(); // ext: data 5.1 checklist areas (C14)
 
 export type Status = z.output<typeof Status>;
 export type Profile = z.output<typeof Profile>;
-export type Metric = z.output<typeof Metric>;
 export type Severity = z.output<typeof Severity>;
 export type Finding = z.output<typeof Finding>;
 export type Image = z.output<typeof Image>;
@@ -205,9 +177,7 @@ export type ProjectCategory = z.output<typeof ProjectCategory>;
 export type Project = z.output<typeof Project>;
 export type Experience = z.output<typeof Experience>;
 export type Certification = z.output<typeof Certification>;
-export type CaseStudy = z.output<typeof CaseStudy>;
 export type SkillGroup = z.output<typeof SkillGroup>;
-export type TimelineEvent = z.output<typeof TimelineEvent>;
 export type Education = z.output<typeof Education>;
 
 export const Note = z.object({

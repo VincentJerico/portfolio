@@ -18,13 +18,13 @@ const STYLE: Record<ChipStatus, { tone: string; Icon: typeof Info; label: string
   'not-run': { tone: 'text-ink-muted border-line', Icon: CircleDashed, label: 'Not run' },
 };
 
-/** Status with icon and text (spec 4.2). `label` overrides the default word, e.g. "Currently testing". */
+/** Status with icon and text (spec 4.2). `label` overrides the default word. */
 export function StatusChip({ status, label }: { status: ChipStatus; label?: string }) {
   const { tone, Icon, label: fallback } = STYLE[status];
   return (
     <span
       data-status={status}
-      className={`inline-flex items-center gap-1.5 text-sm font-semibold ${tone}`}
+      className={`inline-flex items-center gap-1.5 text-sm font-medium ${tone}`}
     >
       {/* The icon sits in a box so its animations can run on the compositor (an SVG element's
           cannot). */}

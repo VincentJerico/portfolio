@@ -2,7 +2,7 @@ import type { MDXComponents } from 'mdx/types';
 import Link from 'next/link';
 import type { ComponentProps } from 'react';
 
-// Prose styles reuse the site's existing classes (see the project and case-study pages); no new design.
+// Prose styles reuse the site's existing classes (see the project pages); no new design.
 const list = 'measure flex flex-col gap-2 pl-5 text-ink marker:text-ink-muted';
 
 const components: MDXComponents = {

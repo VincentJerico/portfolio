@@ -1,37 +1,39 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { WorkList } from '@/components/content/WorkList';
-import { WorkShots } from '@/components/content/WorkShots';
+import { Email } from '@/components/content/Email';
+import { projectRow, Rows } from '@/components/content/Rows';
+import { ProjectScreen } from '@/components/content/Shot';
+import { Title } from '@/components/motion/Title';
+import { RoomView } from '@/components/room/RoomView';
+import { Stage } from '@/components/room/Stage';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { ButtonLink } from '@/components/ui/Button';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { education, profile } from '@/content';
-import { approvedCaseStudies, projectsInOrder, visible } from '@/lib/content';
+import { currentJob, onStage, projectsInOrder, visible } from '@/lib/content';
 import { getEnv } from '@/lib/env';
+import { formatPeriod } from '@/lib/format';
 import { pageMetadata } from '@/lib/seo';
-import { caseStudyItem, projectItem } from '@/lib/work-items';
 
 export const metadata: Metadata = pageMetadata({ description: profile.oneLiner, path: '/' });
 
-const MORE_LINK = 'label inline-flex min-h-11 items-center text-ink no-underline hover:text-accent';
+/** The size a project's picture takes on home, tall window or wide (globals.css, .scene-shot). */
+const SHOT_SIZES = '(max-aspect-ratio: 13/10) 88vw, 77vh';
 
 /**
- * Home (C51, cut back in C64): your name as the poster, the projects that have a real screenshot as
- * pictures and the rest as names, the client work, and the email set large.
+ * Home (C65): a dark room whose lit screens are the projects. The page is the content, complete on its
+ * own; RoomView draws the room behind it and walks from screen to screen as the page scrolls. Each
+ * `data-stop` is a place where the camera stops.
  */
 export default function HomePage() {
   const projects = projectsInOrder();
-  const shown = projects.filter((project) => project.evidence.length > 0);
-  const rest = projects.filter((project) => project.evidence.length === 0);
-  const caseStudies = approvedCaseStudies();
+  const shown = projects.filter(onStage);
+  const rest = projects.filter((project) => !onStage(project));
+  const job = currentJob();
   const school = visible(education)[0]?.school;
-  const [first, second] = profile.displayName.split(' ');
-  const surname = profile.fullName.slice(profile.displayName.length).trim();
-  // "Playwright, API, accessibility, security and performance testing" (the one-liner's middle).
-  const practice = profile.oneLiner.split(' · ')[1];
 
   return (
-    <div className="flex flex-col gap-section">
+    <div>
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -48,65 +50,95 @@ export default function HomePage() {
         }}
       />
 
-      <header data-poster className="poster-hero">
-        {/* Whole lines, not letters: the name stays the page's largest paint (C52 ruling). */}
-        <h1 className="poster">
-          <span>{first}</span> <span>{second}</span>
-          {surname && <span className="sr-only"> {surname}</span>}
-        </h1>
-        <p className="poster-line">{profile.headline}</p>
-        <div className="poster-details label">
-          {practice && <p>{practice}</p>}
-          <p className="md:text-right">{profile.location}</p>
+      <header data-stop="arrive" className="hero">
+        <Stage projects={shown} sizes={SHOT_SIZES} />
+        <div data-still className="hero-text">
+          <div className="shell">
+            <Title text={profile.fullName} />
+            <p className="hero-line">{profile.headline}</p>
+          </div>
         </div>
       </header>
 
       <section aria-labelledby="projects-heading">
-        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6">
-          <h2 id="projects-heading">Projects</h2>
-          <Link href="/projects" className={MORE_LINK}>
-            All projects
-          </Link>
-        </div>
-        <WorkShots projects={shown} />
-        <WorkList items={rest.map(projectItem)} />
+        <h2 id="projects-heading" className="sr-only">
+          Projects
+        </h2>
+        <ol className="shell">
+          {shown.map((project) => (
+            <li key={project.slug} data-stop="screen" className="scene">
+              <div className="scene-body">
+                <div className="scene-shot">
+                  <ProjectScreen slug={project.slug} cover={project.cover} sizes={SHOT_SIZES} />
+                </div>
+                <div data-scene-text className="scene-text">
+                  <h3 className="scene-name">{project.name}</h3>
+                  <p className="scene-line">{project.line}</p>
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    transitionTypes={['morph']}
+                    className="scene-link sweep sweep-on"
+                  >
+                    <span>
+                      Open project<span className="sr-only">: {project.name}</span>
+                    </span>
+                  </Link>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {caseStudies.length > 0 && (
-        <section aria-labelledby="client-work-heading">
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6">
-            <h2 id="client-work-heading">Client work</h2>
-            <Link href="/work" className={MORE_LINK}>
-              At {profile.company}
+      <div data-stop="beyond" className="beyond shell flex flex-col gap-section py-section">
+        <section aria-labelledby="more-projects-heading">
+          <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+            <h2 id="more-projects-heading">More projects</h2>
+            <Link
+              href="/projects"
+              className="sweep sweep-on inline-flex min-h-11 items-center text-lg font-medium"
+            >
+              <span>See all {projects.length}</span>
             </Link>
           </div>
-          <WorkList items={caseStudies.map(caseStudyItem)} />
+          <Rows items={rest.map(projectRow)} />
         </section>
-      )}
 
-      <section aria-labelledby="contact-heading" className="theme-flip contact-sheet">
-        <div className="flex items-center gap-4">
-          <h2 id="contact-heading">Contact</h2>
-          <svg className="contact-arrow" aria-hidden="true" focusable="false" viewBox="0 0 48 48">
-            <path pathLength={1} d="M8 40 L40 8 M14 8 H40 V34" />
-          </svg>
-        </div>
-        <p className="contact-line mt-6">
-          <a href={`mailto:${profile.email}`} className="contact-email">
-            {profile.email.split('@')[0]}@<wbr />
-            {profile.email.split('@')[1]}
-          </a>
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
-          <CopyButton value={profile.email} label="Copy email" />
-          <ButtonLink href={profile.cvPdf} variant="ghost" className="px-0!" download>
-            Download CV
-          </ButtonLink>
-          <ButtonLink href={profile.github} variant="ghost" className="px-0!">
-            GitHub
-          </ButtonLink>
+        {job && (
+          <section aria-labelledby="work-heading">
+            <h2 id="work-heading">{job.company}</h2>
+            <p className="mt-3 text-lg text-ink-muted">
+              {job.title}, {formatPeriod(job.start, job.end)}. {job.lead}
+            </p>
+            <Link
+              href="/work"
+              className="sweep sweep-on mt-4 inline-flex min-h-11 items-center text-lg font-medium"
+            >
+              <span>About this work</span>
+            </Link>
+          </section>
+        )}
+      </div>
+
+      <section data-stop="overview" aria-labelledby="contact-heading" className="ending">
+        <h2 id="contact-heading" className="sr-only">
+          Contact
+        </h2>
+        <div className="ending-text">
+          <div className="shell">
+            <Email />
+            <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
+              <CopyButton value={profile.email} label="Copy email" />
+              <ButtonLink href={profile.cvPdf} variant="ghost" download>
+                Download CV
+              </ButtonLink>
+            </div>
+          </div>
         </div>
       </section>
+
+      {/* Last: the page is painted and read before the room is drawn behind it. */}
+      <RoomView />
     </div>
   );
 }

@@ -1,54 +1,51 @@
 import type { Metadata } from 'next';
-import { Section } from '@/components/content/Section';
-import { WorkList } from '@/components/content/WorkList';
-import { experience } from '@/content';
-import { approvedCaseStudies, visible } from '@/lib/content';
+import { notFound } from 'next/navigation';
+import { Areas } from '@/components/content/Areas';
+import { Title } from '@/components/motion/Title';
+import { currentJob } from '@/lib/content';
 import { formatPeriod } from '@/lib/format';
 import { pageMetadata } from '@/lib/seo';
-import { caseStudyItem } from '@/lib/work-items';
-import { LetterTitle } from '@/components/motion/Letters';
+
+const job = currentJob();
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Client work',
-  description: 'Software QA/QC work at BossLabs.AI and anonymised client case studies.',
+  title: 'Work',
+  description: job ? `${job.title} at ${job.company}. ${job.lead}` : '',
   path: '/work',
 });
 
-export default function ClientWorkPage() {
-  const role = visible(experience).find((item) => item.hasCaseStudies);
-  const studies = approvedCaseStudies();
-
+/** The job, in general terms: no project, client or outcome is named or described (C65). */
+export default function WorkPage() {
+  if (!job) notFound();
   return (
-    <div className="flex flex-col gap-rhythm">
-      <header>
-        <LetterTitle text="Client work" />
+    <div className="page">
+      <header className="flex flex-col gap-6">
+        <Title text={job.company} />
+        <p className="lead">
+          {job.title}, {formatPeriod(job.start, job.end)}. {job.lead}
+        </p>
       </header>
 
-      {role && (
-        <Section
-          id="role"
-          title={`${role.title} at ${role.company}`}
-          note={formatPeriod(role.start, role.end)}
-        >
-          <div className="measure flex flex-col gap-3">
-            <ul className="flex list-disc flex-col gap-2 pl-5 text-ink-muted marker:text-ink-muted">
-              {role.bullets.map((bullet) => (
-                <li key={bullet}>{bullet}</li>
-              ))}
-            </ul>
-          </div>
-        </Section>
-      )}
+      <section aria-labelledby="areas-heading">
+        <h2 id="areas-heading" className="lead mb-8 font-normal text-ink-muted">
+          Every build is tested for
+        </h2>
+        <Areas />
+      </section>
 
-      {studies.length > 0 && (
-        <Section
-          id="case-studies"
-          title="Case studies"
-          note="Client names, data and screenshots are withheld."
-        >
-          <WorkList items={studies.map(caseStudyItem)} />
-        </Section>
-      )}
+      <section aria-labelledby="duties-heading">
+        <h2 id="duties-heading" className="mb-6">
+          What I do
+        </h2>
+        {job.bullets.map((bullet) => (
+          <p key={bullet} className="lead">
+            {bullet}.
+          </p>
+        ))}
+        <p className="mt-6 text-ink-muted">
+          The platforms belong to clients, so none of them is named or shown here.
+        </p>
+      </section>
     </div>
   );
 }

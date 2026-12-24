@@ -2,23 +2,27 @@
 
 import { Maximize2, X } from 'lucide-react';
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import { morph } from '@/lib/morph';
 import type { Image as EvidenceImage } from '@/content/schema';
 
 function focusables(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>('button, a[href]')].filter(
+  return [...root.querySelectorAll<HTMLElement>('button, a[href], [tabindex="0"]')].filter(
     (el) => el.getClientRects().length > 0,
   );
 }
 
+/** How tall a thumbnail may be, in rem. */
+const TALLEST = 24;
+
 /** Evidence thumbnails; each opens full size in a native modal dialog (spec 7.3.10). */
 export function EvidenceGallery({ images }: { images: readonly EvidenceImage[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  // Thumbnails load lazily after the first, which opens the report; each shows a pending placeholder until it has painted.
+  // Thumbnails load lazily; each shows a pending placeholder until it has painted.
   const [loaded, setLoaded] = useState<ReadonlySet<string>>(new Set());
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const spaceRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -35,9 +39,10 @@ export function EvidenceGallery({ images }: { images: readonly EvidenceImage[] }
       event.preventDefault();
       shrink();
     };
-    // A click on the dialog element itself (not its content) is a click on the backdrop.
+    // A click beside the picture closes it: on the backdrop (the dialog element itself), or on the empty
+    // space around it, which is all there is on a phone.
     const onClick = (event: MouseEvent) => {
-      if (event.target === dialog) shrink();
+      if (event.target === dialog || event.target === spaceRef.current) shrink();
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return;
@@ -88,7 +93,7 @@ export function EvidenceGallery({ images }: { images: readonly EvidenceImage[] }
 
   return (
     <>
-      <ul className="stagger grid gap-4 md:grid-cols-2">
+      <ul className="grid gap-6 md:grid-cols-2">
         {images.map((image, i) => (
           <li
             key={image.src}
@@ -96,11 +101,11 @@ export function EvidenceGallery({ images }: { images: readonly EvidenceImage[] }
             // Of three, the first stands beside the other two, so no cell is left empty.
             className={`scroll-mt-20 ${images.length === 3 && i === 0 ? 'md:row-span-2' : ''}`}
           >
-            <figure className="flex h-full flex-col border-t border-line pt-3">
+            <figure className="flex h-full flex-col">
               <button
                 type="button"
                 onClick={(event) => grow(event.currentTarget, i)}
-                className={`group relative flex min-h-24 flex-1 items-center justify-center overflow-hidden rounded-outer bg-surface-2 ${
+                className={`group relative flex min-h-24 flex-1 items-center justify-center overflow-hidden rounded-outer bg-surface-2 p-(--inset) ${
                   loaded.has(image.src) ? '' : 'skeleton'
                 }`}
               >
@@ -111,13 +116,17 @@ export function EvidenceGallery({ images }: { images: readonly EvidenceImage[] }
                   width={image.width}
                   height={image.height}
                   sizes="(min-width: 768px) 45vw, 100vw"
-                  {...(i === 0 ? { loading: 'eager', fetchPriority: 'high' } : {})}
                   onLoad={() => setLoaded((previous) => new Set(previous).add(image.src))}
-                  className="evidence-thumb h-auto max-h-96 w-auto max-w-full object-contain"
+                  // Its own size at most. Left to itself (`auto`), a dense screen shows it smaller: the
+                  // browser takes the size from the file it asked for, not from the one it got.
+                  style={{
+                    width: `min(100%, ${image.width}px, ${((TALLEST * image.width) / image.height).toFixed(2)}rem)`,
+                  }}
+                  className="h-auto rounded-inner transition-[scale] duration-500 ease-glide group-hover:scale-[1.02]"
                 />
                 <Maximize2
                   aria-hidden="true"
-                  className="icon-strong absolute top-(--inset) right-(--inset) size-7 rounded-inner bg-bg/80 p-1.5 text-ink opacity-80 group-hover:opacity-100"
+                  className="absolute top-[calc(2*var(--inset))] right-[calc(2*var(--inset))] size-7 rounded-inner bg-bg p-1.5 text-ink"
                 />
               </button>
               <figcaption className="pt-2 text-sm text-ink-muted">
@@ -131,11 +140,12 @@ export function EvidenceGallery({ images }: { images: readonly EvidenceImage[] }
       <dialog
         ref={dialogRef}
         aria-label={current ? `Evidence: ${current.caption ?? current.alt}` : 'Evidence'}
-        className="m-auto max-h-[92dvh] w-[min(96vw,80rem)] max-w-none rounded-[calc(var(--radius-outer)+1px)] border border-line bg-(--layer-2) p-0 text-ink shadow-(--layer-highlight) backdrop:bg-[var(--backdrop)]"
+        className="m-auto max-h-[92dvh] w-[min(96vw,80rem)] max-w-none rounded-[calc(var(--radius-outer)+1px)] border border-line bg-surface p-0 text-ink backdrop:bg-(--backdrop) max-md:h-dvh max-md:max-h-none max-md:w-screen max-md:rounded-none max-md:border-0"
       >
         {current && (
-          <figure className="flex flex-col">
-            <div className="flex items-start justify-between gap-4 border-b border-line py-(--inset) pr-(--inset) pl-4">
+          // On a phone the picture has the whole window, the words and Close under the thumb.
+          <figure className="flex flex-col max-md:h-full max-md:flex-col-reverse">
+            <div className="flex items-start justify-between gap-4 border-line py-(--inset) max-md:border-t max-md:pb-[max(var(--inset),env(safe-area-inset-bottom))] md:border-b pr-(--inset) pl-4">
               <figcaption className="py-2.5 text-sm text-ink-muted">
                 {current.caption ?? current.alt}
               </figcaption>
@@ -145,17 +155,27 @@ export function EvidenceGallery({ images }: { images: readonly EvidenceImage[] }
                 aria-label="Close image"
                 className="inline-flex size-11 shrink-0 items-center justify-center rounded-inner hover:bg-surface-2"
               >
-                <X aria-hidden="true" className="icon-strong size-5" />
+                <X aria-hidden="true" className="size-5" />
               </button>
             </div>
-            <div className="overflow-auto p-4">
+            <div
+              ref={spaceRef}
+              role="region"
+              aria-label="The image, full size"
+              tabIndex={0}
+              className="overflow-auto overscroll-contain p-4 max-md:grid max-md:min-h-0 max-md:flex-1 max-md:[align-content:safe_center]"
+            >
               <Image
                 src={current.src}
                 alt={current.alt}
                 width={current.width}
                 height={current.height}
                 sizes="96vw"
-                className="mx-auto h-auto max-w-full"
+                style={{ '--own': `${current.width}px` } as CSSProperties}
+                // A wide screenshot is unreadable at a phone's width: there it is larger, and pans.
+                className={`mx-auto h-auto w-[min(100%,var(--own))] max-w-none ${
+                  current.width > 800 && current.width > current.height ? 'max-md:w-[52rem]' : ''
+                }`}
               />
             </div>
           </figure>

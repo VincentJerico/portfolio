@@ -2,17 +2,29 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import { profile } from '@/content';
 
-const SIZES = '(min-width: 1024px) 18rem, (min-width: 768px) 14rem, 100vw';
+const SIZES = '(min-width: 1024px) 18rem, (min-width: 768px) 14rem, 18rem';
 
 /**
- * The portrait as a flippable card (C62): the whole card is one button; the back carries the role
- * and contact facts as text, so nothing interactive hides inside the 3D turn. Print shows the front.
+ * The portrait as a flippable card (C62): the whole card is one button, and the back says who it is in a
+ * few words. Nothing on it looks like a link, because nothing inside a button can be one. Print shows the
+ * front. It is given its words: reading them from the content would send all of it, and the library that
+ * checks it, to every visitor.
  */
-export function PortraitCard() {
+export function PortraitCard({
+  photo,
+  name,
+  role,
+  company,
+  place,
+}: {
+  photo: string;
+  name: string;
+  role: string;
+  company: string;
+  place: string;
+}) {
   const [flipped, setFlipped] = useState(false);
-  const handle = profile.github.replace(/^https?:\/\/(www\.)?github\.com\//, '@');
   return (
     <button
       type="button"
@@ -24,35 +36,29 @@ export function PortraitCard() {
     >
       {/* WCAG 2.5.3: the visible "Flip" text stays inside the accessible name. */}
       <span className="sr-only">
-        {flipped ? 'Flip back to the portrait' : 'Flip to role and contact details'}
+        {flipped ? 'Flip back to the portrait' : 'Flip to name, role and place'}
       </span>
       <span className="portrait-card-inner" data-flipped={flipped || undefined}>
         <span className="portrait-face portrait-front" aria-hidden={flipped}>
-          {profile.photo && (
-            <Image
-              src={profile.photo}
-              alt={`Portrait of ${profile.fullName}`}
-              width={510}
-              height={680}
-              sizes={SIZES}
-              loading="eager"
-              fetchPriority="high"
-              className="h-full w-full rounded-card object-cover"
-            />
-          )}
+          <Image
+            src={photo}
+            alt={`Portrait of ${name}`}
+            width={510}
+            height={680}
+            sizes={SIZES}
+            loading="eager"
+            fetchPriority="high"
+            className="h-full w-full rounded-card object-cover"
+          />
           <span className="portrait-hint label">Flip</span>
         </span>
         <span className="portrait-face portrait-back" aria-hidden={!flipped}>
-          <span className="flex flex-col gap-3 p-4 lg:gap-4 lg:p-5">
-            <span className="flex flex-col gap-1">
-              <span className="text-lg font-semibold text-ink">{profile.fullName}</span>
-              <span className="text-sm text-ink">{profile.role}</span>
-              <span className="text-sm text-ink-muted">at {profile.company}</span>
-            </span>
-            <span className="flex flex-col gap-1 border-t border-line pt-3 text-sm lg:pt-4 lg:text-[0.9375rem]">
-              <span className="text-ink">{profile.location}</span>
-              <span className="text-ink break-all">{profile.email}</span>
-              <span className="text-accent">{handle}</span>
+          <span className="flex h-full flex-col justify-between p-5">
+            <span className="portrait-name">{name}</span>
+            <span className="flex flex-col gap-0.5 pb-7 text-ink">
+              <span>{role}</span>
+              <span className="text-ink-muted">{company}</span>
+              <span className="text-ink-muted">{place}</span>
             </span>
           </span>
           <span className="portrait-hint label">Flip back</span>

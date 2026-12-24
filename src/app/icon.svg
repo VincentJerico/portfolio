@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#efe9de"/>
-  <rect x="2" y="2" width="60" height="60" rx="10" fill="none" stroke="#a5341e" stroke-width="2"/>
-  <text x="32" y="41" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="24" font-weight="600" fill="#20263a">VJ</text>
+  <rect width="64" height="64" rx="14" fill="#1b1922"/>
+  <path d="M12 20 52 14v32L12 40Z" fill="#ece7e4"/>
+  <path d="M12 45 52 51v3L12 47Z" fill="#3c3a41"/>
 </svg>

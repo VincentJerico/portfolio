@@ -25,6 +25,15 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // The client case studies became one general page (C65). Their addresses were public, so they lead
+  // there for good.
+  async redirects() {
+    return [
+      'warehouse-operations-platform',
+      'project-accounting-platform',
+      'retail-operations-platform',
+    ].map((slug) => ({ source: `/work/${slug}`, destination: '/work', permanent: true }));
+  },
   turbopack: {
     rules: {
       '*.css': {

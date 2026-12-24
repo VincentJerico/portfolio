@@ -3,8 +3,8 @@ import { flushSync } from 'react-dom';
 type Theme = 'light' | 'dark';
 
 /**
- * Switches the theme by flooding the page with it: a circle of the new theme grows from the point the
- * visitor pressed until it covers the viewport (a view transition of type "theme"). The theme class is
+ * Turns the room's lights on or off: a circle of the new state grows from the point the visitor pressed
+ * until it covers the viewport (a view transition of type "theme"). The theme class is
  * applied inside the transition's update so the snapshot is exact; next-themes then stores the choice.
  * Without View Transitions, or under reduced motion, the theme simply switches.
  */
@@ -36,8 +36,8 @@ export function switchTheme(next: Theme, setTheme: (theme: Theme) => void, from?
       document.documentElement.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
         {
-          duration: 400,
-          easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+          duration: 800,
+          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
           pseudoElement: '::view-transition-new(root)',
         },
       );

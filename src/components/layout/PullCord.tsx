@@ -1,46 +1,30 @@
 'use client';
 
-import { useTheme } from 'next-themes';
-import { useState, useSyncExternalStore } from 'react';
-import { switchTheme } from '@/lib/theme-switch';
-
-const subscribe = () => () => {};
+import { useLights } from './use-lights';
 
 /**
- * The pull cord (C53): a light-pull hanging from the top-right corner, the theme switch from 1024 px up
- * (the top bar's "Dark" button takes over below). It is the same control as that button, a real
- * toggle named "Dark theme" whose aria-pressed means dark, so keyboards and screen readers meet one
- * switch at every width. It settles from a short swing on arrival, dips on hover, and a tug stretches
- * it, springs back and swings it to rest while the new theme floods out from the knob (globals.css).
- * It starts 3rem above the viewport, so a tug pulls more cord into view.
+ * The pull cord (C53): a light-pull hanging from the top-right corner, the room's light switch from
+ * 1024 px up (ThemeSwitch hangs a short one in the bar below that). Both are the same real toggle, named
+ * "Lights" and pressed while they are on, so keyboards and screen readers meet one switch at every width.
+ * It settles from a short swing on arrival, dips on hover, and a tug stretches it, springs back and swings
+ * it to rest while the light spreads from the knob (globals.css). It starts 3rem above the viewport, so a
+ * tug pulls more cord into view.
  */
 export function PullCord() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const hydrated = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
-  const [tug, setTug] = useState(0);
-  const isDark = resolvedTheme === 'dark';
-
+  const { on, pressed, tug, pull } = useLights();
   return (
     <div className="pull-cord-hang">
       <button
         type="button"
         data-no-press
-        aria-pressed={hydrated ? isDark : undefined}
-        onClick={(event) => {
-          setTug((n) => n + 1);
-          const knob = event.currentTarget.querySelector<HTMLElement>('.cord-knob');
-          switchTheme(isDark ? 'light' : 'dark', setTheme, knob ?? event.currentTarget);
-        }}
+        aria-pressed={pressed}
+        onClick={(event) => pull(event.currentTarget)}
         className="pull-cord-button"
       >
-        <span className="sr-only">Dark theme</span>
+        <span className="sr-only">Lights</span>
         {/* What a pull does, shown on hover or focus (C55 D16); the button's name says it already. */}
         <span aria-hidden="true" className="cord-label">
-          {hydrated && isDark ? 'Light' : 'Dark'}
+          {pressed && on ? 'Lights off' : 'Lights on'}
         </span>
         {/* The arrival swing wraps the cord, so a tug (which remounts the cord) never restarts it. */}
         <span aria-hidden="true" className="cord-sway">

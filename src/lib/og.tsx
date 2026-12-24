@@ -1,124 +1,104 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
+import type { Image as Picture } from '@/content/schema';
+import { profile } from '@/content';
 import { BRAND } from './brand-colours';
 
-// Social cards (spec 9, C51): paper and ink, the page title set big, one line, and the name.
+// Social cards (C65): the room with its lights off. A title and a line, beside the project's own picture
+// when there is one, as a lit screen.
 export const OG_SIZE = { width: 1200, height: 630 };
 
-const font = (pkg: string, file: string) =>
-  readFile(join(process.cwd(), 'node_modules/@fontsource', pkg, 'files', file));
+const font = (weight: 400 | 500) =>
+  readFile(
+    join(
+      process.cwd(),
+      `node_modules/@fontsource/mona-sans/files/mona-sans-latin-${weight}-normal.woff`,
+    ),
+  );
+const fonts = Promise.all([font(400), font(500)]);
 
-const fonts = Promise.all([
-  font('bricolage-grotesque', 'bricolage-grotesque-latin-400-normal.woff'),
-  font('bricolage-grotesque', 'bricolage-grotesque-latin-700-normal.woff'),
-  font('ibm-plex-mono', 'ibm-plex-mono-latin-400-normal.woff'),
-  font('bricolage-grotesque', 'bricolage-grotesque-latin-800-normal.woff'),
-]);
-
-// Paper theme tokens (src/styles/tokens.css).
-const C = {
-  bg: BRAND.paper,
-  border: BRAND.line,
-  text: BRAND.ink,
-  muted: BRAND.muted,
-  accent: BRAND.accent,
-};
+/** The picture as a data address: the card is drawn at build time, with no server to ask for it. */
+async function inline(picture: Picture) {
+  const bytes = await readFile(join(process.cwd(), 'public', picture.src));
+  return `data:image/jpeg;base64,${bytes.toString('base64')}`;
+}
 
 export async function renderOgImage({
-  kicker,
   title,
   line,
+  picture,
 }: {
-  kicker: string;
   title: string;
   line: string;
+  picture?: Picture;
 }) {
-  const [sans, sansBold, mono, display] = await fonts;
+  const [regular, medium] = await fonts;
+  const shot = picture && (await inline(picture));
   return new ImageResponse(
     <div
       style={{
         width: '100%',
         height: '100%',
         display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        background: C.bg,
-        padding: 56,
-        fontFamily: 'Bricolage Grotesque',
-        color: C.text,
+        position: 'relative',
+        background: BRAND.night,
+        color: BRAND.ink,
+        fontFamily: 'Mona Sans',
       }}
     >
+      {shot && (
+        // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- drawn by Satori into the card, which has its own alt text
+        <img
+          src={shot}
+          width={848}
+          height={530}
+          style={{ position: 'absolute', left: 540, top: 50, borderRadius: 14 }}
+        />
+      )}
       <div
         style={{
           display: 'flex',
-          alignItems: 'center',
-          gap: 16,
-          fontFamily: 'IBM Plex Mono',
-          fontSize: 22,
-          color: C.muted,
-        }}
-      >
-        <div style={{ display: 'flex', color: C.accent }}>{kicker}</div>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <div
-          style={{
-            display: 'flex',
-            fontFamily: 'Bricolage Grotesque',
-            fontWeight: 800,
-            fontSize: 88,
-            lineHeight: 0.95,
-            letterSpacing: -2,
-            wordBreak: 'break-word',
-          }}
-        >
-          {title}
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            fontSize: 30,
-            lineHeight: 1.35,
-            color: C.muted,
-            maxWidth: 1000,
-          }}
-        >
-          {line}
-        </div>
-      </div>
-      <div
-        style={{
-          display: 'flex',
+          flexDirection: 'column',
           justifyContent: 'space-between',
-          alignItems: 'center',
-          borderTop: `1px solid ${C.border}`,
-          paddingTop: 24,
-          fontFamily: 'IBM Plex Mono',
-          fontSize: 22,
-          color: C.muted,
+          width: shot ? 540 : 1080,
+          padding: '56px 40px 56px 56px',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            color: C.text,
-            fontFamily: 'Bricolage Grotesque',
-            fontWeight: 700,
-          }}
-        >
-          Vincent Jerico Alcuran
+        <div style={{ display: 'flex', flexDirection: 'column', fontSize: 24, lineHeight: 1.4 }}>
+          <div style={{ display: 'flex', fontWeight: 500 }}>{profile.fullName}</div>
+          <div style={{ display: 'flex', color: BRAND.muted }}>{profile.role}</div>
         </div>
-        <div style={{ display: 'flex' }}>Software QA/QC Engineer · path to SDET</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+          <div
+            style={{
+              display: 'flex',
+              fontWeight: 500,
+              fontSize: shot ? 66 : 124,
+              lineHeight: 1,
+              letterSpacing: shot ? -2 : -5,
+            }}
+          >
+            {title}
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              fontSize: shot ? 27 : 34,
+              lineHeight: 1.35,
+              color: BRAND.muted,
+            }}
+          >
+            {line}
+          </div>
+        </div>
       </div>
     </div>,
     {
       ...OG_SIZE,
       fonts: [
-        { name: 'Bricolage Grotesque', data: sans, weight: 400, style: 'normal' },
-        { name: 'Bricolage Grotesque', data: sansBold, weight: 700, style: 'normal' },
-        { name: 'Bricolage Grotesque', data: display, weight: 800, style: 'normal' },
-        { name: 'IBM Plex Mono', data: mono, weight: 400, style: 'normal' },
+        { name: 'Mona Sans', data: regular, weight: 400, style: 'normal' },
+        { name: 'Mona Sans', data: medium, weight: 500, style: 'normal' },
       ],
     },
   );

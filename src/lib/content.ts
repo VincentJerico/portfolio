@@ -1,17 +1,20 @@
-import { caseStudies, projects } from '@/content';
-import type { CaseStudy, Project, Status } from '@/content/schema';
+import { experience, projects } from '@/content';
+import type { Experience, Image, Project, Status } from '@/content/schema';
 import { categoryLabel } from '@/lib/labels';
 
 export function visible<T extends { status: Status }>(items: readonly T[]): T[] {
   return items.filter((item) => item.status === 'verified');
 }
 
-export function approvedCaseStudies(items: readonly CaseStudy[] = caseStudies): CaseStudy[] {
-  return visible(items).filter((item) => item.approved);
-}
+export type PicturedProject = Project & { cover: Image };
 
-export function caseStudySlugs(): string[] {
-  return approvedCaseStudies().map((item) => item.slug);
+/** A project with a screen in the room on home: one that is featured, and has a picture to put on it. */
+export const onStage = (project: Project): project is PicturedProject =>
+  project.featured && project.cover !== undefined;
+
+/** The job he has now, for home and /work. */
+export function currentJob(): Experience | undefined {
+  return visible(experience).find((item) => item.kind === 'job' && !item.end);
 }
 
 export function projectsInOrder(): Project[] {
@@ -22,22 +25,10 @@ export function projectBySlug(slug: string): Project | undefined {
   return projectsInOrder().find((project) => project.slug === slug);
 }
 
-/** The areas the public suites cover, in project order; the hub and capstone are not testing areas. */
-export function testedAreas(): string[] {
-  return testedAreaLinks().map((area) => area.label);
-}
-
-/** The testing areas the public suites cover, each with the /projects filter that lists them. */
-export function testedAreaLinks(): { label: string; href: string }[] {
-  const categories = [
-    ...new Set(
-      projectsInOrder()
-        .filter((project) => project.category !== 'hub' && project.category !== 'capstone')
-        .map((project) => project.category),
-    ),
-  ];
-  return categories.map((category) => ({
-    label: categoryLabel(category),
-    href: `/projects?category=${category}`,
+/** The categories in use, in project order, for the /projects filter. */
+export function projectCategories(): { value: Project['category']; label: string }[] {
+  return [...new Set(projectsInOrder().map((project) => project.category))].map((value) => ({
+    value,
+    label: categoryLabel(value),
   }));
 }

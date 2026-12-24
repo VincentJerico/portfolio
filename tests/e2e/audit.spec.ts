@@ -1,8 +1,9 @@
-import { expect, test } from '../helpers/test';
+import { expect, test, type Page } from '../helpers/test';
+import { roomSettled, withoutRoom, withRoom } from '../helpers/room';
 import { profile } from '../../src/content';
 import { projectsInOrder } from '../../src/lib/content';
 
-// Fixes from the 2026-11-10 AI-slop audit of the live site.
+// Fixes from the 2026-11-10 audit of the live site.
 test.describe('audit fixes', () => {
   test('a report lists each tool once, as a static wrapping list', async ({ page }) => {
     const project = projectsInOrder().find((p) => p.slug === 'security-testing')!;
@@ -15,16 +16,15 @@ test.describe('audit fixes', () => {
     }
   });
 
-  // C51: the home page is the poster, so the intro moved to /about; nothing says it twice.
-  test('the intro is on /about only, and no index page carries a tagline', async ({ page }) => {
+  // Home is the projects, so the introduction stands on /about; nothing says it twice.
+  test('the intro is on /about only', async ({ page }) => {
     await page.goto('/about');
-    const main = page.locator('main');
-    await expect(main).toContainText(profile.intro);
-    await expect(main).not.toContainText(profile.tagline);
-    await page.goto('/');
-    await expect(page.locator('main')).not.toContainText(profile.intro);
-    await page.goto('/projects');
-    await expect(page.locator('main')).not.toContainText(profile.tagline);
+    await expect(page.locator('main').getByText(profile.intro, { exact: true })).toHaveCount(1);
+    for (const path of ['/', '/projects', '/work']) {
+      await page.goto(path);
+      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('main')).not.toContainText(profile.intro);
+    }
   });
 
   test('the homepage has no fake terminal window', async ({ page }) => {
@@ -55,6 +55,30 @@ test.describe('endless animations', () => {
     'computedOffset',
   ]);
 
+  const offenders = (page: Page) =>
+    page.evaluate(
+      (allowed) => {
+        const ok = new Set(allowed);
+        return document
+          .getAnimations()
+          .filter((a) => a.effect?.getTiming().iterations === Infinity)
+          .flatMap((a) => {
+            const effect = a.effect as KeyframeEffect;
+            const name = (a as CSSAnimation).animationName ?? 'animation';
+            const onSvg = effect.target instanceof SVGElement ? [`${name}: on an SVG element`] : [];
+            return [
+              ...onSvg,
+              ...effect
+                .getKeyframes()
+                .flatMap((frame) => Object.keys(frame))
+                .filter((key) => !ok.has(key))
+                .map((key) => `${name}: ${key}`),
+            ];
+          });
+      },
+      [...COMPOSITED],
+    );
+
   // An SVG element's animations never reach the compositor either, whatever they animate: a
   // breathing status icon cost the overview about 70 ms of main-thread work on load until its
   // animation moved to the box around it.
@@ -64,34 +88,22 @@ test.describe('endless animations', () => {
     '/about',
     '/skills',
     '/work',
+    '/contact',
     '/projects/accessibility-testing',
   ]) {
     test(`on ${route} they animate only compositor properties on boxes`, async ({ page }) => {
+      await withoutRoom(page);
       await page.goto(route);
-      const offenders = await page.evaluate(
-        (allowed) => {
-          const ok = new Set(allowed);
-          return document
-            .getAnimations()
-            .filter((a) => a.effect?.getTiming().iterations === Infinity)
-            .flatMap((a) => {
-              const effect = a.effect as KeyframeEffect;
-              const name = (a as CSSAnimation).animationName ?? 'animation';
-              const onSvg =
-                effect.target instanceof SVGElement ? [`${name}: on an SVG element`] : [];
-              return [
-                ...onSvg,
-                ...effect
-                  .getKeyframes()
-                  .flatMap((frame) => Object.keys(frame))
-                  .filter((key) => !ok.has(key))
-                  .map((key) => `${name}: ${key}`),
-              ];
-            });
-        },
-        [...COMPOSITED],
-      );
-      expect(offenders).toEqual([]);
+      expect(await offenders(page)).toEqual([]);
     });
   }
+
+  // The room draws only when something moves; its own test counts the frames (room.spec).
+  test('with the room open they animate only compositor properties on boxes', async ({ page }) => {
+    test.slow();
+    await withRoom(page);
+    await page.goto('/');
+    await roomSettled(page, 'open');
+    expect(await offenders(page)).toEqual([]);
+  });
 });

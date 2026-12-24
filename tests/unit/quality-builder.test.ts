@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildQualityReport, type BuildInputs } from '@/lib/quality-builder';
 import { parseQuality } from '@/lib/quality';
@@ -80,6 +81,14 @@ describe('buildQualityReport', () => {
   it('derives each route from its integrity and axe results', () => {
     expect(report.routes['/']).toEqual({ status: 'pass', durationMs: 2100 });
     expect(report.routes['/about']?.status).toBe('fail');
+  });
+
+  // /quality reads each route's result out of these titles: a rename would empty the table unnoticed.
+  it.each([
+    ['tests/e2e/integrity.spec.ts', '`${route}: layout, headings and published text`'],
+    ['tests/a11y/routes.spec.ts', '`${route} has no WCAG violations`'],
+  ])('%s still has the title it is read by', (file, title) => {
+    expect(readFileSync(file, 'utf8')).toContain(title);
   });
 
   it('carries Lighthouse scores per route', () => {

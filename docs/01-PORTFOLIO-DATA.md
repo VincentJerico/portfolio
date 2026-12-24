@@ -1,7 +1,8 @@
 # Portfolio Data — Source of Truth
 
 Owner: Vincent Jerico Alcuran
-Compiled: 2026-10-24 · Revision 2 (CV, job details, LegataLink and approvals added)
+Compiled: 2026-10-24 · Revision 3, 2026-12-25 (every project re-read from GitHub, own apps added, client work made
+general)
 Status: Ready to build. Remaining gaps are optional and listed in Section 10.
 
 This file holds every fact the portfolio site is allowed to show. The site must not invent, round up or
@@ -15,13 +16,13 @@ Legend:
 
 Sources used:
 
-- GitHub profile and 8 public repos under `VincentJerico` (fetched and cloned 2026-10-24)
+- GitHub repositories under `VincentJerico`, public and private (read again 2026-12-25; each project names its source)
 - CV, two versions (both 1 page, same title "VincentJericoAlcuran_uCV"):
   - CV-QA: targets "Software QA Engineer / QA Tester" roles
   - CV-IT: targets "IT Support, Systems Administrator, Cloud, or Cybersecurity" roles
 - Vincent's answers on 2026-10-24
 - LegataLink home page screenshot supplied by Vincent
-- BossLabs project records (client names withheld)
+- Vincent's request on 2026-12-25 (Sections 3 and 5)
 
 ---
 
@@ -48,7 +49,7 @@ Sources used:
 | Open to work | Not shown (he is employed); "Contact" is enough | Default, Vincent can change |
 
 Note on title: GitHub bio and profile README say "QA Engineer". The site uses "Software QA/QC Engineer". Update
-the GitHub bio to match (Section 9).
+the GitHub bio to match (Section 12).
 
 ### Positioning (copy)
 
@@ -60,270 +61,463 @@ One-liner:
 > on the path to SDET
 
 Intro paragraph (adapted from profile README):
-> I'm a Software QA/QC Engineer at BossLabs.AI, where I test client business platforms before they ship. On
-> GitHub I build a public QA automation portfolio: one repo per testing skill, each with its own CI, real targets
-> and written findings. I'm working toward an SDET role, with Cybersecurity and Cloud Engineering next.
+> I'm a Software QA/QC Engineer at BossLabs.AI, where I test client business platforms before they ship. I'm
+> working toward an SDET role, with Cybersecurity and Cloud Engineering next.
 
 Background line (from CV, both versions):
 > BS Information Technology graduate (Cavite State University, 2026) with hands-on experience in software
 > troubleshooting, data validation, SQL/database work and web application development.
 
-Proof-first tagline:
-> Every suite runs in CI. Every finding has evidence and a test that tracks it.
-
 ---
 
-## 2. Headline numbers (as of 2026-10-24)
+## 2. Numbers
 
-Only these numbers may appear in hero stats, metric strips, the hero runner block or meta descriptions.
+The site shows no stat strips (C65). A number appears only inside a project's own text, and must be in that
+project's entry in Section 3. Counts across projects, as of 2026-12-25:
 
-| Metric | Value | Source |
+| Count | Value | Source |
 | --- | --- | --- |
-| Public QA project repos | 7 | GitHub API (8 repos minus the profile README repo) |
-| Repos with a GitHub Actions CI pipeline | 7 of 7 | `.github/workflows/ci.yml` in each |
-| Automated tests in qa-engineering-journey | 108 (91 Playwright UI + 17 Playwright API) | repo README |
-| Manual test cases written and executed | 91 (47 SauceDemo + 44 The Internet) | repo README |
-| WCAG 2.2 failures found by keyboard audit where axe-core WCAG rules reported 0 | 7 | accessibility-testing README + FINDINGS |
-| Security findings mapped to OWASP Top 10 (2021) | 8 (S-1 to S-7, D-1) | security-testing docs/FINDINGS.md |
-| Worst latency found under login load | a 2 ms read pushed to 12 s at p95 (60 logins/s) | performance-testing PERF-001 |
-| Peak task-CRUD throughput with zero errors | over 7,000 requests/s | performance-testing OBS-001 |
-| Seeded bugs caught by TaskFlow's suite | 4 of 4 (+1 real stored XSS found in a later audit) | taskflow-under-test docs/BUGS-FOUND.md |
-| Browsers covered by framework CI | Chromium, Firefox, WebKit, mobile Chrome | playwright-framework-template README |
+| Public QA repositories | 8 | GitHub API (without the profile README and this site) |
+| Of those, with a GitHub Actions CI pipeline | 8 | `.github/workflows/ci.yml` in each |
 
 Do NOT claim "all CI green" as static text. Show live GitHub Actions badges instead.
 
 ---
 
-## 3. Projects (public, open source)
+## 3. Projects
 
-All QA repos: owner `VincentJerico`, MIT license, Node 22 in CI. Dates are first to latest commit from full git
-history.
+Vincent, 2026-12-25: the repositories under `VincentJerico` are Vincent's own: "I developed and QA/Test it". Every
+sentence below is what the site shows, word for word (`tests/unit/projects.test.ts` compares the two). Dates are the
+first and latest commits. The three private apps (Gercon, Roll a Restaurant, Sentimo) may be shown with a
+short description, and Gercon and Sentimo with a picture; their code stays private. The public QA repositories are MIT licensed.
 
-Display order: 1 accessibility, 2 security, 3 performance, 4 api, 5 framework template, 6 taskflow, 7 journey
-(hub), 8 LegataLink (capstone).
+### 3.1 Gercon
 
-### 3.1 accessibility-testing
+- Slug: `gercon` · has a screen on home
+- Category: Apps
+- Repo: private
+- Live: https://gercon.vercel.app
+- Dates: 2026-12-05 to 2026-12-24
+- Stack: Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Supabase · PostGIS · Leaflet · Capacitor · Playwright · axe-core
+- Line: Aircon service booking. Jobs go to nearby verified technicians, nearest first.
+- Summary: A booking app for aircon cleaning, repair and installation. Jobs are offered to nearby verified technicians, nearest first, and no repair starts until the quote is approved.
+- Built:
+  - One web app for customers, technicians and admins
+  - Booking with the price shown first, live job status and chat
+  - Job offers that pass to the next technician when one declines or runs out of time
+  - Android and iPhone app shells with background location
+- Tested:
+  - 253 written test cases covering 110 scenarios
+  - Four end-to-end flows in a real browser: booking, payment, cancellations and warranty jobs
+  - Role checks that each user reaches only their own data
+  - Pages at phone, tablet and desktop widths, with axe on phone and desktop
+- Decisions:
+  - Prices, job statuses and dispatch rules run in the database, so a browser cannot change them.
+  - Row Level Security is on for every table.
+  - The phone apps wrap the live site, so a web release updates them too.
+  - The suites drive the real app and its real database. Only address lookups and a few forced errors are faked.
+- Limits:
+  - No CI: the suites are run by hand.
+  - SMS, phone sign-in codes, push notifications and in-app payments are not connected yet.
+  - No load testing.
+- Source: private repository `gercon`: `qa/test-cases/*.json`, `qa/e2e/`, `qa/README.md`, `supabase/migrations/`, commit history (GitHub API, 2026-12-25)
+- Rule: Never show: the repository link, demo sign-in details, the support phone number, payment QR codes, IDs or receipts. The public site calls itself 'Gercon Aire'. Do not say the checks all pass or that the app is in a store.
 
-- Slug: `accessibility-testing`
+### 3.2 Sentimo
+
+- Slug: `sentimo` · has a screen on home
+- Category: Apps
+- Repo: private
+- Live: https://sentimo-savings.vercel.app
+- Dates: 2026-12-22 to 2026-12-24
+- Stack: Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Supabase · Dexie · Tesseract.js · Vitest · PGlite · Playwright · axe-core
+- Line: A private budget tracker that follows Filipino paydays.
+- Summary: A private budget and expense tracker for Filipino pay cycles. Type an expense in Taglish, even with no signal, then look at one number: what is safe to spend.
+- Built:
+  - Quick add in Taglish that still logs expenses with no signal
+  - Bills, budget pockets and a forecast of the day money runs out
+  - Savings jars, challenges, debt tracking, bill splitting and shared spaces
+  - Receipt scanning that reads the photo on the user's own device
+- Tested:
+  - 1,566 unit and database tests, all passed in a full local run on 24 December 2026
+  - 1,009 browser tests passed in one local run of the same build
+  - Database tests that one person cannot see another's rows
+  - axe on pages at three widths, in light and dark
+- Decisions:
+  - Money is whole centavos, so sums use integers and never drift.
+  - Database tests run the real migration files, with no Docker needed.
+  - Row Level Security decides what each person can read, not the screens.
+  - Property-based tests compare the app's totals with a count by hand.
+- Limits:
+  - Not checked yet on a real phone, Safari on iPhone, Firefox or a real screen reader.
+  - Not connected to banks or e-wallets: entries are typed, scanned or imported.
+  - Offline, only entries and check-ins can be changed.
+- Source: private repository `Sentimo`: pull request 30 (test totals of the local run), `tests/db/`, `playwright.config.ts`, `SPEC.md` (2026-12-25)
+- Rule: Never show: the repository link, or anyone's real money. A CI badge is left out.
+
+### 3.3 TaskFlow
+
+- Slug: `taskflow-under-test` · has a screen on home
+- Category: Apps
+- Repo: https://github.com/VincentJerico/taskflow-under-test
+- Dates: 2026-09-18 to 2026-12-23
+- Stack: Node 22 · Express · SQLite · Vitest · Supertest · Playwright · GitHub Actions
+- Line: I built the app, planted 4 bugs, and the suite caught all 4.
+- Summary: A small task manager I built to test end to end. The suite caught all 4 bugs I planted. Later testing logged 2 real ones, both fixed.
+- Built:
+  - Sign-up, login, tasks with due dates, and per-user access control
+  - An Express and SQLite API with a single-page UI
+  - Async password hashing and a sign-in rate limit, added to fix a finding
+- Tested:
+  - 32 unit, 47 API and 15 end-to-end tests, all run in CI
+  - 4 bugs planted on purpose, all 4 caught
+  - A later audit found a stored XSS the suite had missed, and a test now guards it
+  - Load tests found password hashing that blocked every other request
+- Decisions:
+  - Every API test gets a fresh in-memory database, so tests share no state.
+  - Validators are pure functions, so date and title edge cases are tested without a server.
+  - The access-control test checks the 403 and that the other user's data is untouched.
+  - A unit test fails if password hashing ever blocks the event loop again.
+- Limits:
+  - End-to-end tests run in Chromium only.
+  - No live demo.
+  - The task list has no pagination (PERF-002, open).
+- Bugs and what caught them:
+
+| Bug | Type | Caught by |
+| --- | --- | --- |
+| Title validation removed | Planted: missing input validation | 6 unit tests |
+| Ownership check removed | Planted: broken access control | 1 API test |
+| Create returns 200 | Planted: wrong status code | 2 API tests |
+| Calendar check removed | Planted: weak date validation | 5 unit tests |
+| Stored XSS in task titles | Real | A later test audit |
+| Password hashing blocks the server | Real | The k6 suite in Performance testing |
+
+- Source: README, `docs/BUGS-FOUND.md`, CI run 51217608272 (2026-12-23)
+
+### 3.4 Accessibility testing
+
+- Slug: `accessibility-testing` · has a screen on home
+- Category: Testing
 - Repo: https://github.com/VincentJerico/accessibility-testing
-- Findings source: https://github.com/VincentJerico/accessibility-testing/blob/main/docs/FINDINGS.md
-- Dates: 2026-09-28 to 2026-10-20 · 17 commits
-- Category: Accessibility
-- Stack: Playwright · TypeScript · @axe-core/playwright (^4.14) · WCAG 2.2 AA
-- Target: SauceDemo (plus W3C's deliberately broken demo for scanner validation)
-- Summary: Automated and keyboard accessibility testing of SauceDemo against WCAG 2.2 AA, with a written audit.
-- Hook: axe-core's WCAG rules reported 0 violations on every SauceDemo page. The keyboard and manual audit found
-  7 WCAG failures, including one that stops a keyboard-only user from checking out.
+- Test results: https://vincentjerico.github.io/accessibility-testing/
+- Dates: 2026-09-28 to 2026-12-23
+- Stack: Playwright · TypeScript · axe-core · WCAG 2.2 AA · GitHub Actions
+- Line: The scanner's WCAG rules reported 0 failures. My keyboard and manual audit found 7.
+- Summary: Automated and keyboard tests for the SauceDemo shop against WCAG 2.2 AA, with a written audit. One of the 7 failures stops keyboard users from checking out.
+- Built:
+  - 47 Playwright tests: axe scans, keyboard checks, known-issue pins and self-tests
+  - A written audit of 7 WCAG failures, each pinned by a test
+  - A reusable GitHub Actions gate that other repos can call
+  - A public results page, published by CI
+- Tested:
+  - 6 planted defects that the scan must reject by rule name
+  - The scanner itself, on W3C's broken demo site and its repaired version
+  - Pages and their states, such as errors and the open menu
+  - Tab order, visible focus and where focus goes, by keyboard
+- Decisions:
+  - The scan must reject planted defects by rule name, so a pass cannot be empty.
+  - A custom check covers WCAG 2.4.11 (hidden focus), because axe-core has no rule for it.
+  - Known-issue tests pin each defect and turn red when it is fixed.
+  - Chromium only, because keyboard focus behaves differently between browsers.
+- Limits:
+  - Not a conformance claim.
+  - No screen reader pass, and no zoom, reflow, mobile or touch testing.
 - Findings:
 
-| ID | Issue | WCAG | Severity |
+| ID | Finding | Reference | Severity |
 | --- | --- | --- | --- |
-| F-1 | Cart is not reachable by keyboard, which blocks checkout | 2.1.1 Keyboard (A) | Critical |
-| F-2 | No visible focus indicator anywhere | 2.4.7 Focus Visible (AA) | Serious |
-| F-3 | Menu toggle doesn't expose open/closed state | 4.1.2 Name, Role, Value (A) | Serious |
-| F-7 | Focus lands on links hidden behind the open menu | 2.4.11 Focus Not Obscured (AA) | Serious |
-| F-4 | Closing the menu drops focus to `<body>` | 2.4.3 Focus Order (A) | Moderate |
-| F-5 | Page titles are `<span>`s; pages have no headings | 1.3.1 Info & Relationships (A) | Moderate |
-| F-6 | Placeholder is the only visible label | 3.3.2 Labels or Instructions (A) | Moderate |
+| F-1 | Cart is not reachable by keyboard, which blocks checkout | 2.1.1 Keyboard (A) | critical |
+| F-2 | No visible focus indicator anywhere | 2.4.7 Focus Visible (AA) | serious |
+| F-3 | Menu toggle doesn't expose open/closed state | 4.1.2 Name, Role, Value (A) | serious |
+| F-7 | Focus lands on links hidden behind the open menu | 2.4.11 Focus Not Obscured (AA) | serious |
+| F-4 | Closing the menu drops focus to `<body>` | 2.4.3 Focus Order (A) | moderate |
+| F-5 | Page titles are `<span>`s; pages have no headings | 1.3.1 Info & Relationships (A) | moderate |
+| F-6 | Placeholder is the only visible label | 3.3.2 Labels or Instructions (A) | moderate |
 
-- Engineering decisions:
-  - Scanner self-test: the gate must reject planted defects by rule name, so a green run can't be a vacuous pass
-  - Scanner validation against W3C's deliberately broken demo site
-  - Custom `isFocusEntirelyObscured()` check for SC 2.4.11, which has no axe rule
-  - Known-issue tests pin each defect and go red when it is fixed
-  - Waits on `getAnimations()` instead of timeouts, so no timing flakes
-  - No axe rule disabled; Chromium only for deterministic keyboard behaviour
-- Limits: not a conformance claim; no screen reader pass, zoom/reflow or mobile testing
-- Evidence images in repo: `docs/evidence/menu-focus-obscured.png`, `login-button-focused.png`,
-  `login-button-unfocused.png`
-- CI: lint · format · typecheck, then suite in Chromium; every push/PR and weekly
+- Source: README, `docs/FINDINGS.md`, CI run 51217610148 (2026-12-23)
+- Rule: Say "the scanner's WCAG rules reported 0", not "axe found nothing": its best-practice rules do flag F-5.
 
-### 3.2 security-testing
+### 3.5 Performance testing
+
+- Slug: `performance-testing` · has a screen on home
+- Category: Testing
+- Repo: https://github.com/VincentJerico/performance-testing
+- Trend page: https://vincentjerico.github.io/performance-testing/
+- Dates: 2026-10-24 to 2026-12-23
+- Stack: k6 v2.3.0 · JavaScript · Node 22 · GitHub Actions
+- Line: Logins slowed a 2 ms read to 12 seconds. I found the cause and fixed it.
+- Summary: k6 performance tests for TaskFlow, my own app, that fail the build when an endpoint misses its latency budget.
+- Built:
+  - Six k6 scenarios: smoke, load, stress, spike, soak and breakpoint
+  - Two root-cause experiments: login contention and list growth
+  - Nightly gates for login stalls and server memory, each with a self-test
+  - A public trend page that charts nightly runs
+- Tested:
+  - Smoke and load tests on every pull request and push to main
+  - The fix, before and after on one machine: reads during logins went from 768.7 ms to 0.3 ms at p95, with the rate limit off
+  - The gate itself: a nightly job proves it still fails the old build
+  - 14 self-tests for the gate and reporting scripts
+- Decisions:
+  - A unit test in TaskFlow guards the fix, and a nightly k6 gate checks it at 10 and 30 logins a second.
+  - Smoke runs with impossible budgets in CI and must exit 99, which proves the latency gate can fail.
+  - TaskFlow is checked out at a pinned commit, so testing a newer version is its own pull request.
+  - 60 logins a second is measured but not gated, because the result depends on the runner's spare CPU.
+- Limits:
+  - k6 and TaskFlow share one machine, so absolute capacity numbers are rough.
+  - The 12-second result was never re-tested on the same machine after the fix.
+  - PERF-002 (no pagination) is still open.
+- Findings:
+
+| ID | Finding | Reference | Severity |
+| --- | --- | --- | --- |
+| PERF-001 | 60 logins per second pushed an unrelated 2 ms read to 12 seconds at p95. |  | high |
+| PERF-002 | `GET /api/tasks` has no pagination: 1.24 MB per board load at 10,000 tasks. |  | low |
+| OBS-001 | Task CRUD held over 7,000 requests/s with no errors. |  | info |
+| OBS-002 | Server memory over 30-minute soaks: flattens after warm-up, no leak in 14 runs |  | info |
+| OBS-003 | At 60 logins/s the fixed build is CPU-bound on a CI runner, so slow reads follow the runner |  | info |
+
+- Test types:
+
+| Test type | Profile |
+| --- | --- |
+| Smoke | 1 user, 5 journeys, every pull request and push to main |
+| Load | 20 users, 60 s, every pull request and push to main |
+| Stress | 50/100/150 users, nightly |
+| Spike | 5 to 200 users in 5 s, nightly |
+| Soak | 15 users, 30 min, server memory gated, nightly |
+| Breakpoint | arrival-rate ramp until SLO breaks, nightly |
+
+- Source: README, `docs/FINDINGS.md`, `docs/results/RESULTS-2026-10-25.md`, CI run 51452307640 (2026-12-23)
+- Rule: Never pair 12 seconds (Linux VM) with 0.3 ms (Apple M5 Pro): different machines.
+
+### 3.6 Playwright framework
+
+- Slug: `playwright-framework-template` · has a screen on home
+- Category: Automation
+- Repo: https://github.com/VincentJerico/playwright-framework-template
+- Test report: https://vincentjerico.github.io/playwright-framework-template/
+- Dates: 2026-09-22 to 2026-12-23
+- Stack: Playwright · TypeScript · Faker · ESLint · Prettier · GitHub Actions
+- Line: 26 browser tests, each run on Chromium, Firefox, WebKit and a phone profile.
+- Summary: A reusable Playwright and TypeScript starter for browser test suites, shown on the SauceDemo shop. A test that only passes on retry still fails the run.
+- Built:
+  - Page objects, typed fixtures, saved login, test data and user personas
+  - A setup command that renames a copy and points it at another app's URLs
+  - Tests for the demo's login, catalog, cart and checkout
+  - One merged test report, published from main and nightly runs
+- Tested:
+  - 26 tests on each of Chromium, Firefox, WebKit and an emulated mobile Chrome
+  - 5 planted failures that must each fail, or CI fails
+  - 3 known bugs in the demo's problem user, pinned as tests
+  - A fresh copy, set up in CI to check that it still compiles
+- Decisions:
+  - Tests set up state directly and act through the UI. Only the journey test clicks every screen.
+  - Known bugs are pinned as tests that turn red when the bug is fixed.
+  - Totals are checked in whole cents, so rounding cannot hide an error.
+  - Pages wait for real content, not the load event, which stalled on third-party scripts.
+- Limits:
+  - The target is SauceDemo, a public practice shop.
+- Source: README, CI run 51465112289 (2026-12-23)
+
+### 3.7 Security testing
 
 - Slug: `security-testing`
+- Category: Testing
 - Repo: https://github.com/VincentJerico/security-testing
-- Findings source: https://github.com/VincentJerico/security-testing/blob/main/docs/FINDINGS.md
-- Dates: 2026-10-05 to 2026-10-20 · 14 commits · findings report dated 2026-10-20
-- Category: Security
-- Stack: Playwright · TypeScript · OWASP ZAP 2.17.0 · Trivy 0.76.0 · OrbStack · npm audit
-- Target: OWASP Juice Shop v18.0.0, run locally in OrbStack on `localhost:3000`
-- Summary: Defensive security checks a QA team can run in CI, with findings mapped to the OWASP Top 10 (2021).
-- Hook: 8 findings mapped to the OWASP Top 10, and every check has a self-test that proves it can fail.
-- Scope guard: localhost only; `src/target.ts` refuses any other host, and a test proves it
+- Dates: 2026-10-05 to 2026-12-23
+- Stack: Playwright · TypeScript · OWASP ZAP 2.17.0 · Trivy 0.76.0 · npm audit · OrbStack · GitHub Actions
+- Line: 8 findings in OWASP Juice Shop, mapped to the OWASP Top 10.
+- Summary: Defensive security checks for CI, run against a local OWASP Juice Shop, a training app that is vulnerable on purpose.
+- Built:
+  - 50 Playwright tests, including self-tests for the checkers
+  - A passive ZAP scan and a Trivy dependency scan in CI
+  - A reusable security gate that other repos can run
+  - A nightly check that opens an issue when new CVEs appear
+- Tested:
+  - Findings S-1 to S-7, each observed by hand first, then pinned by a test
+  - Planted defects that the header and cookie checkers must report
+  - The gate twice in CI: one run must pass, one must fail
+  - Trivy, which must first find a known lodash CVE in a test file
+- Decisions:
+  - Tests refuse any target that is not localhost, and a test proves it.
+  - ZAP rules that pass today are set to fail, so a new issue breaks CI.
+  - The gate fails on new findings and on accepted findings that no longer happen.
+  - CVE counts are reported, not gated, because Trivy's database changes daily.
+- Limits:
+  - Passive scanning only: no active scanning or exploitation.
+  - Access between user accounts and HTTPS-only settings are not tested.
 - Findings:
 
-| ID | Finding | OWASP 2021 | Severity | Tracked by |
-| --- | --- | --- | --- | --- |
-| S-1 | No `Content-Security-Policy` header | A05 Security Misconfiguration | Medium | `tests/juice-shop.headers.spec.ts` |
-| S-2 | No `Referrer-Policy` header | A05 Security Misconfiguration | Low | `tests/juice-shop.headers.spec.ts` |
-| S-3 | Deprecated `Feature-Policy` only, no `Permissions-Policy` | A05 Security Misconfiguration | Low | `tests/juice-shop.headers.spec.ts` |
-| S-4 | `Access-Control-Allow-Origin: *` on every response | A05 Security Misconfiguration | Medium | `tests/juice-shop.headers.spec.ts` |
-| S-5 | Unknown API route returns a 500 page with a stack trace | A05 Security Misconfiguration | Low | `tests/juice-shop.headers.spec.ts` |
-| S-6 | The login `token` cookie is set without `HttpOnly` | A07 Identification and Auth Failures | Medium | `tests/juice-shop.session.spec.ts` |
-| S-7 | Order history without a login returns a 500 with a stack trace | A05 Security Misconfiguration | Low | `tests/juice-shop.session.spec.ts` |
-| D-1 | 155 unique high or critical CVEs in the app's dependencies | A06 Vulnerable and Outdated Components | High | `scripts/dependency-scan.sh` (report only) |
+| ID | Finding | Reference | Severity |
+| --- | --- | --- | --- |
+| S-1 | No `Content-Security-Policy` header | A05 Security Misconfiguration | medium |
+| S-2 | No `Referrer-Policy` header | A05 Security Misconfiguration | low |
+| S-3 | Deprecated `Feature-Policy` only, no `Permissions-Policy` | A05 Security Misconfiguration | low |
+| S-4 | `Access-Control-Allow-Origin: *` on every response | A05 Security Misconfiguration | medium |
+| S-5 | Unknown API route returns a 500 page with a stack trace | A05 Security Misconfiguration | low |
+| S-6 | The login `token` cookie is set without `HttpOnly` | A07 Identification and Auth Failures | medium |
+| S-7 | Order history without a login returns a 500 with a stack trace | A05 Security Misconfiguration | low |
+| D-1 | 155 unique high or critical CVEs in the app's dependencies (scan of 2026-12-23) | A06 Vulnerable and Outdated Components | high |
 
-- Engineering decisions:
-  - ZAP baseline: every rule passing today is set to FAIL, so a new issue breaks CI; the 8 known issues are WARN
-  - Every check has a self-test that proves it can fail
-  - Trivy first scans a fixture lockfile with a known lodash CVE and fails unless Trivy reports it
-  - Own dependencies gated with `npm audit --audit-level=high`
-- Note: D-1 (155) is from the scan on 2026-12-23; Trivy's database changes daily. Always show the date.
+- Source: README, `docs/FINDINGS.md`, CI run 51219849770 (2026-12-23)
+- Rule: D-1 (155 CVEs) is from the scan on 2026-12-23; always show the date. Not every check has a self-test (ZAP and npm audit do not).
 
-### 3.3 performance-testing
-
-- Slug: `performance-testing`
-- Repo: https://github.com/VincentJerico/performance-testing
-- Findings source: https://github.com/VincentJerico/performance-testing/blob/main/docs/FINDINGS.md
-- Dates: published 2026-10-24 · 1 commit
-- Category: Performance
-- Stack: k6 v2.3.0 · JavaScript · GitHub Actions · Node 22
-- Target: TaskFlow (Vincent's own app, 3.6), checked out at a pinned commit
-- Summary: k6 performance suites for TaskFlow. Smoke and load tests gate every push on per-endpoint p95 latency
-  budgets; stress, spike, soak, breakpoint and two root-cause experiments run nightly.
-- Hook: 60 logins per second pushed an unrelated 2 ms read to 12 seconds at p95.
-- Findings:
-
-| ID | Finding | Severity |
-| --- | --- | --- |
-| PERF-001 | 60 logins per second pushed an unrelated 2 ms read to 12 seconds at p95. Password hashing (`scryptSync`) blocks Node's only thread. | High |
-| PERF-002 | `GET /api/tasks` has no pagination: 1.24 MB per board load at 10,000 tasks. | Low |
-| OBS-001 | Task CRUD held over 7,000 requests/s with no errors. Capacity depends on the traffic mix, not one number. | Info |
-
-- Test types: Smoke (1 user, 5 journeys, every push) · Load (20 users, 60 s, every push) · Stress (50/100/150 users,
-  nightly) · Spike (5 to 200 users in 5 s, nightly) · Soak (15 users, 30 min, memory sampled, nightly) ·
-  Breakpoint (arrival-rate ramp until SLO breaks, nightly)
-- Engineering decisions:
-  - SLOs are the gate: k6 exits 99 when a threshold is crossed, failing CI
-  - `selftest/gate-must-fail.sh` runs smoke with impossible budgets and expects exit 99: "a gate that can't fail
-    isn't a gate"
-  - Content checks on every response, not just status codes
-  - Root-cause experiments (`auth-contention.js`, `list-growth.js`) isolate slowdowns
-- Evidence image in repo: `docs/breakpoint-dashboard.png` (request rate climbing past 10,000/s)
-- Caveat: k6 and TaskFlow share one CI runner; treat absolute capacity numbers as rough
-
-### 3.4 api-testing-framework
+### 3.8 API testing framework
 
 - Slug: `api-testing-framework`
+- Category: Automation
 - Repo: https://github.com/VincentJerico/api-testing-framework
-- Dates: 2026-09-28 to 2026-10-20 · 16 commits
-- Category: API / Contract
-- Stack: Playwright request API · TypeScript · Zod 4 · Faker
-- Target: public Restful-Booker API
-- Summary: A reusable, typed API test framework with typed clients, Zod contract checks, auth fixtures, data
-  factories and cleanup that fails the test if anything is left behind.
-- Hook: When the API drifts from its contract, the custom matcher points at every broken field.
-- Engineering decisions:
-  - Custom `toMatchSchema` matcher with field-level errors
-  - Token fetched once per worker via fixture
-  - `BookingClient.cleanup()` deletes everything a test created; a leftover fails the test
-  - Tags: `@smoke` `@contract` `@negative`
-  - CI: lint · format · typecheck gate before the live API is touched; weekly scheduled run to catch contract drift
-  - Matcher takes `APIResponse`, not `any`, to keep assertions type-safe (caught by the typecheck gate)
-- Documented API quirks (actual vs expected): `GET /ping` 201 vs 200 · bad credentials 200 + reason vs 401 ·
-  successful DELETE 201 vs 200/204 · malformed POST 500 vs 400
+- Dates: 2026-09-28 to 2026-12-23
+- Stack: Playwright · TypeScript · Zod 4 · Faker · Docker · GitHub Actions
+- Line: When a response breaks its contract, the failure names every broken field.
+- Summary: A reusable, typed framework for testing REST APIs, shown on the public Restful-Booker demo API.
+- Built:
+  - Typed API clients on Playwright's request API, with Zod response contracts
+  - A custom matcher that lists every broken field
+  - Cleanup that fails the test if a booking is left behind
+  - A redacted log of the API calls each test makes, attached when it fails
+- Tested:
+  - 17 API tests for health, login, bookings, contracts and rejected requests
+  - 15 offline self-tests for the matcher, cleanup, log redaction and schemas
+  - A Docker copy of the API on every pull request and push to main
+  - The live public API once a week
+- Decisions:
+  - Tests run against a Docker copy, so an outage of the public demo cannot turn a build red.
+  - The login token is fetched once per worker and passed in by a fixture.
+  - Cleanup confirms with GET, because this API answers 405 when deleting a missing booking.
+- Limits:
+  - The only target is a public demo API, not a production system.
+- API quirks on record:
 
-### 3.5 playwright-framework-template
+| Case | Actual | Expected |
+| --- | --- | --- |
+| `GET /ping` | 201 | 200 |
+| Bad credentials | 200 with a reason | 401 |
+| Successful DELETE | 201 | 200 or 204 |
+| Malformed POST | 500 | 400 |
 
-- Slug: `playwright-framework-template`
-- Repo: https://github.com/VincentJerico/playwright-framework-template
-- Dates: 2026-09-22 to 2026-10-20 · 25 commits
-- Category: UI Automation / Framework
-- Stack: Playwright · TypeScript · Faker · ESLint · Prettier · GitHub Actions
-- Target: SauceDemo
-- Summary: A reusable Playwright + TypeScript starter with custom fixtures, page objects, per-environment config,
-  saved login state, data factories and cross-browser CI.
-- Hook: Retries capture a trace, but a test that only passes on retry still fails the run, so flakiness gets
-  fixed instead of hidden.
-- Patterns: custom fixtures · Page Object Model · multi-env config (`TEST_ENV` / `BASE_URL`) · auth reuse via setup
-  project · Faker data factories · `@smoke` tagging · lint/format/typecheck gates
-- CI: matrix on Chromium, Firefox, WebKit, mobile Chrome with an HTML report per browser; separate `api` job;
-  `failOnFlakyTests`
+- Source: README, `docs/schemas/`, CI run 51217608182 (2026-12-23)
 
-### 3.6 taskflow-under-test
+### 3.9 Playwright CI
 
-- Slug: `taskflow-under-test`
-- Repo: https://github.com/VincentJerico/taskflow-under-test
-- Bugs source: https://github.com/VincentJerico/taskflow-under-test/blob/main/docs/BUGS-FOUND.md
-- Dates: 2026-09-18 to 2026-10-20 · 42 commits
-- Category: Full-stack testing (own app)
-- Stack: Node · Express · SQLite (better-sqlite3) · Vitest · Supertest · Playwright · GitHub Actions
-- Summary: A small task manager built to be tested end to end: unit, API and E2E suites, plus planted bugs the
-  suite has to catch.
-- Hook: 4 bugs planted on purpose, 4 caught, plus a real stored XSS found in a later audit.
-- Build milestones (counts are what each milestone added at the time): 1 scaffold + green CI · 2 app: auth, task
-  CRUD, business rules, access control · 3 27 validator unit cases (EP + BVA, impossible dates) · 4 28 API cases
-  (auth, CRUD, 400/401/404, 403 for another user's task) · 5 Playwright E2E journeys · 6 4 seeded bugs, each caught
-  · 7 test strategy + docs
-- Seed-and-catch results:
+- Slug: `playwright-ci`
+- Category: Automation
+- Repo: https://github.com/VincentJerico/playwright-ci
+- Dates: 2026-12-10 to 2026-12-23
+- Stack: GitHub Actions · Playwright · Node.js · Docker · actionlint
+- Line: The shared test pipeline behind 4 of my repos.
+- Summary: A reusable GitHub Actions pipeline that runs a repository's Playwright tests and gives one pass or fail. Its own CI plants 5 problems that the gate must catch.
+- Built:
+  - A shared workflow that other repositories call with one line
+  - Cached browsers, and test shards sized from the number of tests
+  - One merged report, a job summary and one final check
+  - An optional check that a written test plan matches the real tests
+- Tested:
+  - The pipeline on its own 24-test example app, on every pull request and push to main
+  - 5 self-tests, each with a planted problem the gate must catch
+  - 23 unit tests for its planning, summary, secrets and test-plan scripts
+  - The reported counts against known values, in a separate job
+- Decisions:
+  - One final check keeps its name however many shards run, so changing the count does not break branch rules.
+  - Version 1.0 slowed a five-test suite, so version 1.1 skips planning and merging for one shard.
+  - Tests that pass only on retry fail the run by default.
+  - Only secrets the caller lists reach the tests, and a missing one fails early.
+- Limits:
+  - Runs on Ubuntu runners only.
+  - Small suites gain little: one shard is enough below about 40 tests.
+- Source: README, `docs/TEST-PLAN.md`, CI run 51217607551 (2026-12-23), workflow files of the 4 repos that call it
+- Rule: Used by 4 repos (taskflow-under-test, playwright-framework-template, qa-engineering-journey, accessibility-testing); security-testing uses only its setup action. No outside users are claimed.
 
-| # | Seeded bug | Type | Caught by |
-| --- | --- | --- | --- |
-| 1 | Title validation removed | Missing input validation | 6 unit tests |
-| 2 | Ownership check removed | Broken access control | 1 API test |
-| 3 | Create returns 200 | Wrong status code | 2 API tests |
-| 4 | Calendar check removed | Weak date validation | 5 unit tests |
-| + | Stored XSS in task titles | Found by a later test audit (real, not seeded) | — |
-
-- Evidence image in repo: `docs/screenshot.png`
-- Live demo: none yet (Render blueprint included). Hidden until deployed.
-
-### 3.7 qa-engineering-journey (hub)
+### 3.10 QA engineering journey
 
 - Slug: `qa-engineering-journey`
+- Category: Testing
 - Repo: https://github.com/VincentJerico/qa-engineering-journey
-- Dates: 2026-09-17 to 2026-10-20 · 62 commits
-- Category: Portfolio hub (all disciplines)
-- Stack: Playwright · TypeScript · Postman · k6 · SQLite · Node · GitHub Actions
-- Summary: QA learning and portfolio repo covering 9 areas (manual testing, test design, API, automation, SQL,
-  performance, security, AI testing and CI/CD), each run against a live target.
-- Hook: 91 manual cases, then 108 automated tests that each map back to a manual case ID.
-- Area status:
+- Browse the work: https://vincentjerico.github.io/qa-engineering-journey/
+- Dates: 2026-09-17 to 2026-12-23
+- Stack: Playwright · TypeScript · Postman · k6 · SQLite · Node.js · GitHub Actions
+- Line: 108 written test cases, each with its own automated test.
+- Summary: A practice repository covering nine QA areas, from manual test cases to automation and CI. CI fails if a written case loses its test.
+- Built:
+  - Test plans, 91 manual cases, 17 API scenarios and 2 bug reports
+  - 108 Playwright tests: 91 for UI and 17 for API
+  - A generated table that links every written case to its automated test
+  - SQL checks, k6 load scripts, a security checklist and AI evals
+- Tested:
+  - UI tests on Chromium for every change, plus Firefox and WebKit nightly
+  - The links between cases and tests: CI fails if one breaks
+  - The traceability, SQL, k6 and AI checks, which must first catch planted errors
+- Decisions:
+  - Written cases come first. Each automated test carries its case ID and priority tag.
+  - The traceability table is generated, and CI fails if it is out of date.
+  - Load tests stay manual, because the target is a shared public demo.
+- Limits:
+  - The apps under test are public practice sites.
+  - The AI evals run only against a mock model.
+  - The SQL checks use a sample database with planted errors.
+- The nine areas:
 
 | Area | What's inside |
 | --- | --- |
-| Manual testing | 2 plans, 91 cases, 2 execution reports, 2 bug reports, 2 checklists |
-| API testing | Plan, 17 scenarios, API reference, Postman collection, execution report (Restful-Booker) |
-| Automation | 91 UI + 17 API Playwright tests, each mapped to a manual case ID, in CI |
-| CI/CD | GitHub Actions: sanity, UI, API, AI evals, SQL checks, k6 compile |
+| Manual testing | 2 plans, 91 cases, 3 execution reports, 2 bug reports, 2 checklists |
 | Test design | Worked examples of EP, BVA, decision tables, state transition |
-| SQL testing | SQLite sample DB, 8 data-validation checks, analytics queries, execution report |
-| Performance | k6 smoke/load/stress vs Restful-Booker, execution report |
-| Security | OWASP-oriented checklist, 15 checks, live execution report |
-| AI testing | Runnable LLM eval harness: 6 evals (classification, extraction, safety, schema) |
+| API testing | Plan, 17 scenarios, API reference, Postman collection, execution report |
+| Automation | 91 UI and 17 API Playwright tests, each with its case ID, in CI |
+| SQL testing | SQLite sample database, 8 data-validation checks, analytics queries |
+| Performance | k6 smoke, load and stress scripts, execution report |
+| Security | OWASP-oriented checklist, 15 checks, execution report |
+| AI testing | Runnable LLM eval harness: 6 evals |
+| CI/CD | GitHub Actions: UI, API, traceability, SQL and AI eval gates |
 
-- Bug reports: BUG-001 SauceDemo `problem_user` shows identical product images · BUG-002 empty cart checks out as a
-  $0 order
+- Source: README, `TRACEABILITY.md`, CI run 51469628007 (2026-12-24)
 
-### 3.8 LegataLink (capstone)
+### 3.11 LegataLink
 
 - Slug: `legatalink`
-- Full title: LegataLink: A Web-Based Reservation System for Legata Familia Resort
-- Type: Capstone academic project, BS Information Technology, Cavite State University — Trece Martires City Campus
-- Year: 2026
-- Client: Legata Familia Resort, Tanza, Cavite (a real family resort; naming it is fine, it's an academic project
-  shown on the CV)
-- Live site: https://legatalink.free.nf/ (VERIFIED — CV and Vincent). Free host runs a browser check, so automated
-  link checkers get blocked; exclude it from link checks.
-- Repository: https://github.com/KyleReginaldo/legatalink — private (requires login as of 2026-10-24) and owned by a
-  teammate's account. Do not link it on the site unless it is made public.
-- Stack: Laravel · PHP · MySQL · Leaflet (map) · HTML/CSS · JavaScript
-- Summary: A web-based reservation system for a family resort: rooms, cottages and pavilions, an interactive resort
-  map, gallery and online booking.
-- Vincent's work (CV-QA, VERIFIED):
-  - Developed and tested the reservation system using Laravel, PHP, MySQL and Leaflet
-  - Performed functional testing of authentication, RBAC, room management, reservations and database workflows
-  - Used SQL to validate records, identify issues and troubleshoot application behaviour
-- Also on CV-IT (VERIFIED): implemented authentication, RBAC, relational database design and secure booking
-  workflows; integrated a resort map to improve navigation and user experience
-- Hook: Built and tested a live resort reservation system: functional testing of authentication, roles, rooms and
-  reservations, with SQL to validate the records behind them.
-- Features visible on the live site (from screenshot, VERIFIED): Home, Rooms, Resort Map, Gallery, Book Now,
-  Sign In; hero "Where Every Stay Becomes a Story."; "Rooms, cottages & pavilions nestled in nature. Perfect for
-  families, celebrations & unforgettable escapes."; chat button
-- Evidence: `assets-inbox/legatalink/home-hero.png` (supplied, 3024x1736). More screens wanted (Section 10).
-- Team: repo is on a teammate's account, so this was a team project. Show as "Capstone (team project)". Vincent's
-  role is described only by the CV lines above.
+- Category: Apps
+- Live: https://legatalink.free.nf/
+- Team project (capstone, BS Information Technology, Cavite State University)
+- Dates: 2026
+- Stack: Laravel · PHP · MySQL · Leaflet · HTML/CSS · JavaScript
+- Line: A live resort reservation system. Team capstone.
+- Summary: A web-based reservation system for Legata Familia Resort: rooms, cottages and pavilions, a resort map, a gallery and online booking. Our BSIT capstone.
+- Built:
+  - Authentication, role-based access and secure booking workflows
+  - The relational database design
+  - The resort map that guests use to find their way
+- Tested:
+  - Authentication, roles, room management, reservations and database workflows
+  - The records behind them, with SQL to validate data and trace issues
+- Source: both CV versions, the live site and Vincent's answers (2026-10-24)
+- Rule: The repository is on a teammate's account and private: do not link it. The free host shows bots a browser check, so exclude it from link checks.
+
+### 3.12 Roll a Restaurant
+
+- Slug: `roll-a-restaurant` · no picture
+- Category: Apps
+- Repo: private
+- Dates: 2026-12-24
+- Stack: Roblox Studio · Luau · Node.js
+- Line: A Roblox game in development. Pull the giant toaster's lever and sell what pops out.
+- Summary: A Roblox restaurant game in development. Pull the lever of a giant toaster, a surprise food pops out, customers pay for it, and your street stall grows.
+- Built:
+  - The toaster, its food rolls, the menu and the income
+  - A street of restaurants where players see each other's places
+  - A written game spec
+- Tested:
+  - Logic tests for rolls, odds, money and saving
+  - Play tests in Roblox Studio, such as a player who never stops tapping
+  - A full street of 12 restaurants, to keep it light enough for a weak phone
+  - Every state of the screen at the sizes of several devices
+- Decisions:
+  - The server draws each roll and the phone only plays the show, so faked or frantic taps gain nothing.
+  - Logic tests and play tests run inside Roblox Studio.
+- Limits:
+  - In development: not released, with no public link yet.
+  - No CI: the tests need Roblox Studio on a computer.
+- Source: private repository `roll-a-restaurant` and Vincent's local copy of the newer version: `tests/logic/`, `tests/play/`, the game spec (2026-12-25)
+- Rule: Never show: the repository link, or a screenshot (Vincent, 2026-12-25: "remove the roblox ss image"). Do not say released, published or playable. Test counts are left out because the two versions differ.
 
 ---
 
@@ -337,7 +531,8 @@ Display order: 1 accessibility, 2 security, 3 performance, 4 api, 5 framework te
 | Company description | Builds custom business platforms for Filipino companies, shipped in weeks | VERIFIED (company mission) |
 | Title | Software QA/QC Engineer | VERIFIED |
 | Start | 2026-09-03 (Present) | VERIFIED |
-| Responsibilities | Test client business platforms before they ship: functional and black-box QA, data-layer checks, UAT with clients, end-to-end testing, defect reporting and re-testing, UI/UX review | VERIFIED — Vincent's stated duties + case studies below |
+| Responsibilities | Test client business platforms before they ship: functional and black-box QA, data-layer checks, UAT with clients, end-to-end testing, defect reporting and re-testing, UI/UX review | VERIFIED — Vincent's stated duties |
+| Share of the testing | "I do all the testing." | VERIFIED — Vincent, 2026-12-25: "in Bosslabs I am the QA there, I perform all the testing" |
 
 ### 4.2 Rural Health Unit & Barangay Health Centers, Tanza, Cavite — IT Support Intern
 
@@ -362,54 +557,14 @@ Display order: 1 accessibility, 2 security, 3 performance, 4 api, 5 framework te
 
 ---
 
-## 5. Client work at BossLabs.AI (anonymized)
+## 5. Testing at BossLabs.AI
 
-Approved by Vincent on 2026-10-24 to publish **anonymously**. Rules for the site:
+Kept general (**Vincent, 2026-12-25**: "don't name the projects specifically, make it general"). The site shows the
+role, the duties in 4.1 and the areas below, and nothing about any single project: no names, industries, system
+types, outcomes, bug counts, regions, screenshots or documents. The anonymous case studies of revision 2 are
+withdrawn.
 
-- No client names, brands, logos, URLs, staff names, screenshots, data, internal figures or internal documents
-- Describe the industry and system type only; share Vincent's activities and outcomes
-- Never quote platform size figures (page counts, table counts, roles) from client handovers
-- Do not show the client's region (decided 2026-10-24, `docs/04-DECISIONS.md` D5). Regions are removed from this
-  file too, because the repository is public
-
-### 5.1 Case study A — Warehouse and operations platform (WMS/ERP)
-
-- Slug: `warehouse-operations-platform`
-- Industry: Office-furniture distribution
-- System: Phone- and tablet-first, barcode-driven operations platform covering sales, payments, warehouse,
-  dispatch, delivery, purchasing, inventory control, accounting and HR
-- Period: September 2026 – present
-- Vincent's work:
-  - Ran user acceptance testing and delivered a UAT results report (17 Sep 2026) that drove the team's fix round
-    on 21 Sep 2026
-  - Leads scenario-by-scenario UAT re-test sessions with the client's team (October 2026)
-- Status: approved, anonymous
-
-### 5.2 Case study B — Project accounting and procurement platform
-
-- Slug: `project-accounting-platform`
-- Industry: Multi-company group (printing, trading, construction) working on government and private projects
-- System: Project-based accounting, procurement (purchase request to quotation to purchase order) and finance web
-  app
-- Period: September 2026
-- Vincent's work:
-  - Black-box functional QA of the deployed build (4 Sep 2026): 8 bugs reported, ranked by fix priority
-  - Highest-severity bug: project data failed to load right after login because of a server/token clock issue;
-    a page reload hid it, which is why it's easy to miss
-  - Built a 48-check data-layer QA tracker covering reference data, code formats, data migration, field rules,
-    commercial calculations, rollups, access rules and the audit trail, ordered highest risk first
-- Status: approved, anonymous
-
-### 5.3 Case study C — Fine-jewelry retail operations platform (in progress)
-
-- Slug: `retail-operations-platform`
-- Industry: Fine-jewelry retail
-- System: Pricing engine, catalogue/configurator, orders and production, branch inventory and point of sale
-- Period: October 2026 – present
-- Vincent's work: QA of the staging build
-- Status: approved, anonymous; show as "Currently testing" with no outcomes until there are some
-
-### 5.4 QA method used on client builds
+### 5.1 What gets tested
 
 Vincent tests every build against these areas: Functionality · UI/UX · Data Integrity · Permissions & Security ·
 Workflow/Business Logic · Performance · Reliability & Error Handling · Compatibility & Responsiveness ·
@@ -422,11 +577,11 @@ say "13".)
 
 ## 6. Skills
 
-Only tools actually used in the repos, client work or listed on the CV.
+Only tools actually used in the repos, at BossLabs.AI or listed on the CV.
 
 | Group | Skills | Evidence |
 | --- | --- | --- |
-| Testing | Manual and exploratory testing · functional testing · regression testing · test planning · test case development · test design (EP, BVA, decision tables, state transition) · bug reporting · UAT · UI/UX validation | qa-engineering-journey, client work, CV |
+| Testing | Manual and exploratory testing · functional testing · regression testing · test planning · test case development · test design (EP, BVA, decision tables, state transition) · bug reporting · UAT · UI/UX validation | qa-engineering-journey, BossLabs.AI, CV |
 | UI automation | Playwright · Page Object Model · fixtures · cross-browser (Chromium, Firefox, WebKit) | playwright-framework-template |
 | API testing | Playwright request API · Postman · REST · contract/schema testing (Zod) · Supertest | api-testing-framework, taskflow |
 | Unit testing | Vitest · coverage (v8) | taskflow-under-test |
@@ -455,7 +610,7 @@ Show "learning" items visually distinct from proven skills. No percentage bars o
 | GPA | 1.80 (Philippine scale, 1.00 highest) — show only on the resume page, with the scale note |
 | Honors | Dean's Lister (CV wording: "intermittent Dean's Lister"; site shows "Dean's Lister") |
 | Relevant coursework | Software Engineering · Database Management · Web Systems & Technologies · Information Assurance & Security · Systems Administration · Computer Networks |
-| Capstone | LegataLink (3.8) |
+| Capstone | LegataLink (3.11) |
 
 ---
 
@@ -487,15 +642,17 @@ Credential URLs: TODO (optional). If supplied, link each one.
 | 2026-07 | Fortinet: Introduction to the Threat Landscape 3.0 | milestone |
 | 2026-08 | Graduated BS Information Technology, Cavite State University | education |
 | 2026-09-03 | Joined BossLabs.AI as Software QA/QC Engineer | work |
-| 2026-09-04 | Functional QA of a project-accounting platform: 8 bugs reported | work |
 | 2026-09-17 | Started qa-engineering-journey | project |
-| 2026-09-17 | Delivered UAT results for a warehouse/operations platform | work |
 | 2026-09-18 | Started taskflow-under-test | project |
 | 2026-09-22 | Started playwright-framework-template | project |
 | 2026-09-28 | Started api-testing-framework and accessibility-testing | project |
 | 2026-10-05 | Started security-testing | project |
 | 2026-10-20 | Security findings report: 8 findings mapped to OWASP Top 10 | milestone |
 | 2026-10-24 | Published performance-testing (k6) | project |
+| 2026-12-05 | Started Gercon | project |
+| 2026-12-10 | Started playwright-ci | project |
+| 2026-12-22 | Started Sentimo | project |
+| 2026-12-24 | Started Roll a Restaurant | project |
 | Next | SDET · Cybersecurity · Cloud Engineering (AWS) | next |
 
 ---
@@ -519,13 +676,8 @@ Credential URLs: TODO (optional). If supplied, link each one.
   phone number or postal code.
 - Keep the original CVs private.
 
-## 12. GitHub fixes to make (found while compiling)
+## 12. GitHub notes (2026-12-25)
 
-1. Profile README says "6 public QA repos" — there are 7.
-2. Profile README `now.txt` still says "Next repo: performance-testing" — it is published.
-3. performance-testing is missing from the profile README's Projects list and CI Status table.
-4. performance-testing has no topics. Suggested: `k6`, `performance-testing`, `load-testing`, `slo`, `qa`, `sdet`,
-   `github-actions`.
-5. GitHub bio says "QA Engineer"; change to "Software QA/QC Engineer" to match the site.
-6. taskflow-under-test README has a commented-out live demo line — deploy it or remove the comment.
-7. GitHub profile website field is empty — set it once the portfolio is live.
+1. The profile README and bio say "QA Engineer"; the site says "Software QA/QC Engineer".
+2. `taskflow-under-test` still has a commented-out live demo line in its README; there is no live demo.
+3. The GitHub profile website field can point at this site.

@@ -10,7 +10,7 @@ type State = 'idle' | 'copied' | 'failed';
 const MESSAGES: Record<State, string> = {
   idle: '',
   copied: 'Copied to clipboard',
-  failed: 'Copy failed — select the address instead',
+  failed: 'Copy failed. Select the address instead.',
 };
 
 /** Copies `value`; the result is shown next to the button and announced politely. */

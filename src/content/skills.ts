@@ -4,22 +4,22 @@ import type { SkillGroup } from './schema';
 // docs/01-PORTFOLIO-DATA.md Section 6. Evidence labels map to the pages or repos that prove them.
 const GITHUB = 'https://github.com/VincentJerico';
 const ev = {
-  journey: { label: 'qa-engineering-journey', href: '/projects/qa-engineering-journey' },
-  clientWork: { label: 'Client work', href: '/work' },
+  journey: { label: 'QA engineering journey', href: '/projects/qa-engineering-journey' },
+  work: { label: 'BossLabs.AI', href: '/work' },
   cv: { label: 'CV', href: '/resume' },
   framework: {
-    label: 'playwright-framework-template',
+    label: 'Playwright framework',
     href: '/projects/playwright-framework-template',
   },
-  api: { label: 'api-testing-framework', href: '/projects/api-testing-framework' },
-  taskflow: { label: 'taskflow-under-test', href: '/projects/taskflow-under-test' },
-  a11y: { label: 'accessibility-testing', href: '/projects/accessibility-testing' },
-  security: { label: 'security-testing', href: '/projects/security-testing' },
-  performance: { label: 'performance-testing', href: '/projects/performance-testing' },
+  api: { label: 'API testing framework', href: '/projects/api-testing-framework' },
+  taskflow: { label: 'TaskFlow', href: '/projects/taskflow-under-test' },
+  a11y: { label: 'Accessibility testing', href: '/projects/accessibility-testing' },
+  security: { label: 'Security testing', href: '/projects/security-testing' },
+  performance: { label: 'Performance testing', href: '/projects/performance-testing' },
   legatalink: { label: 'LegataLink', href: '/projects/legatalink' },
-  internship: { label: 'Internship', href: '/about' },
+  internship: { label: 'Internship', href: '/resume#experience' },
   repos: { label: 'Repos', href: GITHUB },
-  coursework: { label: 'Coursework', href: '/about' },
+  coursework: { label: 'Coursework', href: '/resume#education' },
   fortinet: { label: 'Fortinet cert', href: '/about#certifications' },
   profileReadme: { label: 'Profile README', href: GITHUB },
 };
@@ -38,7 +38,7 @@ export const skills: z.input<typeof SkillGroup>[] = [
       'UAT',
       'UI/UX validation',
     ],
-    evidence: [ev.journey, ev.clientWork, ev.cv],
+    evidence: [ev.journey, ev.work, ev.cv],
   },
   {
     group: 'UI automation',

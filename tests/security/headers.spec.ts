@@ -1,4 +1,6 @@
 import { headerDefects } from '../../src/lib/header-check';
+import { waitForHydration } from '../helpers/hydration';
+import { withoutRoom } from '../helpers/room';
 import { expect, test } from '../helpers/test';
 import { deployedUrl } from '../helpers/target';
 
@@ -26,6 +28,30 @@ for (const path of ['/', '/projects/security-testing']) {
   });
 }
 
+// A browser part that reads the content itself, not what the page hands it, brings along every fact and
+// zod, the library that checks them: 49 KB, which also tries `eval` on arrival. It happened on /about.
+for (const path of ['/', '/projects', '/projects/accessibility-testing', '/about', '/contact']) {
+  test(`${path} breaks none of its own rules and leaves the content checker at home`, async ({
+    page,
+  }) => {
+    await withoutRoom(page);
+    await page.addInitScript(() => {
+      document.addEventListener('securitypolicyviolation', (event) => {
+        document.documentElement.dataset.broken = `${event.violatedDirective} ${event.blockedURI}`;
+      });
+    });
+    await page.goto(path);
+    await waitForHydration(page);
+    await expect(page.locator('html')).not.toHaveAttribute('data-broken');
+    const withZod = await page.evaluate(async () => {
+      const scripts = [...document.scripts].map((el) => el.src).filter(Boolean);
+      const texts = await Promise.all(scripts.map(async (src) => (await fetch(src)).text()));
+      return scripts.filter((_, i) => texts[i]!.includes('ZodError'));
+    });
+    expect(withZod).toEqual([]);
+  });
+}
+
 test('an unknown route returns the custom 404 without a stack trace', async ({ request }) => {
   const response = await request.get('/definitely-not-here');
   expect(response.status()).toBe(404);
@@ -40,12 +66,15 @@ test('analytics only load on Vercel builds, so other builds request no missing s
   // The components inject their scripts at runtime, so watch the network rather than the HTML.
   const vercelRequests: string[] = [];
   page.on('request', (req) => req.url().includes('/_vercel/') && vercelRequests.push(req.url()));
+  await withoutRoom(page);
   await page.goto('/');
-  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 1500)));
+  await waitForHydration(page);
+  await expect(page.locator('script[src*="/_vercel/"]')).toHaveCount(0);
   expect(vercelRequests).toEqual([]);
 });
 
 test('OG image routes 404 for unknown slugs instead of erroring', async ({ request }) => {
   expect((await request.get('/projects/not-a-project/opengraph-image')).status()).toBe(404);
+  // The cards of the case studies went with their pages (C65).
   expect((await request.get('/work/not-a-case-study/opengraph-image')).status()).toBe(404);
 });

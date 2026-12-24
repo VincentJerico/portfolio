@@ -90,6 +90,30 @@ describe('defect tickets quote their FINDINGS report', () => {
     }
   });
 
+  it('gives the five performance findings the severity and status of the report table', () => {
+    const rows = [
+      ...readFileSync('tests/fixtures/findings/performance-testing.md', 'utf8').matchAll(
+        /^\| ((?:PERF|OBS)-\d+) +\|.*\| (\w+) +\| ([\w-]+) +\|$/gm,
+      ),
+    ].map(([, id, severity, status]) => [
+      id,
+      severity!.toLowerCase(),
+      status === '-' ? undefined : status,
+    ]);
+    expect(rows).toHaveLength(5);
+    expect(
+      findingsOf('performance-testing').map((f) => [f.id, f.severity, f.ticketStatus]),
+    ).toEqual(rows);
+  });
+
+  it('gives both performance problems their steps, result, impact and advice', () => {
+    for (const finding of findingsOf('performance-testing').filter((f) => /^PERF/.test(f.id))) {
+      expect(finding.steps?.length, `${finding.id}.steps`).toBeGreaterThan(0);
+      for (const field of ['actual', 'impact', 'recommendation'] as const)
+        expect(finding[field], `${finding.id}.${field}`).toBeDefined();
+    }
+  });
+
   it('gives every accessibility finding an observed result and its tracking test', () => {
     const byId = new Map(findingsOf('accessibility-testing').map((f) => [f.id, f]));
     for (const id of ['F-1', 'F-2', 'F-3', 'F-4', 'F-5', 'F-6', 'F-7']) {

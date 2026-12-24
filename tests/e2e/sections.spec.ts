@@ -1,39 +1,38 @@
 import { expect, test } from '../helpers/test';
-import { profile, skills } from '../../src/content';
-import { approvedCaseStudies } from '../../src/lib/content';
+import { profile, qaAreas, skills } from '../../src/content';
 
 test.describe('client work', () => {
-  test('lists the role, the confidentiality note and three case studies', async ({ page }) => {
+  test('says what is tested and names no client, project or picture', async ({ page }) => {
     await page.goto('/work');
-    await expect(page.locator('main')).toContainText(
-      'Client names, data and screenshots are withheld.',
+    const main = page.locator('main');
+    await expect(main.locator('h1')).toHaveText(profile.company);
+    await expect(main).toContainText(
+      'The platforms belong to clients, so none of them is named or shown here.',
     );
-    const studies = page.getByRole('region', { name: 'Case studies' }).locator('.work-row-link');
-    await expect(studies).toHaveText(approvedCaseStudies().map((study) => study.title));
-    await expect(page.locator('main img')).toHaveCount(0);
+    await expect(main.getByRole('list', { name: 'What I test' }).getByRole('listitem')).toHaveText(
+      qaAreas,
+    );
+    await expect(main.locator('img, picture, video, canvas')).toHaveCount(0);
+    // The page stands alone: nothing in it leads to a page about one client.
+    await expect(main.locator('a[href^="/work/"]')).toHaveCount(0);
   });
 
-  test('the in-progress case study says so and has no images', async ({ page }) => {
-    await page.goto('/work/retail-operations-platform');
-    await expect(page.locator('h1')).toHaveText('Fine-jewelry retail operations platform');
-    await expect(page.locator('main')).toContainText('Currently testing');
-    await expect(page.locator('main img')).toHaveCount(0);
-  });
-
-  test('an unknown case study is a 404', async ({ page }) => {
+  test('an unknown page under it is a 404', async ({ page }) => {
     const response = await page.goto('/work/unknown');
     expect(response?.status()).toBe(404);
   });
 });
 
-test('skills shows every group with evidence and a separate learning group', async ({ page }) => {
+test('skills shows every group, Learning last, each with a link to its evidence', async ({
+  page,
+}) => {
   await page.goto('/skills');
-  const proven = skills.filter((s) => !s.learning);
-  await expect(page.getByRole('heading', { level: 2, name: 'Learning' })).toBeVisible();
-  for (const group of proven) {
-    await expect(
-      page.getByRole('heading', { level: 3, name: group.group, exact: true }),
-    ).toBeVisible();
+  const groups = page.locator('main .skill-group');
+  await expect(groups.getByRole('heading', { level: 2 })).toHaveText(skills.map((s) => s.group));
+  expect(skills.at(-1)).toMatchObject({ group: 'Learning', learning: true });
+  for (const [i, group] of skills.entries()) {
+    const links = groups.nth(i).getByRole('list', { name: 'Evidence' }).getByRole('link');
+    await expect(links).toHaveText(group.evidence.map((item) => item.label));
   }
 });
 
@@ -43,7 +42,8 @@ test.describe('about', () => {
   });
 
   test('has the anchored sections', async ({ page }) => {
-    for (const id of ['background', 'certifications', 'method']) {
+    // /skills links to #certifications.
+    for (const id of ['background', 'certifications']) {
       await expect(page.locator(`#${id}`)).toBeVisible();
     }
   });
@@ -75,7 +75,7 @@ test.describe('contact', () => {
     await page.goto('/contact');
     await page.getByRole('button', { name: 'Copy email' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Copy' })).toHaveText(
-      'Copy failed — select the address instead',
+      'Copy failed. Select the address instead.',
     );
   });
 });

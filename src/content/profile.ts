@@ -15,7 +15,6 @@ export const profile: z.input<typeof Profile> = {
     "I'm a Software QA/QC Engineer at BossLabs.AI, where I test client business platforms before they ship. I'm working toward an SDET role, with Cybersecurity and Cloud Engineering next.",
   background:
     'BS Information Technology graduate (Cavite State University, 2026) with hands-on experience in software troubleshooting, data validation, SQL/database work and web application development.',
-  tagline: 'Every suite runs in CI. Every finding has evidence and a test that tracks it.',
   goal: 'SDET',
   nextDirections: ['Cybersecurity', 'Cloud Engineering'],
   location: 'Cavite, Philippines',

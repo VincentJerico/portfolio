@@ -7,8 +7,7 @@ export const alt = `Quality · ${profile.fullName}`;
 
 export default function Image() {
   return renderOgImage({
-    kicker: 'Quality',
     title: 'Quality',
-    line: 'How this site is tested: the quality gates it must pass and the latest CI results.',
+    line: 'How this site is tested, and the latest results.',
   });
 }

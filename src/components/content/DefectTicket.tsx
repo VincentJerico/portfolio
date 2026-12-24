@@ -1,4 +1,4 @@
-import { ExternalLink as ExternalLinkIcon } from 'lucide-react';
+import { ChevronRight, ExternalLink as ExternalLinkIcon } from 'lucide-react';
 import type { Finding } from '@/content/schema';
 import { InlineCode } from '@/components/ui/InlineCode';
 import { SeverityChip } from '@/components/ui/SeverityChip';
@@ -55,36 +55,31 @@ export function DefectTicket({
       data-ticket-severity={finding.severity}
       className="group scroll-mt-20 border-b border-line"
     >
-      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 py-3 hover:text-accent [&::-webkit-details-marker]:hidden">
-        <span
+      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 py-4 [&::-webkit-details-marker]:hidden">
+        <ChevronRight
           aria-hidden="true"
-          className="font-mono text-ink-muted transition-transform group-open:rotate-90"
-        >
-          ›
-        </span>
-        <span className="font-mono text-sm font-medium text-ink">{finding.id}</span>
-        <span className="min-w-0 flex-1 text-[0.9375rem] text-ink">
+          className="size-4 text-ink-muted transition-transform duration-300 group-open:rotate-90"
+        />
+        <span className="label w-20 text-ink-muted">{finding.id}</span>
+        <span className="min-w-0 flex-1 basis-60 text-ink">
           <InlineCode text={finding.title} />
         </span>
         <SeverityChip severity={finding.severity} />
       </summary>
-      <div className="pb-5 pl-6">
+      <div className="pb-6 sm:pl-7">
         {rows.length > 0 && (
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[9rem_1fr]">
             {rows.map(([term, value]) => (
               <div key={term} className="contents">
                 <dt className="label pt-0.5 text-ink-muted">{term}</dt>
-                <dd className="min-w-0 text-[0.9375rem] wrap-anywhere text-ink">{value}</dd>
+                <dd className="measure min-w-0 wrap-anywhere text-ink">{value}</dd>
               </div>
             ))}
           </dl>
         )}
-        <a
-          href={finding.sourceHref}
-          className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold"
-        >
+        <a href={finding.sourceHref} className="mt-4 inline-flex min-h-11 items-center gap-1.5">
           Read {finding.id} in the source report
-          <ExternalLinkIcon aria-hidden="true" className="icon-strong size-3.5" />
+          <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
         </a>
       </div>
     </details>

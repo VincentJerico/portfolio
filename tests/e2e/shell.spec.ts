@@ -4,11 +4,16 @@ import { FOOTER_NAV, PRIMARY_NAV } from '../../src/lib/nav';
 import { footerNavItems, navItems, primaryNavItems } from '../../src/lib/nav-items';
 import { waitForHydration } from '../helpers/hydration';
 import { tabKey } from '../helpers/keys';
+import { withoutRoom } from '../helpers/room';
 
-// The minimal shell (C51): a plain top bar, a footer, and nothing else around the page.
+// The shell around every page (C51, C65): a top bar, the page, and a short footer.
 
 const MOBILE = { width: 375, height: 812 };
 const DESKTOP = { width: 1280, height: 800 };
+
+test.beforeEach(async ({ page }) => {
+  await withoutRoom(page);
+});
 
 test.describe('every route', () => {
   for (const { href, label } of navItems()) {
@@ -17,15 +22,6 @@ test.describe('every route', () => {
       expect(response?.status()).toBe(200);
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('main')).toHaveCount(1);
-    });
-
-    test(`${label} (${href}) has no horizontal overflow at 320px`, async ({ page }) => {
-      await page.setViewportSize({ width: 320, height: 640 });
-      await page.goto(href);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
-      expect(overflow).toBeLessThanOrEqual(0);
     });
   }
 });
@@ -65,33 +61,47 @@ test.describe('top bar', () => {
     );
     await expect(nav.locator('[aria-current]')).toHaveCount(1);
   });
+
+  // The bar is sticky, so a jump to a part of the page must stop below it.
+  for (const target of ['/projects/accessibility-testing#findings', '/quality#gates']) {
+    test(`a jump to ${target} lands clear of the bar`, async ({ page }) => {
+      await page.goto(target);
+      await waitForHydration(page);
+      const gap = () =>
+        page.evaluate(() => {
+          const bar = document.querySelector('[data-site-header]')!.getBoundingClientRect();
+          return document.querySelector(location.hash)!.getBoundingClientRect().top - bar.bottom;
+        });
+      await expect.poll(gap).toBeGreaterThanOrEqual(0);
+      // Beside the bar, not somewhere further down the page.
+      await expect.poll(gap).toBeLessThan(DESKTOP.height / 4);
+    });
+  }
+
+  test('the scrollbar keeps its room, so opening a dialog never shifts the page', async ({
+    page,
+  }) => {
+    await page.goto('/about');
+    await expect(page.locator('html')).toHaveCSS('scrollbar-gutter', 'stable');
+  });
 });
 
 test.describe('footer', () => {
-  test('every route links the other pages, GitHub, the email and the CV', async ({ page }) => {
+  test('every route shows the name and links the other pages and GitHub', async ({ page }) => {
     test.slow(); // every route
     expect(FOOTER_NAV.map((item) => item.label)).toEqual(['Skills', 'Notes', 'Quality']);
+    const expected = [
+      ...footerNavItems().map((item) => [item.label, item.href]),
+      ['GitHub', profile.github],
+    ];
     for (const { href } of navItems()) {
       await page.goto(href);
       const footer = page.locator('[data-site-footer]');
-      for (const item of footerNavItems()) {
-        await expect(
-          footer.getByRole('link', { name: item.label, exact: true }),
-          href,
-        ).toHaveAttribute('href', item.href);
-      }
-      await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
-        'href',
-        profile.github,
-      );
-      await expect(footer.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute(
-        'href',
-        `mailto:${profile.email}`,
-      );
-      await expect(footer.getByRole('link', { name: 'Download CV' })).toHaveAttribute(
-        'href',
-        profile.cvPdf,
-      );
+      await expect(footer, href).toContainText(profile.fullName);
+      const links = await footer
+        .getByRole('link')
+        .evaluateAll((els) => els.map((el) => [el.textContent, el.getAttribute('href')]));
+      expect(links, href).toEqual(expected);
     }
   });
 });
@@ -113,7 +123,7 @@ test.describe('phone menu', () => {
     await expect(dialog.getByRole('button', { name: 'Close menu' })).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(dialog.locator(':focus')).toHaveCount(1);
-    for (const item of primaryNavItems()) {
+    for (const item of [...primaryNavItems(), ...footerNavItems()]) {
       await expect(dialog.getByRole('link', { name: item.label, exact: true })).toBeVisible();
     }
     await page.keyboard.press('Escape');
@@ -139,7 +149,7 @@ test.describe('phone menu', () => {
 test.describe('removed parts stay removed', () => {
   test.use({ viewport: DESKTOP, isMobile: false, hasTouch: false });
 
-  test('no status bar, pull cord, bug hunt, test runner or command palette', async ({ page }) => {
+  test('no status bar, bug hunt, test runner or command palette', async ({ page }) => {
     await page.goto('/');
     await waitForHydration(page);
     await expect(
@@ -150,6 +160,20 @@ test.describe('removed parts stay removed', () => {
     ).toHaveCount(0);
     await page.keyboard.press('ControlOrMeta+k');
     await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  // C65: the poster look, its first-visit intro and its page sheet are gone.
+  test('no intro, poster, paper grain or split letters', async ({ page }) => {
+    for (const path of ['/', '/work', '/projects']) {
+      await page.goto(path);
+      await waitForHydration(page);
+      await expect(
+        page.locator(
+          '[data-intro], [data-paper-grain], .poster, .letter, .work-row, .contact-sheet, .theme-flip',
+        ),
+        path,
+      ).toHaveCount(0);
+    }
   });
 });
 

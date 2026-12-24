@@ -3,7 +3,7 @@ export interface NavItem {
   label: string;
 }
 
-/** The top bar (C51): the main pages. Work hides until a case study is approved (spec 4.3). */
+/** The top bar: the main pages. */
 export const PRIMARY_NAV: readonly NavItem[] = [
   { href: '/projects', label: 'Projects' },
   { href: '/work', label: 'Work' },
@@ -12,7 +12,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
   { href: '/contact', label: 'Contact' },
 ];
 
-/** The footer (C51): the pages that left the top bar. Notes hides until a note is visible (C30). */
+/** The footer: the pages that left the top bar. Notes hides until a note is visible (C30). */
 export const FOOTER_NAV: readonly NavItem[] = [
   { href: '/skills', label: 'Skills' },
   { href: '/notes', label: 'Notes' },
