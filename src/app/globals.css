@@ -1288,6 +1288,14 @@
   a {
     color: #000000;
   }
+  /* A PDF holds its words in the order they are drawn, and positioned ones are drawn last: the resume's
+     project names would all come after their descriptions. Paper has no links to widen. */
+  .hit-area {
+    position: static;
+  }
+  .hit-area::before {
+    content: none;
+  }
   a[href^='http']::after {
     content: ' (' attr(href) ')';
     font-size: 8.5pt;

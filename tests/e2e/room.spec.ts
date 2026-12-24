@@ -2,7 +2,7 @@ import { expect, test as base, type Page } from '../helpers/test';
 import { focusEntirelyObscured } from '../helpers/a11y';
 import { contrastsBehind, luminances, type Reading } from '../helpers/contrast';
 import { waitForHydration } from '../helpers/hydration';
-import { tabKey } from '../helpers/keys';
+import { pressEnd, tabKey } from '../helpers/keys';
 import { roomDraws, roomSettled, roomStill, stopAt, withRoom } from '../helpers/room';
 import { startInTheme } from '../helpers/theme';
 import { settleTransitions } from '../helpers/transitions';
@@ -188,7 +188,7 @@ test.describe('open', () => {
 
   test('the End key walks to the email', async ({ page }) => {
     await openHome(page);
-    await page.keyboard.press('End');
+    await pressEnd(page);
     await roomStill(page);
     await expect(page.locator('.email')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('[data-near]')).toHaveCount(0);

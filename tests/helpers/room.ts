@@ -15,8 +15,8 @@ const SLOW = 15_000;
 
 /**
  * Lets the room open on software drawing, and counts its draws. Then wait with `roomSettled`. It draws a
- * quarter of the pixels, as the room does by itself on a slow machine: at full size a busy machine spends
- * so long on each frame that Chromium never gets to move the page for the keyboard.
+ * quarter of the pixels, as the room does by itself on a slow machine: at full size each frame takes a busy
+ * machine so long that Chromium often loses the scroll of a key (`pressEnd` in keys.ts).
  */
 export async function withRoom(page: Page, { renderer = 'A real graphics chip' } = {}) {
   await page.addInitScript((name) => {

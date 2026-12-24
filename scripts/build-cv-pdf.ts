@@ -59,7 +59,9 @@ async function main() {
 
   try {
     await waitForServer(server);
-    const browser = await chromium.launch();
+    // Linux moves letters to whole pixels. A parser then reads gaps inside words, even in the email
+    // address: "vincentjericoalcuran@ gmail.com".
+    const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
     const page = await browser.newPage();
     await page.goto(URL, { waitUntil: 'networkidle' });
     await page.emulateMedia({ media: 'print', colorScheme: 'light' });

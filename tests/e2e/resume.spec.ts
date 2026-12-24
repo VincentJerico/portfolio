@@ -1,5 +1,6 @@
 import { expect, test } from '../helpers/test';
 import { education, profile } from '../../src/content';
+import { projectsInOrder } from '../../src/lib/content';
 import { expectTheme } from '../helpers/a11y';
 import { luminance, srgb } from '../helpers/colour';
 import { loadDenylist } from '../helpers/denylist';
@@ -86,6 +87,9 @@ test('the CV text reads cleanly for parsers and carries no private data', async 
   const text = await pdfText(new Uint8Array(await (await request.get(profile.cvPdf)).body()));
   expect(text).toContain(profile.fullName);
   expect(text).toContain(profile.email);
+  // Each project's name stands before its own line, in one piece.
+  const oneLine = text.replace(/\s+/g, ' ');
+  for (const { name, line } of projectsInOrder()) expect(oneLine).toContain(`${name}: ${line}`);
   expect(text).not.toMatch(/(\+63|0)9\d{2}[\s-]?\d{3}[\s-]?\d{4}/);
   const lower = text.toLowerCase();
   const leaked = loadDenylist().filter((term) => lower.includes(term.toLowerCase()));

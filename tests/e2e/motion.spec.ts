@@ -1,4 +1,5 @@
 import { projectsInOrder } from '../../src/lib/content';
+import { pressEnd } from '../helpers/keys';
 import { sameColour, srgb } from '../helpers/colour';
 import { contrastBehind } from '../helpers/contrast';
 import { waitForHydration } from '../helpers/hydration';
@@ -638,8 +639,7 @@ test.describe('smooth scrolling', () => {
     test('the keyboard still scrolls natively', async ({ page }) => {
       await open(page, '/');
       expect(await smooth(page)).toBe(true);
-      await page.keyboard.press('End');
-      await expect.poll(() => atBottom(page), { timeout: 10_000 }).toBe(true);
+      await pressEnd(page);
     });
   });
 
