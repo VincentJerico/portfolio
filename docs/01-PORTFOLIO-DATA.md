@@ -154,6 +154,7 @@ short description, and Gercon and Sentimo with a picture; their code stays priva
   - Offline, only entries and check-ins can be changed.
 - Source: private repository `Sentimo`: pull request 30 (test totals of the local run), `tests/db/`, `playwright.config.ts`, `SPEC.md` (2026-12-25)
 - Rule: Never show: the repository link, or anyone's real money. A CI badge is left out.
+- Picture: the Today page of the app itself, run on a local test database with a made-up person and made-up amounts (2026-12-25)
 
 ### 3.3 TaskFlow
 
