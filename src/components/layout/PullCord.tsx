@@ -4,7 +4,7 @@ import { useLights } from './use-lights';
 
 /**
  * The pull cord (C53): a light-pull hanging from the top-right corner, the room's light switch from
- * 1024 px up (ThemeSwitch hangs a short one in the bar below that). Both are the same real toggle, named
+ * 1024 px up (below that ThemeSwitch is a button in the bar). Both are the same real toggle, named
  * "Lights" and pressed while they are on, so keyboards and screen readers meet one switch at every width.
  * It settles from a short swing on arrival, dips on hover, and a tug stretches it, springs back and swings
  * it to rest while the light spreads from the knob (globals.css). It starts 3rem above the viewport, so a
@@ -18,7 +18,7 @@ export function PullCord() {
         type="button"
         data-no-press
         aria-pressed={pressed}
-        onClick={(event) => pull(event.currentTarget)}
+        onClick={(event) => pull(event.currentTarget.querySelector<HTMLElement>('.cord-knob')!)}
         className="pull-cord-button"
       >
         <span className="sr-only">Lights</span>

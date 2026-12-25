@@ -180,16 +180,25 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
-test('labels sit beside their fields on wide screens and above them on narrow ones', async ({
-  page,
-}) => {
-  await open(page);
-  const label = await page.locator('label[for="contact-email"]').boundingBox();
-  const input = await field(page, 'Email').boundingBox();
-  const wide = page.viewportSize()!.width >= 640;
-  expect(label!.x + label!.width <= input!.x, 'label beside field').toBe(wide);
-  expect(label!.y + label!.height <= input!.y, 'label above field').toBe(!wide);
-});
+// C66: from 1024 px the form is two columns, the message beside the rest, each label above its field.
+for (const [width, beside, columns] of [
+  [390, false, 1],
+  [800, true, 1],
+  [1280, false, 2],
+] as const) {
+  test(`at ${width} px labels sit ${beside ? 'beside' : 'above'} their fields, in ${columns} column${columns > 1 ? 's' : ''}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page);
+    const label = (await page.locator('label[for="contact-email"]').boundingBox())!;
+    const email = (await field(page, 'Email').boundingBox())!;
+    const message = (await field(page, 'Message').boundingBox())!;
+    expect(label.x + label.width <= email.x, 'label beside field').toBe(beside);
+    expect(label.y + label.height <= email.y, 'label above field').toBe(!beside);
+    expect(message.x >= email.x + email.width, 'message beside the rest').toBe(columns === 2);
+  });
+}
 
 test('each field has a hint, and the email field asks for an email keyboard', async ({ page }) => {
   await open(page);

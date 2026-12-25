@@ -34,14 +34,22 @@ export function Picture({
 }
 
 /** A project's own picture as a lit screen, and nothing else: it stays where it is. */
-function Screen({ cover, sizes, first }: { cover: Image; sizes: string; first?: boolean }) {
+function Screen({
+  cover,
+  ...picture
+}: {
+  cover: Image;
+  sizes: string;
+  first?: boolean;
+  decorative?: boolean;
+}) {
   const { zoom = 1, x = 50, y = 50 } = cover.thumb ?? {};
   return (
     <span
       className="screen"
       style={{ '--zoom': zoom, '--zoom-at': `${x}% ${y}%` } as CSSProperties}
     >
-      <Picture image={cover} sizes={sizes} first={first} />
+      <Picture image={cover} {...picture} />
     </span>
   );
 }
@@ -51,6 +59,8 @@ interface ScreenProps {
   cover: Image;
   sizes: string;
   first?: boolean;
+  /** Its project is named right beside it, so it has nothing to add for a screen reader. */
+  decorative?: boolean;
 }
 
 /** From a list (links of type `morph`), the picture flies into the project's page. */

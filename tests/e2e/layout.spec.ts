@@ -200,7 +200,9 @@ test.describe('layout', () => {
     test(`content stays inside its box on ${route}`, async ({ page }) => {
       await page.goto(route);
       await waitForHydration(page);
-      // The portrait's back is hidden until the card is flipped, so flip it to measure it.
+      // The portrait's back is hidden until the card is flipped, so flip it to measure it. The resume has
+      // one only on a wide window.
+      await page.setViewportSize({ width: 1280, height: 900 });
       for (const card of await page.locator('[data-portrait-card]').all()) {
         await card.click();
         await expect(card.locator('.portrait-back')).toBeVisible();
@@ -428,6 +430,59 @@ test.describe('layout', () => {
     });
     expect(width).toBe('0px');
   });
+});
+
+/** The longest stretch of the page where nothing reaches past this share of its width, in px. */
+function emptyPast(share: number): number {
+  const main = document.querySelector('main')!;
+  const past = document.documentElement.clientWidth * share;
+  const spans: [top: number, bottom: number][] = [];
+  const add = (box: DOMRect) => {
+    if (box.width && box.right > past) spans.push([box.top + scrollY, box.bottom + scrollY]);
+  };
+  const seen = [...main.querySelectorAll('*')].filter(
+    (el) => el.checkVisibility() && !el.closest('.sr-only'),
+  );
+  const range = document.createRange();
+  for (const el of seen) {
+    if (el.matches('img, svg, input, textarea, button')) add(el.getBoundingClientRect());
+    for (const node of el.childNodes) {
+      if (node.nodeType !== Node.TEXT_NODE || !node.textContent!.trim()) continue;
+      range.selectNodeContents(node);
+      for (const box of range.getClientRects()) add(box);
+    }
+  }
+  const end = Math.max(...seen.map((el) => el.getBoundingClientRect().bottom + scrollY));
+  let filledTo = main.getBoundingClientRect().top + scrollY;
+  let longest = 0;
+  for (const [top, bottom] of [...spans.sort((a, b) => a[0] - b[0]), [end, end] as const]) {
+    longest = Math.max(longest, top - filledTo);
+    filledTo = Math.max(filledTo, bottom);
+  }
+  return Math.round(longest);
+}
+
+// C66: Vincent's resume once had nothing on its right from top to bottom: at 1280 px it stopped at 63% of the
+// width, so the right half alone would not have shown it there. Home is the room, which fills the
+// window itself, and a note is one column of text.
+test.describe('no page leaves its right side empty', () => {
+  test.use({ isMobile: false, hasTouch: false });
+  const routes = EVERY_ROUTE.filter((route) => route !== '/' && !route.startsWith('/notes'));
+
+  for (const width of [1280, 1722]) {
+    test(`at ${width} px`, async ({ page }) => {
+      test.slow();
+      await page.setViewportSize({ width, height: 900 });
+      const longest: { route: string; half: number; third: number }[] = [];
+      for (const route of routes) {
+        await arrive(page, route, 'dark', 'none');
+        const half = await page.evaluate(emptyPast, 0.52);
+        longest.push({ route, half, third: await page.evaluate(emptyPast, 0.65) });
+      }
+      // Half a window or so with nothing on the right, and never a whole one with the last third bare.
+      expect(longest.filter(({ half, third }) => half > 520 || third > 900)).toEqual([]);
+    });
+  }
 });
 
 test.describe('nothing moves under the reader', () => {

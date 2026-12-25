@@ -70,7 +70,7 @@ Approved by Vincent on 2026-12-25 (decision C65). It is not a theme: no costume,
 
 **Key Characteristics:**
 
-- Dark by default for everyone. The pull cord turns the lights on.
+- Dark by default for everyone. The pull cord, or the moon in the top bar on a small screen, turns the lights on.
 - No accent colour. Colour comes from the pictures.
 - One typeface, set wide and calm for titles.
 - One large motion idea, the walk through the room, and small quiet ones that belong to it.
@@ -106,7 +106,8 @@ monospace face.
 - **Display** (500, up to 6rem, width 112%): the one title of a page. Its words rise into place.
 - **Headline** (500, up to 3.25rem, width 110%): sections.
 - **Title** (550, up to 1.25rem): entries in a list.
-- **Lead** (400, up to 1.75rem, muted, 46 characters wide): the sentence a page opens with.
+- **Lead** (400, up to 1.75rem, muted, 46 characters wide): the sentence a page opens with. The introduction on
+  About is larger, up to 2.75rem in full ink, and fills the side of the portrait.
 - **Body** (400, 1.0625rem, at most 68 characters wide): the rest.
 - **Label**: small muted text for dates and field names, in sentence case.
 
@@ -115,10 +116,15 @@ monospace face.
 A single container (`shell`) up to 105rem wide with a fluid gutter. Blocks on a page are one `rhythm` apart, home's
 sections one `section` apart. Left-aligned throughout.
 
+A page uses both sides of a wide window (decision C66): no page leaves its right half empty for more than about half
+a screen, except a note, which is one column of text. A page's name and its opening sentence stand at the two ends (`page-top`, from 80rem). A heading stands on
+the left of its content (`split`, from 64rem). Short facts run in one line, forms and lists in two or three columns.
+Fill a side with what the page already says, or with a picture of the work, never with decoration.
+
 Home places each project's picture on one side and its words on the other, and swaps sides each time. On a window
 no wider than 13:10 the picture stands above the words, which wait there until the camera moves on. Projects are
 two columns, the second set lower than the first, and one column under 48rem; a project without a picture takes a
-full-width row. Two-column tables wrap; wider ones turn into one block per row under 40rem.
+full-width row, or the other half of a row whose picture would hang alone. Two-column tables wrap; wider ones turn into one block per row under 40rem.
 
 ## Elevation & Depth
 
@@ -151,11 +157,11 @@ Pill-shaped. Primary is Ink with Night text, secondary is an outline, ghost is u
 Ruled rows (`Rows`, `Points`, defect tickets, folds). A row's text rises as it enters. Its name is underlined from
 the left on hover and focus.
 
-### Pull cord
+### Light switch
 
-The light switch. It hangs at the top right from 64rem; below that a short one hangs in the top bar beside its
-name. Both are one button named "Lights", pressed when the lights are on. A pull swings the cord and the other
-light spreads from its knob.
+From 64rem it is the pull cord at the top right. Below that it is a moon in the top bar that opens into a sun as the
+lights come on. Both are one button named "Lights", pressed when the lights are on, and the other light spreads from
+it. A pull also swings the cord.
 
 ### Portrait card
 

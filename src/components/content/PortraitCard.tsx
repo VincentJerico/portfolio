@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 
-const SIZES = '(min-width: 1024px) 18rem, (min-width: 768px) 14rem, 18rem';
+const SIZES = '(min-width: 80rem) 22rem, 18rem';
 
 /**
  * The portrait as a flippable card (C62): the whole card is one button, and the back says who it is in a
@@ -17,12 +17,15 @@ export function PortraitCard({
   role,
   company,
   place,
+  first,
 }: {
   photo: string;
   name: string;
   role: string;
   company: string;
   place: string;
+  /** The page opens on it at every size, so it loads before anything else. */
+  first?: boolean;
 }) {
   const [flipped, setFlipped] = useState(false);
   return (
@@ -32,7 +35,7 @@ export function PortraitCard({
       data-no-press
       aria-pressed={flipped}
       onClick={() => setFlipped((value) => !value)}
-      className="portrait-card group block w-full max-w-72 cursor-pointer text-left"
+      className="portrait-card group block w-full max-w-72 cursor-pointer text-left md:max-w-none"
     >
       {/* WCAG 2.5.3: the visible "Flip" text stays inside the accessible name. */}
       <span className="sr-only">
@@ -46,8 +49,8 @@ export function PortraitCard({
             width={510}
             height={680}
             sizes={SIZES}
-            loading="eager"
-            fetchPriority="high"
+            loading={first ? 'eager' : 'lazy'}
+            fetchPriority={first ? 'high' : undefined}
             className="h-full w-full rounded-card object-cover"
           />
           <span className="portrait-hint label">Flip</span>

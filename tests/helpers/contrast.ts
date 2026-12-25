@@ -59,7 +59,8 @@ export interface Reading {
  * The contrast of texts over whatever is really painted behind them, which axe cannot judge when that is
  * a canvas or a picture: the words are hidden, the place they stand is photographed, and each text's
  * colour is compared with every pixel there. The ratio is the one that 99% of the pixels reach, so a
- * speck of noise never decides. The texts must be on screen and done fading.
+ * speck of noise never decides. The texts must be on screen and done fading. An icon button is held to the
+ * same measure as its words would be.
  */
 export async function contrastsBehind(page: Page, texts: Locator): Promise<Reading[]> {
   const found = await texts.evaluateAll((elements) =>
@@ -74,13 +75,25 @@ export async function contrastsBehind(page: Page, texts: Locator): Promise<Readi
         range.selectNodeContents(walk.currentNode);
         rects.push(...[...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0));
       }
+      // A button that shows an icon and no words stands where its icon does.
+      const icon = el.querySelector('svg');
+      let painted: string | undefined;
+      if (rects.length === 0 && icon) {
+        rects.push(icon.getBoundingClientRect());
+        // What its first shape is really painted with, which need not be the button's own colour.
+        const shape = [...icon.querySelectorAll('path, circle, rect')].find(
+          (part) => !part.closest('mask, clipPath, defs'),
+        )!;
+        const { fill, stroke } = getComputedStyle(shape);
+        painted = fill === 'none' ? stroke : fill;
+      }
       let opacity = 1;
       for (let at: Element | null = el; at; at = at.parentElement)
         opacity *= Number(getComputedStyle(at).opacity);
-      const { color, fontSize } = getComputedStyle(el);
+      const { color: ink, fontSize } = getComputedStyle(el);
       return {
         text: el.textContent!.trim(),
-        color,
+        color: painted ?? ink,
         fontSize: parseFloat(fontSize),
         opacity,
         left: Math.min(...rects.map((r) => r.left)),
@@ -102,7 +115,7 @@ export async function contrastsBehind(page: Page, texts: Locator): Promise<Readi
   // the next reading of the same text.
   const hide = await page.addStyleTag({
     content:
-      '[data-measured], [data-measured] * { -webkit-text-fill-color: transparent !important; background-image: none !important; text-decoration-line: none !important; transition: none !important; }',
+      '[data-measured], [data-measured] * { -webkit-text-fill-color: transparent !important; background-image: none !important; text-decoration-line: none !important; transition: none !important; } [data-measured] svg { visibility: hidden !important; }',
   });
   await texts.evaluateAll((elements) =>
     elements.forEach((el) => el.setAttribute('data-measured', '')),

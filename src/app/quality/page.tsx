@@ -77,7 +77,7 @@ export default function QualityPage() {
 
   return (
     <div className="page">
-      <header className="flex flex-col gap-6">
+      <header className="page-top">
         <Title text="Quality" />
         <p className="lead">Every push to this site runs the gates below.</p>
       </header>
@@ -85,57 +85,72 @@ export default function QualityPage() {
       <Section id="latest-run" title="Latest run">
         {real ? (
           <div className="flex flex-col gap-6">
-            <dl className="grid gap-x-8 gap-y-3 border-t border-line pt-4 sm:grid-cols-[8rem_1fr] sm:items-baseline">
-              <dt className="label pt-0.5 text-ink-muted">Result</dt>
-              <dd>
-                <StatusChip status={report.overall} />
-              </dd>
-              <dt className="label pt-0.5 text-ink-muted">Date</dt>
-              <dd className="text-ink">{formatDay(report.generatedAt.slice(0, 10))}</dd>
-              <dt className="label pt-0.5 text-ink-muted">Commit</dt>
-              <dd className="font-mono text-ink">{report.commit}</dd>
-              <dt className="label pt-0.5 text-ink-muted">Run</dt>
-              <dd>
-                <a href={report.runUrl} className="inline-flex min-h-11 items-center">
-                  View the GitHub Actions run
-                </a>
-              </dd>
+            <dl className="grid grid-cols-2 gap-x-8 gap-y-5 border-t border-line pt-6 lg:grid-cols-4">
+              <div>
+                <dt className="label text-ink-muted">Result</dt>
+                <dd className="mt-1">
+                  <StatusChip status={report.overall} />
+                </dd>
+              </div>
+              <div>
+                <dt className="label text-ink-muted">Date</dt>
+                <dd className="mt-1 text-ink">{formatDay(report.generatedAt.slice(0, 10))}</dd>
+              </div>
+              <div>
+                <dt className="label text-ink-muted">Commit</dt>
+                <dd className="mt-1 font-mono text-ink">{report.commit}</dd>
+              </div>
+              <div>
+                <dt className="label text-ink-muted">Run</dt>
+                <dd className="mt-1">
+                  <a href={report.runUrl} className="hit-area">
+                    View the GitHub Actions run
+                  </a>
+                </dd>
+              </div>
             </dl>
-            <Disclosure summary="Results by gate">
-              <DataTable
-                caption="Gates"
-                columns={['Gate', 'Tool', 'Result', 'Details']}
-                rows={report.gates.map((g) => [g.gate, g.tool, g.result.toUpperCase(), g.details])}
-              />
-            </Disclosure>
-            {report.lighthouse.length > 0 && (
-              <Disclosure summary="Lighthouse scores">
+            <div className="folds">
+              <Disclosure summary="Results by gate">
                 <DataTable
-                  caption="Lighthouse (mobile, median of 5 runs)"
-                  columns={['Route', 'Performance', 'Accessibility', 'Best practices', 'SEO']}
-                  rows={report.lighthouse.map((l) => [
-                    l.route,
-                    <Score key="p" value={l.performance} />,
-                    <Score key="a" value={l.accessibility} />,
-                    <Score key="b" value={l.bestPractices} />,
-                    <Score key="s" value={l.seo} />,
+                  caption="Gates"
+                  columns={['Gate', 'Tool', 'Result', 'Details']}
+                  rows={report.gates.map((g) => [
+                    g.gate,
+                    g.tool,
+                    g.result.toUpperCase(),
+                    g.details,
                   ])}
                 />
               </Disclosure>
-            )}
-            {Object.keys(report.routes).length > 0 && (
-              <Disclosure summary="Results by page">
-                <DataTable
-                  caption="Per-route checks (integrity and axe, Chromium)"
-                  columns={['Route', 'Result', 'Duration']}
-                  rows={Object.entries(report.routes).map(([route, r]) => [
-                    route,
-                    r.status.toUpperCase(),
-                    `${(r.durationMs / 1000).toFixed(1)} s`,
-                  ])}
-                />
-              </Disclosure>
-            )}
+              {report.lighthouse.length > 0 && (
+                <Disclosure summary="Lighthouse scores">
+                  <DataTable
+                    caption="Lighthouse (mobile, median of 5 runs)"
+                    columns={['Route', 'Performance', 'Accessibility', 'Best practices', 'SEO']}
+                    rows={report.lighthouse.map((l) => [
+                      l.route,
+                      <Score key="p" value={l.performance} />,
+                      <Score key="a" value={l.accessibility} />,
+                      <Score key="b" value={l.bestPractices} />,
+                      <Score key="s" value={l.seo} />,
+                    ])}
+                  />
+                </Disclosure>
+              )}
+              {Object.keys(report.routes).length > 0 && (
+                <Disclosure summary="Results by page">
+                  <DataTable
+                    caption="Per-route checks (integrity and axe, Chromium)"
+                    columns={['Route', 'Result', 'Duration']}
+                    rows={Object.entries(report.routes).map(([route, r]) => [
+                      route,
+                      r.status.toUpperCase(),
+                      `${(r.durationMs / 1000).toFixed(1)} s`,
+                    ])}
+                  />
+                </Disclosure>
+              )}
+            </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
@@ -147,8 +162,8 @@ export default function QualityPage() {
         )}
       </Section>
 
-      <Section id="gates" title="The gates">
-        <ul className="border-t border-line">
+      <Section id="gates" title="The gates" split>
+        <ul className="border-t border-line xl:grid xl:grid-cols-2 xl:gap-x-12">
           {GATES.map((gate) => (
             <li key={gate.name} className="border-b border-line py-2">
               <Disclosure summary={gate.name}>

@@ -105,17 +105,19 @@ export default function HomePage() {
         </section>
 
         {job && (
-          <section aria-labelledby="work-heading">
+          <section aria-labelledby="work-heading" className="split border-t border-line pt-8">
             <h2 id="work-heading">{job.company}</h2>
-            <p className="mt-3 text-lg text-ink-muted">
-              {job.title}, {formatPeriod(job.start, job.end)}. {job.lead}
-            </p>
-            <Link
-              href="/work"
-              className="sweep sweep-on mt-4 inline-flex min-h-11 items-center text-lg font-medium"
-            >
-              <span>About this work</span>
-            </Link>
+            <div>
+              <p className="lead">
+                {job.title}, {formatPeriod(job.start, job.end)}. {job.lead}
+              </p>
+              <Link
+                href="/work"
+                className="sweep sweep-on mt-4 inline-flex min-h-11 items-center text-lg font-medium"
+              >
+                <span>About this work</span>
+              </Link>
+            </div>
           </section>
         )}
       </div>

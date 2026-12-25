@@ -91,7 +91,7 @@ export function RunSummaryPanel({
           )}
         </ul>
       )}
-      <dl className="flex flex-col gap-4">
+      <dl className="facts">
         {rows.map(([term, value]) => (
           <div key={term}>
             <dt className="label text-ink-muted">{term}</dt>

@@ -377,22 +377,79 @@
   .light .cord-knob {
     background: var(--text);
   }
-  /* Below 64rem the cord is short and hangs in the bar itself, from the top edge of the screen. */
-  .short-cord {
-    --tug: 0.5rem;
+  /* Below 64rem the switch is a button in the bar: a moon while the room is dark. As the lights come on
+     the bite leaves it, it draws in to a sun, and the rays turn out of it. */
+  .light-switch {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    color: var(--text);
   }
-  .short-cord .pull-cord {
-    position: relative;
-    transform-origin: 50% -1.75rem;
+  .light-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    overflow: visible;
   }
-  .short-cord .cord-line {
-    position: absolute;
-    bottom: 100%;
-    height: 4rem;
+  .light-disc,
+  .light-rays {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
   }
-  .short-cord .cord-knob {
-    width: 0.75rem;
-    height: 0.75rem;
+  .light-disc {
+    fill: currentColor;
+    rotate: -20deg;
+  }
+  .light-bite {
+    translate: 4.5px -3.5px;
+  }
+  .light-rays {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    scale: 0.4;
+    rotate: -60deg;
+    opacity: 0;
+  }
+  .light .light-disc {
+    scale: 0.52;
+    rotate: 0deg;
+  }
+  .light .light-bite {
+    translate: 18px -14px;
+  }
+  .light .light-rays {
+    scale: 1;
+    rotate: 0deg;
+    opacity: 1;
+  }
+  /* Animations, because next-themes holds every transition still while the theme changes. */
+  .light [data-turned='on'] :is(.light-disc, .light-bite, .light-rays) {
+    animation: sun-disc var(--dur-up) var(--ease-glide);
+  }
+  .light [data-turned='on'] .light-bite {
+    animation-name: sun-bite;
+  }
+  .light [data-turned='on'] .light-rays {
+    animation-name: sun-rays;
+  }
+  .dark [data-turned='off'] :is(.light-disc, .light-bite, .light-rays) {
+    animation: moon-disc var(--dur-up) var(--ease-glide);
+  }
+  .dark [data-turned='off'] .light-bite {
+    animation-name: moon-bite;
+  }
+  .dark [data-turned='off'] .light-rays {
+    animation-name: moon-rays;
+  }
+  /* Neither switch can do anything without a script. */
+  @media (scripting: none) {
+    .light-switch,
+    .pull-cord-hang {
+      display: none;
+    }
   }
   /* Forced colours replace backgrounds, which would erase the string: draw it in the system text
      colour instead. */
@@ -639,13 +696,13 @@
      before any script runs, so the page never changes height while it is being read. */
   [data-room='none'] {
     --hero-room: 112lvh;
-    --scene-room: 88lvh;
+    --scene-room: 66lvh;
     --ending-room: 0;
   }
   @media (prefers-reduced-motion: reduce) {
     :root:not([data-room]) {
       --hero-room: 112lvh;
-      --scene-room: 88lvh;
+      --scene-room: 66lvh;
       --ending-room: 0;
     }
   }
@@ -800,17 +857,18 @@
     background: linear-gradient(in oklab to bottom, transparent, var(--bg) 7rem);
   }
 
-  /* The areas BossLabs builds are tested against, a line of large words each. Each is readable in its
-     unlit state (the muted ink is AA) and lights up as it scrolls to the middle. */
+  /* The areas BossLabs builds are tested against, one sentence of large words from side to side. Each area
+     is readable in its unlit state (the muted ink is AA) and lights up as it scrolls to the middle. */
   .areas {
-    display: flex;
-    flex-direction: column;
-    row-gap: 0.16em;
     font-weight: 500;
     font-stretch: 110%;
     font-size: clamp(2rem, 1rem + 5vw, 6rem);
     line-height: 1.04;
     letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+  .area {
+    display: inline;
   }
 
   /* The email, as large as its line allows. It is not running text, so it escapes the 68ch measure;
@@ -876,11 +934,18 @@
     margin-top: 0.75rem;
     color: var(--text-muted);
   }
-  /* A project without a picture closes the list as a line of its own, so nothing looks missing. */
+  /* A project without a picture is a line of its own, so nothing looks missing. */
   .cards > .card:not(:has(.screen)) {
     grid-column: 1 / -1;
     top: 0;
     border-top: 1px solid var(--border);
+  }
+  /* Beside a picture that would hang alone, it takes the other half of the row instead. */
+  @media (width >= 48rem) {
+    .cards > .card:nth-child(even):not(:has(.screen)) {
+      grid-column: auto;
+      align-self: end;
+    }
   }
   .card:not(:has(.screen)) .card-name {
     font-size: clamp(1.875rem, 1.45rem + 1.8vw, 3.25rem);
@@ -919,6 +984,24 @@
     .report-top:has(.report-shot) {
       grid-template-columns: minmax(0, 1fr) 20rem;
     }
+    /* Its links stand level with the picture's top and its facts with the picture's foot. */
+    .report-top:has(.report-shot) > section {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+  }
+  .facts {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  /* Without a picture the facts are one line across the page. */
+  .report-top:not(:has(.report-shot)) .facts {
+    flex-flow: row wrap;
+    gap: 1.5rem clamp(2rem, 6vw, 7rem);
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
   }
 
   /* On a short window the whole picture still fits under the bar. */
@@ -1016,13 +1099,173 @@
     display: inline-block;
     font-weight: 500;
     font-stretch: 112%;
-    font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem);
+    font-size: clamp(2rem, 1.2rem + 3.2vw, 4.75rem);
     line-height: 1.02;
     letter-spacing: -0.035em;
   }
   @media (width >= 64rem) {
     .next:has(.next-shot) {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+  .next:not(:has(.next-shot)) {
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+  }
+  .next:not(:has(.next-shot)) .next-name {
+    font-size: clamp(2.75rem, 1.55rem + 5.1vw, 6rem);
+  }
+
+  /* ---- Pages from side to side -------------------------------------------------------------------- */
+
+  /* A page's name, and the sentence it opens with: one above the other, or level with each other at both
+     ends of the page where the longest name has room for that. */
+  .page-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem clamp(2rem, 4vw, 4.5rem);
+  }
+  @media (width >= 80rem) {
+    .page-top {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+    }
+  }
+
+  /* A heading on the left and what it is about on the right. */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem clamp(2rem, 4vw, 4.5rem);
+  }
+  @media (width >= 64rem) {
+    .split {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+
+  /* About: the portrait stands beside the name and the introduction, which is set to fill its side. */
+  .about-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem clamp(2rem, 5vw, 6rem);
+  }
+  .about-intro {
+    max-inline-size: none;
+    font-size: clamp(1.25rem, 0.9rem + 1.75vw, 2.75rem);
+    line-height: 1.25;
+    color: var(--text);
+  }
+  @media (width >= 48rem) {
+    .about-top {
+      grid-template: auto 1fr / clamp(14rem, 32vw, 22rem) minmax(0, 1fr);
+    }
+    .about-top > .portrait-card {
+      grid-area: 1 / 1 / span 2;
+    }
+    .about-top > .about-intro {
+      align-self: end;
+    }
+  }
+
+  /* The resume from 64rem up: the name and the summary beside the portrait. */
+  .resume-top {
+    display: contents;
+  }
+  .resume-photo {
+    display: none;
+  }
+  @media screen and (width >= 64rem) {
+    .resume-top {
+      display: grid;
+      grid-template: auto 1fr / minmax(0, 1fr) clamp(14rem, 19vw, 20rem);
+      gap: 3rem clamp(2rem, 5vw, 6rem);
+    }
+    .resume-photo {
+      display: block;
+      grid-area: 1 / 2 / span 2;
+    }
+  }
+
+  /* The resume's projects: a list, in two columns from 64rem up. From 90rem it is one column beside a screen
+     that shows the project pointed at or focused, and the first until then, and that keeps up with the list as
+     the page scrolls. A project without a picture shows its name there. */
+  .spotlight {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .spot-screen {
+    display: none;
+  }
+  @media screen and (width >= 64rem) {
+    .spotlight {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 3rem;
+    }
+    .spot {
+      padding-block: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+  }
+  @media screen and (width >= 90rem) {
+    .spotlight {
+      --gap: clamp(2rem, 4vw, 4.5rem);
+      --screen-width: calc((100% - var(--gap)) * 0.55);
+      position: relative;
+      display: block;
+      padding-right: calc(var(--screen-width) + var(--gap));
+    }
+    /* Its box reaches back over the gap, so the pointer can go from the name to the picture (WCAG 1.4.13). */
+    .spot-screen {
+      position: absolute;
+      inset: 0 0 0 auto;
+      display: block;
+      width: calc(var(--screen-width) + var(--gap));
+      padding-left: var(--gap);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-base) var(--ease-glide);
+    }
+    .spot-screen > a {
+      position: sticky;
+      top: calc(var(--bar) + 1rem);
+      display: block;
+      text-decoration: none;
+    }
+    .spot-name {
+      display: flex;
+      align-items: end;
+      aspect-ratio: var(--screen);
+      padding: clamp(1.5rem, 2.5vw, 2.75rem);
+      border-radius: clamp(8px, 0.4rem + 0.35vw, 14px);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 500;
+      font-stretch: 112%;
+      font-size: clamp(2.75rem, 4.2vw, 5rem);
+      line-height: 1.02;
+      letter-spacing: -0.035em;
+    }
+    /* The first is always lit, and the one asked for lies over it: by the pointer, or before that by the
+       keyboard. */
+    .spot:is(:first-child, :hover, :has(:focus-visible)) > .spot-screen {
+      opacity: 1;
+    }
+    /* Only the picture is a link: the empty space around it is never one. */
+    .spot:is(:first-child, :has(:focus-visible)) > .spot-screen > a {
+      pointer-events: auto;
+    }
+    .spot:hover > .spot-screen {
+      z-index: 1;
+      pointer-events: auto;
+    }
+    .spot:has(:focus-visible) > .spot-screen {
+      z-index: 2;
+    }
+    .spot:is(:hover, :has(:focus-visible)) {
+      border-color: var(--text);
     }
   }
 
@@ -1338,6 +1581,43 @@
     opacity: 0;
   }
 }
+/* The light switch: from the moon to the sun, and back. */
+@keyframes sun-disc {
+  from {
+    scale: 1;
+    rotate: -20deg;
+  }
+}
+@keyframes sun-bite {
+  from {
+    translate: 4.5px -3.5px;
+  }
+}
+@keyframes sun-rays {
+  from {
+    scale: 0.4;
+    rotate: -60deg;
+    opacity: 0;
+  }
+}
+@keyframes moon-disc {
+  from {
+    scale: 0.52;
+    rotate: 0deg;
+  }
+}
+@keyframes moon-bite {
+  from {
+    translate: 18px -14px;
+  }
+}
+@keyframes moon-rays {
+  from {
+    scale: 1;
+    rotate: 0deg;
+    opacity: 1;
+  }
+}
 @keyframes skeleton-sweep {
   to {
     translate: 100% 0;
@@ -1554,12 +1834,12 @@
     /* A picture comes up out of the dark and turns to face you: from the left on the left, from the
        right on the right. Every range ends at a length as well as a share of the window: on a tall one the
        last parts of a page can't climb any higher than that. */
-    :is(.card .screen, .scene .screen, .shot-in .screen)::after {
+    :is(.card .screen, .scene .screen, .shot-in .screen, .spot-screen .screen)::after {
       animation: unlit linear both;
       animation-timeline: view();
       animation-range: entry 0% cover min(42%, 24rem);
     }
-    :is(.card, .scene) .screen {
+    :is(.card, .scene, .spot-screen) .screen {
       animation: turn-in linear both;
       animation-timeline: view();
       animation-range: entry 0% cover min(42%, 24rem);
@@ -1573,6 +1853,10 @@
     .card:nth-child(even) .screen {
       transform-origin: 100% 50%;
     }
+    .spot-screen .screen {
+      --from: -26deg;
+      transform-origin: 100% 50%;
+    }
 
     :is(.row, .points > li, .folds > *, .skill-group) {
       animation: rise linear both;
@@ -1584,13 +1868,21 @@
       animation-range: entry 0% entry 5.5rem;
     }
 
-    /* Each area lights up as its line nears the middle of the window. */
-    :is(.area, .skill-group h2) {
+    /* Each area lights up as its line nears the middle of the window. Running text is no box, so it has no
+       place on the scroll of its own: the list has, and each area takes its share of the way (`--at`). The share
+       can be a line out, so an area is fully lit a line before the middle. */
+    .areas {
+      view-timeline: --areas block;
+    }
+    .area {
       animation: lit linear both;
-      animation-timeline: view();
-      animation-range: cover min(18%, 10rem) cover min(42%, 24rem);
+      animation-timeline: --areas;
+      animation-range: entry-crossing calc(var(--at) * 100% + min(14svh, 8rem)) entry-crossing
+        calc(var(--at) * 100% + min(36svh, 20rem));
     }
     .skill-group h2 {
+      animation: lit linear both;
+      animation-timeline: view();
       animation-range: entry 0% cover min(30%, 14rem);
     }
 
@@ -1654,11 +1946,11 @@
 }
 @keyframes cord-tug {
   30% {
-    translate: 0 var(--tug, 2.25rem);
+    translate: 0 2.25rem;
     scale: 1 1.12;
   }
   60% {
-    translate: 0 calc(var(--tug, 2.25rem) / -9);
+    translate: 0 -0.25rem;
   }
 }
 @keyframes cord-swing {

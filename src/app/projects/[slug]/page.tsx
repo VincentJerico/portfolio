@@ -61,7 +61,7 @@ export default async function ProjectPage({ params }: PageProps<'/projects/[slug
           ...(project.liveUrl ? { url: project.liveUrl } : {}),
         }}
       />
-      <header className="flex flex-col gap-6">
+      <header className="page-top">
         <Title text={project.name} />
         <p className="lead">{project.summary}</p>
       </header>
@@ -115,7 +115,7 @@ export default async function ProjectPage({ params }: PageProps<'/projects/[slug
       )}
 
       {hasDetails && (
-        <Section id="details" title="Details">
+        <Section id="details" title="Details" split>
           {/* The working detail, folded: find in page opens it, and print shows it all. */}
           <div className="folds">
             {project.decisions.length > 0 && (
