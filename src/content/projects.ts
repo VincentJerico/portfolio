@@ -84,8 +84,8 @@ export const projects: z.input<typeof Project>[] = [
     order: 2,
     cover: cover(
       'sentimo',
-      'The Sentimo sign-in page: a pink header reading "Budgeting that follows your payday", a white sign-in card, and a small smiling coin purse in the corner.',
-      [1.7, 50, 0],
+      'The Sentimo Today page with made-up amounts: what is safe to spend today in large figures, a 10-day streak, budget pockets with their bars, and a smiling coin purse in a salakot hat.',
+      [1.7, 44, 40],
     ),
     line: 'A private budget tracker that follows Filipino paydays.',
     summary:
