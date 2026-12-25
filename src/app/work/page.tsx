@@ -19,7 +19,7 @@ export default function WorkPage() {
   if (!job) notFound();
   return (
     <div className="page">
-      <header className="flex flex-col gap-6">
+      <header className="page-top">
         <Title text={job.company} />
         <p className="lead">
           {job.title}, {formatPeriod(job.start, job.end)}. {job.lead}
@@ -33,18 +33,18 @@ export default function WorkPage() {
         <Areas />
       </section>
 
-      <section aria-labelledby="duties-heading">
-        <h2 id="duties-heading" className="mb-6">
-          What I do
-        </h2>
-        {job.bullets.map((bullet) => (
-          <p key={bullet} className="lead">
-            {bullet}.
+      <section aria-labelledby="duties-heading" className="split border-t border-line pt-8">
+        <h2 id="duties-heading">What I do</h2>
+        <div>
+          {job.bullets.map((bullet) => (
+            <p key={bullet} className="lead">
+              {bullet}.
+            </p>
+          ))}
+          <p className="mt-6 text-ink-muted">
+            The platforms belong to clients, so none of them is named or shown here.
           </p>
-        ))}
-        <p className="mt-6 text-ink-muted">
-          The platforms belong to clients, so none of them is named or shown here.
-        </p>
+        </div>
       </section>
     </div>
   );

@@ -94,7 +94,8 @@ for (const path of PAGES) {
   }) => {
     await page.goto(path);
     const words = await wordsOnShow(page);
-    expect(words.length).toBeGreaterThan(10);
+    // Never a pass because nothing was measured. A note list on a phone has the fewest: ten.
+    expect(words.length).toBeGreaterThanOrEqual(10);
     expect(words.filter((word) => !word.mono && word.family !== 'Mona Sans')).toEqual([]);
     expect(words.filter((word) => word.mono && word.family !== 'ui-monospace')).toEqual([]);
     expect(words.filter((word) => word.size < 11)).toEqual([]);

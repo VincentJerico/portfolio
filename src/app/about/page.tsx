@@ -31,11 +31,10 @@ export default function AboutPage() {
 
   return (
     <div className="page">
-      <header>
-        <Title text="About" />
-      </header>
-
-      <div className="grid items-start gap-x-16 gap-y-10 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-x-24">
+      <div className="about-top">
+        <header>
+          <Title text="About" />
+        </header>
         {profile.photo && (
           <PortraitCard
             photo={profile.photo}
@@ -43,49 +42,44 @@ export default function AboutPage() {
             role={profile.role}
             company={profile.company}
             place={profile.location}
+            first
           />
         )}
-        <div className="flex flex-col gap-rhythm">
-          <p className="lead text-ink">{profile.intro}</p>
+        <p className="lead about-intro">{profile.intro}</p>
+      </div>
 
-          <Section id="background" title="Background">
+      <Section id="background" title="Background">
+        <ul className="border-t border-line">
+          {background.map(({ what, where, when }) => (
+            <li
+              key={what}
+              className="grid gap-x-8 gap-y-1 border-b border-line py-5 md:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10rem]"
+            >
+              <h3>{what}</h3>
+              <p className="label text-ink-muted md:text-right lg:order-last">{when}</p>
+              <p className="text-ink-muted">{where}</p>
+            </li>
+          ))}
+        </ul>
+        <div id="certifications" className="mt-4 scroll-mt-20">
+          <Disclosure summary={`${certifications.length} certifications`}>
             <ul className="border-t border-line">
-              {background.map(({ what, where, when }) => (
+              {certifications.map((cert) => (
                 <li
-                  key={what}
-                  className="grid gap-x-8 gap-y-1 border-b border-line py-5 md:grid-cols-[minmax(0,1fr)_auto]"
+                  key={cert.name}
+                  className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-line py-3"
                 >
-                  <h3>{what}</h3>
-                  <p className="label text-ink-muted md:text-right">{when}</p>
-                  <p className="text-ink-muted">{where}</p>
+                  <span className="text-ink">
+                    {cert.credentialUrl ? <a href={cert.credentialUrl}>{cert.name}</a> : cert.name}
+                    <span className="text-ink-muted">, {cert.issuer}</span>
+                  </span>
+                  <span className="label text-ink-muted">{formatCertDate(cert.date)}</span>
                 </li>
               ))}
             </ul>
-            <div id="certifications" className="mt-4 scroll-mt-20">
-              <Disclosure summary={`${certifications.length} certifications`}>
-                <ul className="border-t border-line">
-                  {certifications.map((cert) => (
-                    <li
-                      key={cert.name}
-                      className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-line py-3"
-                    >
-                      <span className="text-ink">
-                        {cert.credentialUrl ? (
-                          <a href={cert.credentialUrl}>{cert.name}</a>
-                        ) : (
-                          cert.name
-                        )}
-                        <span className="text-ink-muted">, {cert.issuer}</span>
-                      </span>
-                      <span className="label text-ink-muted">{formatCertDate(cert.date)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Disclosure>
-            </div>
-          </Section>
+          </Disclosure>
         </div>
-      </div>
+      </Section>
     </div>
   );
 }

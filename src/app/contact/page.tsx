@@ -17,7 +17,7 @@ export const metadata: Metadata = pageMetadata({
 export default function ContactPage() {
   return (
     <div className="page">
-      <header className="flex flex-col gap-6">
+      <header className="page-top">
         <Title text="Contact" />
         <p className="lead">{profile.location}</p>
       </header>

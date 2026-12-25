@@ -105,13 +105,13 @@ export function ContactForm({ email }: { email: string }) {
       onSubmit={ignoreWhilePending}
       noValidate
       data-status={pending ? 'pending' : state.status}
-      className="flex max-w-3xl flex-col gap-6"
+      className="flex max-w-3xl flex-col gap-6 lg:grid lg:max-w-none lg:grid-cols-2 lg:gap-x-16"
     >
       <Field
         name="name"
         label="Name"
         hint="How I should address you."
-        width="sm:max-w-sm"
+        width="sm:max-w-sm lg:max-w-none"
         defaultValue={values.name}
         error={errorFor('name')}
         handlers={handlers}
@@ -127,7 +127,7 @@ export function ContactForm({ email }: { email: string }) {
         name="email"
         label="Email"
         hint="Where my reply goes, like name@company.com."
-        width="sm:max-w-md"
+        width="sm:max-w-md lg:max-w-none"
         defaultValue={values.email}
         error={errorFor('email')}
         handlers={handlers}
@@ -146,6 +146,7 @@ export function ContactForm({ email }: { email: string }) {
         label="Message"
         hint={`At least ${FIELD_LIMITS.message.min} characters. The role, team or project helps.`}
         multiline
+        place="lg:col-start-2 lg:row-start-1 lg:row-span-2"
         defaultValue={values.message}
         error={errorFor('message')}
         handlers={handlers}
@@ -168,7 +169,7 @@ export function ContactForm({ email }: { email: string }) {
         </label>
       </div>
 
-      <div className="flex flex-col gap-4 sm:pl-[calc(10rem+1.5rem)]">
+      <div className="flex flex-col gap-4 sm:pl-[calc(10rem+1.5rem)] lg:col-start-2 lg:pl-0">
         <div className="flex flex-wrap items-center gap-4">
           <Button type="submit" variant="primary" aria-disabled={pending || undefined}>
             {pending && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
@@ -214,6 +215,8 @@ interface FieldProps {
   hint: string;
   /** Max width from 640px up, sized to what the field holds. Full width when omitted. */
   width?: string;
+  /** Where it stands from 1024px up, where the form is two columns: the message beside the rest. */
+  place?: string;
   defaultValue: string;
   error?: string;
   multiline?: boolean;
@@ -225,13 +228,15 @@ interface FieldProps {
   footer?: ReactNode;
 }
 
-// From 640px up the label and hint sit in a 10rem column beside the control; below that they stack.
+// From 640px up the label and hint sit in a 10rem column beside the control; below that they stack, and
+// again from 1024px up, where the form is two columns.
 function Field(props: FieldProps) {
   const {
     name,
     label,
     hint,
     width = '',
+    place = '',
     defaultValue,
     error,
     multiline,
@@ -254,8 +259,11 @@ function Field(props: FieldProps) {
     ...handlers,
   };
   return (
-    <div className="grid gap-x-6 gap-y-2 sm:grid-cols-[10rem_minmax(0,1fr)]" data-field={name}>
-      <div className="sm:pt-2.5">
+    <div
+      className={`grid gap-x-6 gap-y-2 sm:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-1 lg:content-start ${place}`}
+      data-field={name}
+    >
+      <div className="sm:pt-2.5 lg:pt-0">
         <label htmlFor={id} className="label block text-ink">
           {label}
         </label>

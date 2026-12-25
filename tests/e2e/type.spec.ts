@@ -24,7 +24,7 @@ test.describe('type', () => {
     ['/contact', '.email', -0.035, 1.04, 112],
     ['/work', 'main p.lead', -0.01, 1.35, 100],
     ['/about', 'main .label', 0, 1.4, 100],
-    ['/', 'main p.text-lg', 0, 1.45, 100],
+    ['/resume', 'main p.text-lg', 0, 1.45, 100],
     ['/projects', '.card-line', 0, 1.55, 100],
   ];
   for (const [path, selector, track, lead, width] of scale) {

@@ -65,6 +65,9 @@ test.describe('top bar', () => {
   // The bar is sticky, so a jump to a part of the page must stop below it.
   for (const target of ['/projects/accessibility-testing#findings', '/quality#gates']) {
     test(`a jump to ${target} lands clear of the bar`, async ({ page }) => {
+      // A low window, so the page is long enough to bring its last part up to the bar.
+      const height = 540;
+      await page.setViewportSize({ width: DESKTOP.width, height });
       await page.goto(target);
       await waitForHydration(page);
       const gap = () =>
@@ -74,7 +77,7 @@ test.describe('top bar', () => {
         });
       await expect.poll(gap).toBeGreaterThanOrEqual(0);
       // Beside the bar, not somewhere further down the page.
-      await expect.poll(gap).toBeLessThan(DESKTOP.height / 4);
+      await expect.poll(gap).toBeLessThan(height / 4);
     });
   }
 

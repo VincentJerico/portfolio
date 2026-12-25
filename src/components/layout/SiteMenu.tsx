@@ -109,7 +109,7 @@ export function SiteMenu({ items, more }: { items: readonly NavItem[]; more: rea
         }}
         aria-controls={MENU_ID}
         aria-expanded={open}
-        className="inline-flex min-h-11 items-center px-2 text-base text-ink md:hidden"
+        className="-mr-2 inline-flex min-h-11 items-center px-2 text-base text-ink md:hidden"
       >
         Menu
       </button>
@@ -128,7 +128,7 @@ export function SiteMenu({ items, more }: { items: readonly NavItem[]; more: rea
               commandfor={MENU_ID}
               command="close"
               onClick={() => supportsInvokers() || dialogRef.current?.close()}
-              className="inline-flex min-h-11 items-center px-2 text-ink"
+              className="-mr-2 inline-flex min-h-11 items-center px-2 text-ink"
             >
               Close<span className="sr-only"> menu</span>
             </button>

@@ -7,7 +7,7 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Skills',
-  description: 'Testing skills, each linked to the project or work that proves it.',
+  description: 'Testing skills by group, each linked to its evidence.',
   path: '/skills',
 });
 
@@ -43,8 +43,9 @@ function GroupRow({ group }: { group: SkillGroup }) {
 export default function SkillsPage() {
   return (
     <div className="page">
-      <header>
+      <header className="page-top">
         <Title text="Skills" />
+        <p className="lead">Each group links to its evidence.</p>
       </header>
       <ul className="border-t border-line">
         {skills.map((group) => (

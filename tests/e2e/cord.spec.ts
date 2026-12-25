@@ -1,13 +1,14 @@
 import { expect, test, type Page } from '../helpers/test';
 import { focusEntirelyObscured } from '../helpers/a11y';
 import { luminance, srgb } from '../helpers/colour';
+import { luminances } from '../helpers/contrast';
 import { waitForHydration } from '../helpers/hydration';
 import { tabKey } from '../helpers/keys';
 import { withoutRoom } from '../helpers/room';
 import { startInTheme } from '../helpers/theme';
 
-// C53, C65: the pull cord is the light switch from 1024 px up, with its own motion. Below that a short one
-// hangs in the top bar. Both are one toggle named "Lights", pressed while the lights are on.
+// C53, C66: the pull cord is the light switch from 1024 px up, with its own motion. Below that it is a moon
+// or a sun in the top bar. Both are one toggle named "Lights", pressed while the lights are on.
 
 const header = (page: Page) => page.locator('[data-site-header]');
 const visibleSwitch = (page: Page) => header(page).getByRole('button', { name: 'Lights' });
@@ -198,36 +199,134 @@ test.describe('on a wide screen', () => {
 test.describe('below 1024 px', () => {
   test.use({ viewport: { width: 1023, height: 800 }, isMobile: false, hasTouch: false });
 
-  test('a short cord in the top bar is the light switch, and the long one is away', async ({
-    page,
-  }) => {
+  // A moon is a full disc with a bite out of it and no rays. A sun is a small disc, whole, with 8 rays.
+  const icon = (page: Page) =>
+    visibleSwitch(page).evaluate((button) => {
+      const middle = (el: Element) => {
+        const box = el.getBoundingClientRect();
+        return [box.x + box.width / 2, box.y + box.height / 2] as const;
+      };
+      const [x, y] = middle(button);
+      const rays = button.querySelector('.light-rays')!;
+      const reach = [...rays.children].map((ray) => {
+        const [rx, ry] = middle(ray);
+        return Math.round(Math.hypot(rx - x, ry - y));
+      });
+      const disc = button.querySelector('.light-disc')!;
+      const [dx, dy] = middle(disc);
+      return {
+        bitten: getComputedStyle(button.querySelector('.light-bite')!).translate === '4.5px -3.5px',
+        small: parseFloat(getComputedStyle(disc).scale) < 0.6,
+        rays: getComputedStyle(rays).opacity,
+        reach: [Math.min(...reach), Math.max(...reach)],
+        off: Math.round(Math.hypot(dx - x, dy - y)),
+      };
+    });
+
+  test('a button in the top bar is the light switch, and the cord is away', async ({ page }) => {
     await page.goto('/');
     await waitForHydration(page);
     await expect(visibleSwitch(page)).toHaveCount(1);
-    await expect(visibleSwitch(page).locator('[data-pull-cord]')).toHaveCount(0);
     await expect(cord(page)).toBeHidden();
-    // It says its name beside the cord, and hangs from the very top of the window.
-    await expect(visibleSwitch(page)).toHaveText('Lights');
-    const line = (await visibleSwitch(page).locator('.cord-line').boundingBox())!;
-    const knob = (await visibleSwitch(page).locator('.cord-knob').boundingBox())!;
-    expect(line.y).toBeLessThanOrEqual(0);
-    expect(line.y + line.height).toBeGreaterThanOrEqual(knob.y - 1);
-    expect(Math.abs(line.x + line.width / 2 - (knob.x + knob.width / 2))).toBeLessThanOrEqual(1);
+    const box = (await visibleSwitch(page).boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
   });
 
-  test('a pull turns the lights on, and the short cord swings', async ({ page }) => {
-    await page.goto('/');
+  // The moon has a bite where the sun has its middle, and the sun has rays. Read from the pixels, so an icon
+  // that is not drawn, or is drawn in the colour of the bar, is found (WCAG 1.4.11).
+  for (const [theme, look, inked, bare] of [
+    [
+      'dark',
+      'moon',
+      [[-5.5, 4.5]],
+      [
+        [0, 0],
+        [3, -3],
+      ],
+    ],
+    [
+      'light',
+      'sun',
+      [
+        [0, 0],
+        [0, -8.4],
+        [0, 8.4],
+      ],
+      [
+        [2.3, -5.5],
+        [-2.3, 5.5],
+      ],
+    ],
+  ] as const) {
+    test(`it is really drawn as a ${look} in the ${theme} theme`, async ({ page }) => {
+      await startInTheme(page, theme);
+      await page.goto('/about');
+      await waitForHydration(page);
+      const box = (await visibleSwitch(page).locator('svg').boundingBox())!;
+      const size = box.width / 24;
+      /** The tones of a small spot of the icon, given from its middle on its own grid of 24. */
+      const at = async ([x, y]: readonly [number, number]) => {
+        const clip = {
+          x: box.x + box.width / 2 + x * size - 1,
+          y: box.y + box.height / 2 + y * size - 1,
+          width: 2,
+          height: 2,
+        };
+        return luminances(page, await page.screenshot({ clip, scale: 'css' }));
+      };
+      const ground = luminance(
+        await srgb(
+          page,
+          await page.evaluate(() => getComputedStyle(document.body).backgroundColor),
+        ),
+      );
+      const against = (tone: number) =>
+        (Math.max(tone, ground) + 0.05) / (Math.min(tone, ground) + 0.05);
+      for (const spot of inked)
+        expect(Math.max(...(await at(spot)).map(against)), `${spot}`).toBeGreaterThanOrEqual(3);
+      for (const spot of bare)
+        expect(Math.min(...(await at(spot)).map(against)), `${spot}`).toBeLessThan(1.3);
+    });
+  }
+
+  test('its moon moves into a sun for a press, and stands still when a page opens', async ({
+    page,
+  }) => {
+    // next-themes holds every transition still while the theme changes, which once made it jump.
+    await page.addInitScript(() => {
+      const moved: string[] = [];
+      Object.assign(window, { __moved: moved });
+      document.addEventListener('animationstart', ({ animationName, target }) => {
+        if ((target as Element).closest('.light-switch')) moved.push(animationName);
+      });
+    });
+    const moved = () =>
+      page.evaluate(() => (window as unknown as { __moved: string[] }).__moved.toSorted());
+    await page.goto('/about');
     await waitForHydration(page);
+    expect(await moved()).toEqual([]);
+    const toSun = ['sun-bite', 'sun-disc', 'sun-rays'];
+    await visibleSwitch(page).click();
+    await expect.poll(moved).toEqual(toSun);
+    await expect(visibleSwitch(page)).toHaveAttribute('aria-pressed', 'true');
+    await visibleSwitch(page).click();
+    await expect.poll(moved).toEqual(['moon-bite', 'moon-disc', 'moon-rays', ...toSun]);
+  });
+
+  test('its moon opens into a sun as the lights come on, and closes again', async ({ page }) => {
+    await page.goto('/about');
+    await waitForHydration(page);
+    expect(await icon(page)).toMatchObject({ bitten: true, small: false, rays: '0', off: 0 });
     await visibleSwitch(page).click();
     await expect(page.locator('html')).toHaveClass(/\blight\b/);
     await expect(visibleSwitch(page)).toHaveAttribute('aria-pressed', 'true');
+    // Every ray stands the same way off, around a disc in the middle of the button.
     await expect
-      .poll(() =>
-        visibleSwitch(page)
-          .locator('.pull-cord')
-          .evaluate((el) => getComputedStyle(el).animationName),
-      )
-      .toContain('cord-tug');
+      .poll(() => icon(page))
+      .toEqual({ bitten: false, small: true, rays: '1', reach: [8, 8], off: 0 });
+    await visibleSwitch(page).press('Enter');
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+    await expect.poll(() => icon(page)).toMatchObject({ bitten: true, small: false, rays: '0' });
   });
 });
 

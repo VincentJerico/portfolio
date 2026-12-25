@@ -27,6 +27,7 @@ export function NextProject({ project }: { project: Project }) {
         >
           <span className="sweep-line">{project.name}</span>
         </Link>
+        <p className="lead mt-3">{project.line}</p>
       </div>
     </nav>
   );

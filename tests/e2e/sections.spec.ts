@@ -9,9 +9,14 @@ test.describe('client work', () => {
     await expect(main).toContainText(
       'The platforms belong to clients, so none of them is named or shown here.',
     );
-    await expect(main.getByRole('list', { name: 'What I test' }).getByRole('listitem')).toHaveText(
-      qaAreas,
-    );
+    const areas = main.getByRole('list', { name: 'What I test' });
+    await expect(areas.getByRole('listitem')).toHaveCount(qaAreas.length);
+    // They run on as one sentence, and a copy of it reads like one.
+    const copied = await areas.evaluate((list) => {
+      getSelection()!.selectAllChildren(list);
+      return getSelection()!.toString();
+    });
+    expect(copied.replace(/\s+/g, ' ').trim()).toBe(qaAreas.join(', '));
     await expect(main.locator('img, picture, video, canvas')).toHaveCount(0);
     // The page stands alone: nothing in it leads to a page about one client.
     await expect(main.locator('a[href^="/work/"]')).toHaveCount(0);
